@@ -394,15 +394,19 @@ void main() {
       createdAtMs: 1,
     );
 
-    test('deleting a payment restores the full pending interest', () {
+    test('deleting a payment restores the full interest owed', () {
       final snapshot = calculator.compute(
         loan: loan,
         payments: [original.copyWith(isDeleted: true)],
         asOfDate: d(2018, 1, 1),
       );
-      expect(snapshot.pendingInterestPaise, rs(120000));
-      expect(snapshot.principalPaise, rs(500000));
+      // With no live payment the year runs unbroken, so the whole ₹1,20,000
+      // sits in the current period rather than in carried pending interest.
       expect(snapshot.paymentsApplied, isEmpty);
+      expect(snapshot.pendingInterestPaise, 0);
+      expect(snapshot.currentPeriodInterestPaise, rs(120000));
+      expect(snapshot.totalInterestOwedPaise, rs(120000));
+      expect(snapshot.principalPaise, rs(500000));
     });
 
     test('editing the amount changes the split', () {

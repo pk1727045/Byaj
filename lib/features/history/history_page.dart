@@ -1,17 +1,246 @@
+import 'package:byaj_book/data/db/app_database.dart';
+import 'package:byaj_book/data/export/csv_export.dart';
+import 'package:byaj_book/domain/enums.dart';
+import 'package:byaj_book/l10n/app_localizations.dart';
+import 'package:byaj_book/services/file_share.dart';
+import 'package:byaj_book/state/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../l10n/app_localizations.dart';
+import '../../ui/format.dart';
+import '../../ui/theme.dart';
+import '../../ui/widgets.dart';
 
-class HistoryPage extends ConsumerWidget {
+/// Global append-only history, newest first, with filters and export.
+class HistoryPage extends ConsumerStatefulWidget {
   const HistoryPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HistoryPage> createState() => _HistoryPageState();
+}
+
+class _HistoryPageState extends ConsumerState<HistoryPage> {
+  String _search = '';
+  int? _personId;
+  LogType? _type;
+
+  Future<void> _exportCsv(List<TransactionLogRow> logs) async {
     final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await FileSharer.shareText(
+        content: historyCsv(logs),
+        fileName: 'byaj-history-${DateTime.now().millisecondsSinceEpoch}.csv',
+        mimeType: 'text/csv',
+        subject: l10n.tabHistory,
+      );
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorUnknown)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final logsAsync = ref.watch(logsStreamProvider);
+    final persons = ref.watch(personsByIdProvider);
+
+    final logs = logsAsync.valueOrNull ?? const <TransactionLogRow>[];
+    final needle = _search.trim().toLowerCase();
+    final visible = logs.where((log) {
+      if (_personId != null && log.personId != _personId) {
+        return false;
+      }
+      if (_type != null && log.type != _type!.wireName) {
+        return false;
+      }
+      if (needle.isEmpty) {
+        return true;
+      }
+      return log.personNameSnapshot.toLowerCase().contains(needle) ||
+          log.amountPaise.toString().contains(needle) ||
+          formatMoney(log.amountPaise, locale: locale)
+              .toLowerCase()
+              .contains(needle);
+    }).toList();
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
-      body: const Center(child: CircularProgressIndicator()),
+      appBar: AppBar(
+        title: Text(l10n.tabHistory),
+        actions: [
+          IconButton(
+            tooltip: l10n.exportCsv,
+            icon: const Icon(Icons.download_outlined),
+            onPressed: visible.isEmpty ? null : () => _exportCsv(visible),
+          ),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(88),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: Column(
+              children: [
+                TextField(
+                  onChanged: (value) => setState(() => _search = value),
+                  decoration: InputDecoration(
+                    hintText: l10n.searchPeople,
+                    prefixIcon: const Icon(Icons.search, size: 20),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 36,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      DropdownButton<int?>(
+                        value: _personId,
+                        hint: Text(l10n.allPeople),
+                        underline: const SizedBox.shrink(),
+                        items: [
+                          DropdownMenuItem<int?>(
+                            value: null,
+                            child: Text(l10n.allPeople),
+                          ),
+                          for (final person in persons.values)
+                            DropdownMenuItem<int?>(
+                              value: person.id,
+                              child: Text(
+                                person.name,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                        onChanged: (value) =>
+                            setState(() => _personId = value),
+                      ),
+                      const SizedBox(width: 8),
+                      DropdownButton<LogType?>(
+                        value: _type,
+                        hint: Text(l10n.allTypes),
+                        underline: const SizedBox.shrink(),
+                        items: [
+                          DropdownMenuItem<LogType?>(
+                            value: null,
+                            child: Text(l10n.allTypes),
+                          ),
+                          for (final type in LogType.values)
+                            DropdownMenuItem<LogType?>(
+                              value: type,
+                              child: Text(type.wireName),
+                            ),
+                        ],
+                        onChanged: (value) => setState(() => _type = value),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      body: logsAsync.when(
+        loading: () => const LoadingState(),
+        error: (error, _) => ErrorState(message: error.toString()),
+        data: (_) => visible.isEmpty
+            ? EmptyState(icon: Icons.history, message: l10n.noHistory)
+            : ListView.builder(
+                padding: const EdgeInsets.only(bottom: 24),
+                itemCount: visible.length,
+                itemBuilder: (context, index) => LogTile(log: visible[index]),
+              ),
+      ),
+    );
+  }
+}
+
+/// One audit entry. Shared with the person ledger.
+class LogTile extends StatelessWidget {
+  const LogTile({super.key, required this.log});
+
+  final TransactionLogRow log;
+
+  static String typeLabel(LogType type, AppLocalizations l10n) =>
+      switch (type) {
+        LogType.loanCreated => l10n.logLoanCreated,
+        LogType.paymentAdded => l10n.logPaymentAdded,
+        LogType.paymentEdited => l10n.logPaymentEdited,
+        LogType.paymentDeleted => l10n.logPaymentDeleted,
+        LogType.loanEdited => l10n.logLoanEdited,
+        LogType.loanSettled => l10n.logLoanSettled,
+        LogType.loanReopened => l10n.logLoanReopened,
+        LogType.loanDeleted => l10n.logLoanDeleted,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final direction = LoanDirection.fromWire(log.direction);
+    final color =
+        direction == LoanDirection.lend ? ByajColors.lend : ByajColors.borrow;
+
+    return LedgerCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              switch (LogType.fromWire(log.type)) {
+                LogType.loanCreated => Icons.add_circle_outline,
+                LogType.paymentAdded => Icons.payments_outlined,
+                LogType.paymentEdited => Icons.edit_outlined,
+                LogType.paymentDeleted => Icons.delete_outline,
+                LogType.loanEdited => Icons.tune,
+                LogType.loanSettled => Icons.check_circle_outline,
+                LogType.loanReopened => Icons.replay,
+                LogType.loanDeleted => Icons.remove_circle_outline,
+              },
+              size: 18,
+              color: color,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(log.personNameSnapshot, style: ByajTypography.title),
+                Text(
+                  '${typeLabel(LogType.fromWire(log.type), l10n)} \u00b7 '
+                  '${formatTimestamp(DateTime.fromMillisecondsSinceEpoch(log.timestampMs, isUtc: true), locale: locale)}',
+                  style: ByajTypography.caption,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  l10n.postBalances(
+                    formatMoney(log.afterPrincipalPaise, locale: locale),
+                    formatMoney(log.afterPendingInterestPaise, locale: locale),
+                  ),
+                  style: ByajTypography.caption,
+                ),
+                if (log.note != null)
+                  Text(log.note!, style: ByajTypography.caption),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          MoneyText(
+            log.amountPaise,
+            locale: locale,
+            color: color,
+            style: ByajTypography.amountSmall,
+          ),
+        ],
+      ),
     );
   }
 }

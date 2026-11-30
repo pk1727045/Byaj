@@ -38,8 +38,10 @@ dependencies:
   local_auth: ^2.3.0
   flutter_secure_storage: ^9.2.2
 
-  # Backup file picking
-  file_picker: ">=8.1.4 <9.0.0"
+  # Backup file picking. 8.x pinned compileSdk 34 in its own Gradle script,
+  # which clashes with flutter_plugin_android_lifecycle requiring 36; 13.x
+  # tracks the Flutter SDK's compileSdk instead.
+  file_picker: ^13.0.0
 
 dev_dependencies:
   flutter_test:

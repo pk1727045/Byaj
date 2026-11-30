@@ -1,19 +1,12 @@
 {
   "@@locale": "en",
   "appTitle": "Byaj Book",
-  "@appTitle": {
-    "description": "App title shown in the app bar."
-  },
   "tabLedger": "Ledger",
-  "@tabLedger": {
-    "description": "Bottom navigation tab: the home ledger."
-  },
   "tabHistory": "History",
   "tabCalculator": "Calculator",
   "tabSettings": "Settings",
   "amount": "₹{amount}",
   "@amount": {
-    "description": "Indian rupee amount formatted for the current locale, e.g. ₹5,00,000.00.",
     "placeholders": {
       "amount": {
         "type": "String"
@@ -22,7 +15,6 @@
   },
   "elapsed": "{years} yrs {months} mths {days} days",
   "@elapsed": {
-    "description": "Live elapsed time label on a loan card.",
     "placeholders": {
       "years": {
         "type": "int"
@@ -42,6 +34,9 @@
   "totalLent": "Total lent",
   "totalBorrowed": "Total borrowed",
   "netPosition": "Net position",
+  "netToYou": "You will receive",
+  "netYouOwe": "You have to pay",
+  "netClear": "All settled",
   "principal": "Principal",
   "currentPrincipal": "Current principal",
   "pendingInterest": "Pending interest",
@@ -59,9 +54,24 @@
   "save": "Save",
   "cancel": "Cancel",
   "delete": "Delete",
+  "close": "Close",
+  "searchPeople": "Search by name or phone",
+  "noPeopleYet": "No people yet. Tap + to add a loan.",
+  "noResults": "Nothing matches this search",
+  "filterAll": "All",
+  "filterLend": "Lend",
+  "filterBorrow": "Borrow",
+  "filterSettled": "Settled",
+  "loansCount": "{count} loans",
+  "@loansCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "paymentPreview": "₹{toInterest} to interest, ₹{toPrincipal} to principal, pending after: ₹{pending}",
   "@paymentPreview": {
-    "description": "Live preview shown in the payment form before saving.",
     "placeholders": {
       "toInterest": {
         "type": "String"
@@ -76,7 +86,6 @@
   },
   "overpaymentWarning": "This payment is ₹{excess} more than the amount due. Principal and interest cannot go negative.",
   "@overpaymentWarning": {
-    "description": "Warning shown when a payment exceeds the amount due.",
     "placeholders": {
       "excess": {
         "type": "String"
@@ -89,6 +98,168 @@
   "errorLoanIsSettled": "Reopen the loan before adding a payment",
   "errorStartDateAfterExistingPayment": "The start date cannot be after an existing payment",
   "errorPersonNameEmpty": "Enter a name",
-  "searchPeople": "Search by name or phone",
-  "noPeopleYet": "No people yet. Tap + to add a loan."
+  "errorRateNegative": "Rate cannot be negative",
+  "errorSettledDateBeforeStart": "The settled date cannot be before the loan start date",
+  "errorUnknown": "Something went wrong",
+  "person": "Person",
+  "newPerson": "New person",
+  "existingPerson": "Existing person",
+  "personName": "Name",
+  "phone": "Phone",
+  "notes": "Notes",
+  "direction": "Direction",
+  "loanAmount": "Loan amount",
+  "rate": "Rate",
+  "rateMode": "Rate type",
+  "monthlyRupees": "Rupees per 100 per month",
+  "annualPercent": "Percent per year",
+  "interestType": "Interest type",
+  "simple": "Simple",
+  "compound": "Compound",
+  "compoundingFreq": "Compounding period",
+  "yearly": "Yearly",
+  "halfYearly": "Half yearly",
+  "quarterly": "Quarterly",
+  "monthly": "Monthly",
+  "compoundExemption": "Exempt partial period",
+  "compoundExemptionHint": "Partial period earns simple interest on the original principal",
+  "rounding": "Rounding",
+  "roundingNone": "None",
+  "roundingRupee1": "Nearest ₹1",
+  "roundingRupee10": "Nearest ₹10",
+  "startDate": "Start date",
+  "paymentDate": "Payment date",
+  "settledDate": "Settled date",
+  "paymentAmount": "Payment amount",
+  "allocation": "Allocation",
+  "interestFirst": "Interest first",
+  "principalOnly": "Principal only",
+  "interestOnly": "Interest only",
+  "originalPrincipal": "Original principal",
+  "auditLedger": "Audit ledger",
+  "currentPeriod": "Current period",
+  "interestFor": "Interest",
+  "payment": "Payment",
+  "overpayment": "Overpayment",
+  "shareStatement": "Share statement",
+  "sharePersonStatement": "Share full statement",
+  "call": "Call",
+  "whatsapp": "WhatsApp",
+  "noPhone": "No phone number saved",
+  "activeLoans": "Active loans",
+  "settledLoans": "Settled loans",
+  "deletePerson": "Delete person",
+  "deletePersonTitle": "Delete {name}?",
+  "@deletePersonTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePersonBody": "This also closes their active loans. The history log is kept.",
+  "deleteLoanBody": "The loan will be closed but stays in the history log.",
+  "deletePaymentBody": "Recalculate the ledger without this payment?",
+  "settleTitle": "Settle this loan?",
+  "settleBody": "Accrual stops on the settled date.",
+  "finalPayment": "Final payment (optional)",
+  "reopenBody": "Accrual resumes from the settled date to today.",
+  "exportCsv": "Export CSV",
+  "exportPdf": "Export PDF",
+  "filterPerson": "Person",
+  "allPeople": "All people",
+  "allTypes": "All events",
+  "noHistory": "No activity yet",
+  "postBalances": "Principal ₹{principal} · Pending ₹{pending}",
+  "@postBalances": {
+    "placeholders": {
+      "principal": {
+        "type": "String"
+      },
+      "pending": {
+        "type": "String"
+      }
+    }
+  },
+  "calculate": "Calculate",
+  "simpleInterest": "Simple interest",
+  "compoundInterest": "Compound interest",
+  "emiTab": "EMI",
+  "saveToBook": "Save to Book",
+  "durationMonths": "Duration (months)",
+  "result": "Result",
+  "totalAmount": "Total amount",
+  "emiAmount": "Monthly EMI",
+  "emiNote": "EMI is a calculation only and is not saved to the book.",
+  "language": "Language",
+  "english": "English",
+  "hindi": "हिन्दी",
+  "systemDefault": "System default",
+  "loanDefaults": "Loan defaults",
+  "security": "Security",
+  "setPin": "Set 4-digit PIN",
+  "changePin": "Change PIN",
+  "removePin": "Remove PIN",
+  "biometricUnlock": "Allow biometric unlock",
+  "enterPin": "Enter PIN",
+  "confirmPin": "Confirm PIN",
+  "currentPin": "Current PIN",
+  "newPin": "New PIN",
+  "pinMismatch": "PINs do not match",
+  "pinInvalid": "PIN must be exactly 4 digits",
+  "pinSet": "PIN saved",
+  "pinRemoved": "PIN removed",
+  "wrongPin": "Incorrect PIN",
+  "unlock": "Unlock",
+  "unlockApp": "Unlock Byaj Book",
+  "backupRestore": "Backup and restore",
+  "createBackup": "Create backup",
+  "restoreBackup": "Restore from backup",
+  "restoreWarningTitle": "Replace everything?",
+  "restoreWarningBody": "Restore wipes the current ledger and replaces it with the backup. This cannot be undone.",
+  "restoreSummary": "The backup has {people} people, {loans} loans and {logs} history entries.",
+  "@restoreSummary": {
+    "placeholders": {
+      "people": {
+        "type": "int"
+      },
+      "loans": {
+        "type": "int"
+      },
+      "logs": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreFailed": "Could not read that backup file",
+  "restoreDone": "Ledger restored",
+  "backupDone": "Backup ready",
+  "invalidLoanWarning": "{count} loans could not be calculated and are skipped from totals.",
+  "@invalidLoanWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineNotice": "Works fully offline. No internet permission is used.",
+  "version": "Version {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "today": "Today",
+  "pickDate": "Pick date",
+  "required": "Required",
+  "logLoanCreated": "Loan created",
+  "logPaymentAdded": "Payment added",
+  "logPaymentEdited": "Payment edited",
+  "logPaymentDeleted": "Payment deleted",
+  "logLoanEdited": "Loan edited",
+  "logLoanSettled": "Loan settled",
+  "logLoanReopened": "Loan reopened",
+  "logLoanDeleted": "Loan deleted"
 }

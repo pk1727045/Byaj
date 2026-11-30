@@ -6,7 +6,27 @@
   "tabCalculator": "कैलकुलेटर",
   "tabSettings": "सेटिंग्स",
   "amount": "₹{amount}",
+  "@amount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "elapsed": "{years} साल {months} महीने {days} दिन",
+  "@elapsed": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "lend": "दिया",
   "borrow": "लिया",
   "settled": "निपटाया",
@@ -14,6 +34,9 @@
   "totalLent": "कुल दिया",
   "totalBorrowed": "कुल लिया",
   "netPosition": "शुद्ध स्थिति",
+  "netToYou": "आपको मिलेंगे",
+  "netYouOwe": "आपको देने हैं",
+  "netClear": "हिसाब बराबर",
   "principal": "मूलधन",
   "currentPrincipal": "वर्तमान मूलधन",
   "pendingInterest": "बकाया ब्याज",
@@ -31,14 +54,212 @@
   "save": "सहेजें",
   "cancel": "रद्द करें",
   "delete": "हटाएँ",
+  "close": "बंद करें",
+  "searchPeople": "नाम या फ़ोन से खोजें",
+  "noPeopleYet": "अभी कोई नहीं। ऋण जोड़ने के लिए + दबाएँ।",
+  "noResults": "इस खोज से कुछ नहीं मिला",
+  "filterAll": "सभी",
+  "filterLend": "दिया",
+  "filterBorrow": "लिया",
+  "filterSettled": "निपटाया",
+  "loansCount": "{count} ऋण",
+  "@loansCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "paymentPreview": "₹{toInterest} ब्याज में, ₹{toPrincipal} मूलधन में, बाद में बकाया: ₹{pending}",
+  "@paymentPreview": {
+    "placeholders": {
+      "toInterest": {
+        "type": "String"
+      },
+      "toPrincipal": {
+        "type": "String"
+      },
+      "pending": {
+        "type": "String"
+      }
+    }
+  },
   "overpaymentWarning": "यह भुगतान देय राशि से ₹{excess} अधिक है। मूलधन और ब्याज ऋणात्मक नहीं हो सकते।",
+  "@overpaymentWarning": {
+    "placeholders": {
+      "excess": {
+        "type": "String"
+      }
+    }
+  },
   "useExactDueAmount": "पूरी देय राशि भरें",
   "errorAmountNotPositive": "शून्य से अधिक राशि दर्ज करें",
   "errorPaymentBeforeLoanStart": "भुगतान की तारीख़ ऋण शुरू होने की तारीख़ से पहले नहीं हो सकती",
   "errorLoanIsSettled": "भुगतान जोड़ने से पहले ऋण फिर खोलें",
   "errorStartDateAfterExistingPayment": "शुरूआत की तारीख़ किसी मौजूदा भुगतान के बाद नहीं हो सकती",
   "errorPersonNameEmpty": "नाम दर्ज करें",
-  "searchPeople": "नाम या फ़ोन से खोजें",
-  "noPeopleYet": "अभी कोई नहीं। ऋण जोड़ने के लिए + दबाएँ।"
+  "errorRateNegative": "दर ऋणात्मक नहीं हो सकती",
+  "errorSettledDateBeforeStart": "निपटान की तारीख़ ऋण आरंभ से पहले नहीं हो सकती",
+  "errorUnknown": "कुछ गड़बड़ हो गई",
+  "person": "व्यक्ति",
+  "newPerson": "नया व्यक्ति",
+  "existingPerson": "मौजूदा व्यक्ति",
+  "personName": "नाम",
+  "phone": "फ़ोन",
+  "notes": "टिप्पणी",
+  "direction": "दिशा",
+  "loanAmount": "ऋण राशि",
+  "rate": "दर",
+  "rateMode": "दर का प्रकार",
+  "monthlyRupees": "प्रति 100 प्रति माह रुपये",
+  "annualPercent": "प्रति वर्ष प्रतिशत",
+  "interestType": "ब्याज प्रकार",
+  "simple": "साधारण",
+  "compound": "चक्रवृद्धि",
+  "compoundingFreq": "चक्रवृद्धि अवधि",
+  "yearly": "वार्षिक",
+  "halfYearly": "अर्धवार्षिक",
+  "quarterly": "तिमाही",
+  "monthly": "मासिक",
+  "compoundExemption": "आंशिक अवधि छूट",
+  "compoundExemptionHint": "आंशिक अवधि पर मूलधन पर साधारण ब्याज लगेगा",
+  "rounding": "पूर्णांकन",
+  "roundingNone": "कोई नहीं",
+  "roundingRupee1": "निकटतम ₹1",
+  "roundingRupee10": "निकटतम ₹10",
+  "startDate": "आरंभ तारीख़",
+  "paymentDate": "भुगतान तारीख़",
+  "settledDate": "निपटान तारीख़",
+  "paymentAmount": "भुगतान राशि",
+  "allocation": "बँटवारा",
+  "interestFirst": "पहले ब्याज",
+  "principalOnly": "केवल मूलधन",
+  "interestOnly": "केवल ब्याज",
+  "originalPrincipal": "मूल मूलधन",
+  "auditLedger": "लेखा विवरण",
+  "currentPeriod": "वर्तमान अवधि",
+  "interestFor": "ब्याज",
+  "payment": "भुगतान",
+  "overpayment": "अधिक भुगतान",
+  "shareStatement": "विवरण भेजें",
+  "sharePersonStatement": "पूरा विवरण भेजें",
+  "call": "कॉल",
+  "whatsapp": "व्हाट्सऐप",
+  "noPhone": "फ़ोन नंबर सहेजा नहीं है",
+  "activeLoans": "चालू ऋण",
+  "settledLoans": "निपटाए गए ऋण",
+  "deletePerson": "व्यक्ति हटाएँ",
+  "deletePersonTitle": "{name} को हटाएँ?",
+  "@deletePersonTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePersonBody": "इससे उनके चालू ऋण भी बंद हो जाएँगे। इतिहास सुरक्षित रहेगा।",
+  "deleteLoanBody": "ऋण बंद हो जाएगा पर इतिहास में रहेगा।",
+  "deletePaymentBody": "इस भुगतान के बिना हिसाब फिर लगाएँ?",
+  "settleTitle": "यह ऋण निपटाएँ?",
+  "settleBody": "ब्याज निपटान तारीख़ पर रुक जाएगा।",
+  "finalPayment": "अंतिम भुगतान (वैकल्पिक)",
+  "reopenBody": "ब्याज निपटान तारीख़ से आज तक फिर लगेगा।",
+  "exportCsv": "CSV निर्यात",
+  "exportPdf": "PDF निर्यात",
+  "filterPerson": "व्यति",
+  "allPeople": "सभी लोग",
+  "allTypes": "सभी घटनाएँ",
+  "noHistory": "अभी कोई गतिविधि नहीं",
+  "postBalances": "मूलधन ₹{principal} · बकाया ₹{pending}",
+  "@postBalances": {
+    "placeholders": {
+      "principal": {
+        "type": "String"
+      },
+      "pending": {
+        "type": "String"
+      }
+    }
+  },
+  "calculate": "गणना करें",
+  "simpleInterest": "साधारण ब्याज",
+  "compoundInterest": "चक्रवृद्धि ब्याज",
+  "emiTab": "ईएमआई",
+  "saveToBook": "बुक में सहेजें",
+  "durationMonths": "अवधि (महीने)",
+  "result": "परिणाम",
+  "totalAmount": "कुल राशि",
+  "emiAmount": "मासिक ईएमआई",
+  "emiNote": "ईएमआई केवल गणना है, बुक में सहेजा नहीं जाता।",
+  "language": "भाषा",
+  "english": "अंग्रेज़ी",
+  "hindi": "हिन्दी",
+  "systemDefault": "सिस्टम डिफ़ॉल्ट",
+  "loanDefaults": "ऋण डिफ़ॉल्ट",
+  "security": "सुरक्षा",
+  "setPin": "4 अंकों का पिन सेट करें",
+  "changePin": "पिन बदलें",
+  "removePin": "पिन हटाएँ",
+  "biometricUnlock": "बायोमेट्रिक अनलोक की अनुमति",
+  "enterPin": "पिन दर्ज करें",
+  "confirmPin": "पिन दोहराएँ",
+  "currentPin": "वर्तमान पिन",
+  "newPin": "नया पिन",
+  "pinMismatch": "पिन मेल नहीं खाते",
+  "pinInvalid": "पिन ठीक 4 अंकों का होना चाहिए",
+  "pinSet": "पिन सहेजा गया",
+  "pinRemoved": "पिन हटा दिया गया",
+  "wrongPin": "गलत पिन",
+  "unlock": "अनलोक करें",
+  "unlockApp": "ब्याज बुक अनलोक करें",
+  "backupRestore": "बैकअप और रीस्टोर",
+  "createBackup": "बैकअप बनाएँ",
+  "restoreBackup": "बैकअप से रीस्टोर करें",
+  "restoreWarningTitle": "सब कुछ बदलें?",
+  "restoreWarningBody": "रीस्टोर मौजूदा खाता मिटाकर बैकअप लगा देगा। यह वापस नहीं होगा।",
+  "restoreSummary": "बैकअप में {people} व्यक्ति, {loans} ऋण और {logs} इतिहास प्रविष्टियाँ हैं।",
+  "@restoreSummary": {
+    "placeholders": {
+      "people": {
+        "type": "int"
+      },
+      "loans": {
+        "type": "int"
+      },
+      "logs": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreFailed": "यह बैकअप फ़ाइल पढ़ी नहीं जा सकी",
+  "restoreDone": "खाता रीस्टोर हो गया",
+  "backupDone": "बैकअप तैयार",
+  "invalidLoanWarning": "{count} ऋण गिने नहीं जा सके और कुल योग से बाहर हैं।",
+  "@invalidLoanWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineNotice": "पूरी तरह ऑफ़लाइन काम करता है। इंटरनेट अनुमति नहीं ली जाती।",
+  "version": "संस्करण {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "today": "आज",
+  "pickDate": "तारीख़ चुनें",
+  "required": "आवश्यक",
+  "logLoanCreated": "ऋण बनाया",
+  "logPaymentAdded": "भुगतान जोड़ा",
+  "logPaymentEdited": "भुगतान बदला",
+  "logPaymentDeleted": "भुगतान हटाया",
+  "logLoanEdited": "ऋण बदला",
+  "logLoanSettled": "ऋण चुकाया",
+  "logLoanReopened": "ऋण फिर खोला",
+  "logLoanDeleted": "ऋण हटाया"
 }

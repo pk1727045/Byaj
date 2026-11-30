@@ -97,3 +97,47 @@ int? parseRupeesToPaise(String input) {
       : int.parse(fractionText.padRight(2, '0'));
   return rupees * paisePerRupee + fraction;
 }
+
+/// Rupee input text, e.g. `50000000` paise -> `"500000"`, `50000050` -> `"500000.50"`.
+String paiseToInputString(int paise) {
+  final rupees = paise ~/ paisePerRupee;
+  final fraction = paise % paisePerRupee;
+  return fraction == 0 ? '$rupees' : paiseToPlainString(paise);
+}
+
+/// Rate input text from the 4-decimal scaled form, e.g. `20000` -> `"2"`,
+/// `12500` -> `"1.25"`.
+String rateToInputString(int rateScaled) {
+  final whole = rateScaled ~/ 10000;
+  final fraction = rateScaled % 10000;
+  if (fraction == 0) {
+    return '$whole';
+  }
+  final digits =
+      fraction.toString().padLeft(4, '0').replaceAll(RegExp(r'0+$'), '');
+  return '$whole.$digits';
+}
+
+/// Parses a typed rate into the 4-decimal scaled integer.
+///
+/// Returns `null` for anything that is not a non-negative number with at most
+/// four decimal places, so the form can reject it without touching floats.
+int? parseRateToScaled(String input) {
+  final trimmed = input.trim();
+  if (trimmed.isEmpty) {
+    return null;
+  }
+  final match = RegExp(r'^(\d+)(?:\.(\d{1,4}))?$').firstMatch(trimmed);
+  if (match == null) {
+    return null;
+  }
+  final whole = int.tryParse(match.group(1)!);
+  if (whole == null) {
+    return null;
+  }
+  final fractionText = match.group(2);
+  final fraction = fractionText == null
+      ? 0
+      : int.parse(fractionText.padRight(4, '0'));
+  return whole * 10000 + fraction;
+}

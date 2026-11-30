@@ -1,0 +1,68 @@
+import 'dart:convert' show utf8;
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+/// Shares generated files (PDF statement, CSV, JSON backup) through the Android
+/// share sheet, which is what makes "send to WhatsApp" work without any network
+/// permission in this app - WhatsApp itself does the sending.
+class FileSharer {
+  const FileSharer._();
+
+  static Future<File> _writeTemp({
+    required String fileName,
+    required Uint8List bytes,
+  }) async {
+    final directory = await getTemporaryDirectory();
+    final file = File(p.join(directory.path, fileName));
+    await file.writeAsBytes(bytes, flush: true);
+    return file;
+  }
+
+  /// Shares binary content under [fileName].
+  static Future<bool> shareBytes({
+    required Uint8List bytes,
+    required String fileName,
+    String? subject,
+    String? text,
+    String mimeType = 'application/octet-stream',
+  }) async {
+    final file = await _writeTemp(fileName: fileName, bytes: bytes);
+    final result = await Share.shareXFiles(
+      [XFile(file.path, mimeType: mimeType, name: fileName)],
+      subject: subject,
+      text: text,
+    );
+    return result.status == ShareResultStatus.success;
+  }
+
+  /// Shares text content (CSV, JSON) as a UTF-8 file.
+  static Future<bool> shareText({
+    required String content,
+    required String fileName,
+    String? subject,
+    String mimeType = 'text/plain',
+  }) {
+    return shareBytes(
+      bytes: Uint8List.fromList(utf8.encode(content)),
+      fileName: fileName,
+      subject: subject,
+      mimeType: mimeType,
+    );
+  }
+
+  /// Saves content to the app's documents directory and returns the path, used
+  /// when the user wants a local copy rather than a share target.
+  static Future<String> saveToDocuments({
+    required String content,
+    required String fileName,
+  }) async {
+    final directory = await getApplicationDocumentsDirectory();
+    final file = File(p.join(directory.path, fileName));
+    await file.writeAsString(content, flush: true);
+    return file.path;
+  }
+}

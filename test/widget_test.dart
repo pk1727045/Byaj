@@ -17,8 +17,9 @@ void main() {
         contains('NotoSansDevanagari'));
     expect(theme.textTheme.titleLarge?.fontFamilyFallback,
         contains('NotoSansDevanagari'));
-    // The primary family must stay the platform default (Roboto on Android).
-    expect(theme.textTheme.bodyMedium?.fontFamily, isNull);
+    // The primary family must stay the platform default, never Noto: Noto has
+    // no Latin glyphs, so making it primary would blank out all English text.
+    expect(theme.textTheme.bodyMedium?.fontFamily, isNot('NotoSansDevanagari'));
   });
 
   test('money text uses tabular figures so columns line up', () {

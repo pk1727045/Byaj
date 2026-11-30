@@ -43,9 +43,10 @@ void main() {
       final growth = Rational.one +
           Rational(BigInt.from(24), BigInt.from(100));
       final squared = growth.pow(2);
-      // 1.5376 == 15376/10000 == 3844/2500 after reduction.
-      expect(squared.numerator, BigInt.from(3844));
-      expect(squared.denominator, BigInt.from(2500));
+      // 1.24 reduces to 31/25, so (31/25)^2 == 961/625 - already lowest terms.
+      expect(squared.numerator, BigInt.from(961));
+      expect(squared.denominator, BigInt.from(625));
+      expect(squared.toDouble(), 1.5376);
     });
 
     test('pow(0) is one and pow(1) is the value itself', () {
