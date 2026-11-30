@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# Run the full verification and build sequence, collecting one complete report.
+#
+# This deliberately does NOT stop at the first failure. The CI log files live on
+# Azure blob storage, which the development sandbox cannot reach, so the only
+# readable output channel is the report this script writes and the workflow
+# commits back to the repository. Failing fast would throw away every later
+# diagnostic, so each stage records its own exit code and the script exits
+# non-zero at the end if anything failed.
+set -uo pipefail
+
+LOG="${LOG:-build.log}"
+: >"$LOG"
+FAILED=0
+
+say() {
+  {
+    echo ""
+    echo "==================================================================="
+    echo "### $*"
+    echo "==================================================================="
+  } | tee -a "$LOG"
+}
+
+# run <label> <command...> - records output and the exit code, never aborts.
+run() {
+  local label="$1"
+  shift
+  say "$label"
+  echo "\$ $*" >>"$LOG"
+  "$@" >>"$LOG" 2>&1
+  local code=$?
+  echo "--> exit=$code" >>"$LOG"
+  if [ "$code" -ne 0 ]; then
+    FAILED=1
+    echo "FAILED: $label (exit $code)" | tee -a "$LOG"
+  else
+    echo "ok: $label"
+  fi
+  return 0
+}
+
+run "Flutter version" flutter --version
+run "Install dependencies" flutter pub get
+run "Resolved dependency versions" flutter pub deps --style=compact
+
+run "Code generation (Drift)" \
+  dart run build_runner build --delete-conflicting-outputs
+
+run "Generate localizations" flutter gen-l10n
+
+if [ -f lib/l10n/app_localizations.dart ]; then
+  say "Generated localization file present"
+  ls -la lib/l10n/ >>"$LOG" 2>&1
+else
+  say "Generated localization file MISSING - listing lib/l10n"
+  ls -la lib/l10n/ >>"$LOG" 2>&1
+fi
+
+run "Analyze" flutter analyze --no-fatal-infos
+run "Test" flutter test --reporter expanded
+run "Build release APK" flutter build apk --release
+
+say "APK artifacts"
+find build/app/outputs -type f \( -name '*.apk' -o -name '*.aab' \) \
+  -exec ls -la {} \; >>"$LOG" 2>&1
+
+# --- APK sanity check -------------------------------------------------------
+say "Verify the APK is a valid Android package"
+APK="build/app/outputs/flutter-apk/app-release.apk"
+if [ -f "$APK" ]; then
+  python3 - "$APK" >>"$LOG" 2>&1 <<'PY' || FAILED=1
+import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+bad = z.testzip()
+names = z.namelist()
+assert bad is None, f"corrupt entry {bad}"
+for req in ("AndroidManifest.xml", "classes.dex", "resources.arsc"):
+    assert any(n == req for n in names), f"missing {req}"
+arm64 = [n for n in names if n.startswith("lib/arm64-v8a/")]
+assert arm64, "no arm64 native libraries"
+assets = [n for n in names if n.startswith("assets/flutter_assets/")]
+assert assets, "no flutter assets"
+fonts = [n for n in names if "NotoSansDevanagari" in n]
+print(f"APK OK: {len(names)} entries, {len(arm64)} arm64 libs, {len(assets)} flutter assets")
+print(f"bundled Devanagari fonts: {fonts}")
+PY
+  echo "size_bytes=$(stat -c%s "$APK")" | tee -a "$LOG"
+else
+  echo "APK not produced at $APK" | tee -a "$LOG"
+  FAILED=1
+fi
+
+# --- offline gate -----------------------------------------------------------
+say "Assert the merged release manifest has no INTERNET permission"
+MANIFEST="$(find build/app/intermediates -name AndroidManifest.xml \
+  | grep -i -E 'release' | grep -i -E 'merged' | head -1)"
+if [ -z "$MANIFEST" ]; then
+  MANIFEST="$(find build/app/intermediates -name AndroidManifest.xml \
+    | grep -i release | head -1)"
+fi
+if [ -z "$MANIFEST" ]; then
+  echo "no merged release manifest found" | tee -a "$LOG"
+  FAILED=1
+else
+  echo "manifest: $MANIFEST" | tee -a "$LOG"
+  echo "--- permissions declared ---" | tee -a "$LOG"
+  grep -o 'android:name="android\.permission\.[A-Z_]*"' "$MANIFEST" \
+    | sort -u >>"$LOG" 2>&1 || echo "(none)" >>"$LOG"
+  if grep -q 'android.permission.INTERNET' "$MANIFEST"; then
+    echo "FAIL: INTERNET permission present in merged release manifest" \
+      | tee -a "$LOG"
+    FAILED=1
+  else
+    echo "PASS: no INTERNET permission in merged release manifest" | tee -a "$LOG"
+  fi
+fi
+
+say "Summary"
+echo "FAILED=$FAILED" | tee -a "$LOG"
+exit "$FAILED"

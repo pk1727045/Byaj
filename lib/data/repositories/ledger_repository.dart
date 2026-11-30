@@ -1,0 +1,544 @@
+import 'package:byaj_book/domain/date_utils.dart';
+import 'package:byaj_book/domain/enums.dart';
+import 'package:byaj_book/domain/loan_calculator.dart';
+import 'package:byaj_book/domain/models.dart';
+import 'package:byaj_book/domain/validation.dart';
+import 'package:drift/drift.dart';
+
+import '../db/app_database.dart';
+import '../mappers.dart';
+
+/// All ledger writes, each one recording an append-only audit entry.
+///
+/// Invariants this class is responsible for:
+///  * derived balances are never stored — every mutation recomputes them from the
+///    loan and its non-deleted payments, so the audit snapshots are true;
+///  * `TransactionLog` rows are only ever inserted, never updated or deleted, and
+///    nothing cascades to them;
+///  * person and loan deletes are soft, so history stays readable;
+///  * every mutation runs inside a transaction, so a failure cannot leave a
+///    payment without its audit row.
+class LedgerRepository {
+  LedgerRepository(this._db);
+
+  final AppDatabase _db;
+  static const LoanCalculator _calculator = LoanCalculator();
+
+  int get _nowMs => DateTime.now().toUtc().millisecondsSinceEpoch;
+
+  // ---------------------------------------------------------------- reads
+
+  Stream<List<PersonRow>> watchPersons({bool includeDeleted = false}) {
+    final query = _db.select(_db.persons);
+    if (!includeDeleted) {
+      query.where((t) => t.isDeleted.equals(false));
+    }
+    return query.watch();
+  }
+
+  Stream<List<LoanRow>> watchLoans({bool includeDeleted = false}) {
+    final query = _db.select(_db.loans);
+    if (!includeDeleted) {
+      query.where((t) => t.isDeleted.equals(false));
+    }
+    return query.watch();
+  }
+
+  Stream<List<PaymentRow>> watchPayments() => _db.select(_db.payments).watch();
+
+  Stream<List<TransactionLogRow>> watchLogs() {
+    final query = _db.select(_db.transactionLogs)
+      ..orderBy([(t) => OrderingTerm.desc(t.timestampMs), (t) => OrderingTerm.desc(t.id)]);
+    return query.watch();
+  }
+
+  Future<PersonRow?> personById(int id) =>
+      (_db.select(_db.persons)..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Future<LoanRow?> loanById(int id) =>
+      (_db.select(_db.loans)..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Future<PaymentRow?> paymentById(int id) =>
+      (_db.select(_db.payments)..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Future<List<PaymentRow>> paymentsForLoan(int loanId) =>
+      (_db.select(_db.payments)..where((t) => t.loanId.equals(loanId))).get();
+
+  /// Derives the live snapshot of one loan. Balances are recomputed here, never
+  /// read from a stored column.
+  Future<LoanSnapshot> snapshotForLoan(
+    LoanRow loan, {
+    required DateTime today,
+    List<PaymentRow>? payments,
+  }) async {
+    final rows = payments ?? await paymentsForLoan(loan.id);
+    return _calculator.compute(
+      loan: loanRowToSpec(loan),
+      payments: rows.map(paymentRowToSpec),
+      asOfDate: today,
+    );
+  }
+
+  // ------------------------------------------------------------- mutations
+
+  Future<PersonRow> createPerson({
+    required String name,
+    String? phone,
+    String? notes,
+  }) async {
+    final code = LoanValidation.personNameError(name);
+    if (code != null) {
+      throw DomainException(code, 'person name is blank');
+    }
+    final id = await _db.into(_db.persons).insert(
+          PersonsCompanion.insert(
+            name: name.trim(),
+            phone: Value(_normalizePhone(phone)),
+            notes: Value(_blankToNull(notes)),
+            createdAtMs: _nowMs,
+          ),
+        );
+    return (await personById(id))!;
+  }
+
+  Future<void> updatePerson({
+    required int personId,
+    required String name,
+    String? phone,
+    String? notes,
+  }) async {
+    final code = LoanValidation.personNameError(name);
+    if (code != null) {
+      throw DomainException(code, 'person name is blank');
+    }
+    await (_db.update(_db.persons)..where((t) => t.id.equals(personId))).write(
+      PersonsCompanion(
+        name: Value(name.trim()),
+        phone: Value(_normalizePhone(phone)),
+        notes: Value(_blankToNull(notes)),
+      ),
+    );
+  }
+
+  /// Soft-deletes a person and every one of their loans, logging each loan
+  /// deletion. `TransactionLog` rows survive untouched.
+  Future<void> deletePerson({required int personId, required DateTime today}) {
+    return _db.transaction(() async {
+      final loans = (_db.select(_db.loans)
+            ..where((t) => t.personId.equals(personId) & t.isDeleted.equals(false)))
+          .get();
+      for (final loan in await loans) {
+        await _softDeleteLoan(loan, today: today);
+      }
+      await (_db.update(_db.persons)..where((t) => t.id.equals(personId))).write(
+        const PersonsCompanion(isDeleted: Value(true)),
+      );
+    });
+  }
+
+  Future<LoanRow> createLoan({
+    required int personId,
+    required LoanDirection direction,
+    required int originalPrincipalPaise,
+    required DateTime startDate,
+    required InterestSpec interest,
+    required RoundingMode rounding,
+    String? notes,
+    required DateTime today,
+    String? auditNote,
+  }) {
+    if (originalPrincipalPaise <= 0) {
+      throw const DomainException(
+        DomainErrorCode.amountNotPositive,
+        'principal must be positive',
+      );
+    }
+    return _db.transaction(() async {
+      final loanId = await _db.into(_db.loans).insert(
+            loanCompanionForInsert(
+              personId: personId,
+              direction: direction,
+              originalPrincipalPaise: originalPrincipalPaise,
+              startDate: startDate,
+              interest: interest,
+              rounding: rounding,
+              notes: _blankToNull(notes),
+              createdAtMs: _nowMs,
+            ),
+          );
+      final loan = (await loanById(loanId))!;
+      await _writeLog(
+        type: LogType.loanCreated,
+        loan: loan,
+        amountPaise: originalPrincipalPaise,
+        beforePrincipalPaise: 0,
+        beforePendingInterestPaise: 0,
+        afterPrincipalPaise: originalPrincipalPaise,
+        afterPendingInterestPaise: 0,
+        note: auditNote,
+        today: today,
+      );
+      return loan;
+    });
+  }
+
+  Future<void> editLoan({
+    required int loanId,
+    required LoanDirection direction,
+    required int originalPrincipalPaise,
+    required DateTime startDate,
+    required InterestSpec interest,
+    required RoundingMode rounding,
+    String? notes,
+    required DateTime today,
+  }) {
+    return _db.transaction(() async {
+      final before = (await loanById(loanId))!;
+      final beforeSnapshot = await snapshotForLoan(before, today: today);
+
+      final existing = await paymentsForLoan(loanId);
+      final startError = LoanValidation.startDateError(
+        startDate: startDate,
+        payments: existing.map(paymentRowToSpec),
+      );
+      if (startError != null) {
+        throw DomainException(startError, 'start date precedes a payment');
+      }
+
+      await (_db.update(_db.loans)..where((t) => t.id.equals(loanId))).write(
+        LoansCompanion(
+          direction: Value(direction.wireName),
+          originalPrincipalPaise: Value(originalPrincipalPaise),
+          startDate: Value(formatDateKey(startDate)),
+          rateScaled: Value(interest.rateScaled),
+          rateMode: Value(interest.rateMode.wireName),
+          interestType: Value(interest.interestType.wireName),
+          compoundingFreq: Value(interest.compoundingFreq.wireName),
+          compoundExemption: Value(interest.compoundExemption),
+          rounding: Value(rounding.wireName),
+          notes: Value(_blankToNull(notes)),
+        ),
+      );
+
+      final after = (await loanById(loanId))!;
+      final afterSnapshot = await snapshotForLoan(after, today: today);
+      await _writeLog(
+        type: LogType.loanEdited,
+        loan: after,
+        amountPaise: originalPrincipalPaise,
+        beforePrincipalPaise: beforeSnapshot.principalPaise,
+        beforePendingInterestPaise: beforeSnapshot.totalInterestOwedPaise,
+        afterPrincipalPaise: afterSnapshot.principalPaise,
+        afterPendingInterestPaise: afterSnapshot.totalInterestOwedPaise,
+        today: today,
+      );
+    });
+  }
+
+  Future<void> settleLoan({
+    required int loanId,
+    required DateTime settledDate,
+    int? finalPaymentPaise,
+    String? note,
+    required DateTime today,
+  }) {
+    return _db.transaction(() async {
+      final before = (await loanById(loanId))!;
+      final dateError = LoanValidation.settledDateError(
+        settledDate: settledDate,
+        loan: loanRowToSpec(before),
+      );
+      if (dateError != null) {
+        throw DomainException(dateError, 'settled date before loan start');
+      }
+      final beforeSnapshot = await snapshotForLoan(before, today: today);
+
+      // A negotiated/waived settlement is allowed to differ from the exact due
+      // amount, so the caller decides; overpayment is flagged, never hidden.
+      if (finalPaymentPaise != null && finalPaymentPaise > 0) {
+        await _insertPayment(
+          loanId: loanId,
+          date: settledDate,
+          amountPaise: finalPaymentPaise,
+          rule: AllocationRule.interestFirst,
+          note: note,
+          type: LogType.paymentAdded,
+          today: today,
+        );
+      }
+
+      await (_db.update(_db.loans)..where((t) => t.id.equals(loanId))).write(
+        LoansCompanion(
+          status: Value(LoanStatus.settled.wireName),
+          settledDate: Value(formatDateKey(settledDate)),
+        ),
+      );
+
+      final after = (await loanById(loanId))!;
+      final afterSnapshot = await snapshotForLoan(after, today: today);
+      await _writeLog(
+        type: LogType.loanSettled,
+        loan: after,
+        amountPaise: finalPaymentPaise ?? 0,
+        beforePrincipalPaise: beforeSnapshot.principalPaise,
+        beforePendingInterestPaise: beforeSnapshot.totalInterestOwedPaise,
+        afterPrincipalPaise: afterSnapshot.principalPaise,
+        afterPendingInterestPaise: afterSnapshot.totalInterestOwedPaise,
+        note: note,
+        today: today,
+      );
+    });
+  }
+
+  Future<void> reopenLoan({required int loanId, required DateTime today}) {
+    return _db.transaction(() async {
+      final before = (await loanById(loanId))!;
+      final beforeSnapshot = await snapshotForLoan(before, today: today);
+      await (_db.update(_db.loans)..where((t) => t.id.equals(loanId))).write(
+        LoansCompanion(
+          status: Value(LoanStatus.active.wireName),
+          settledDate: const Value(null),
+        ),
+      );
+      final after = (await loanById(loanId))!;
+      final afterSnapshot = await snapshotForLoan(after, today: today);
+      await _writeLog(
+        type: LogType.loanReopened,
+        loan: after,
+        amountPaise: 0,
+        beforePrincipalPaise: beforeSnapshot.principalPaise,
+        beforePendingInterestPaise: beforeSnapshot.totalInterestOwedPaise,
+        afterPrincipalPaise: afterSnapshot.principalPaise,
+        afterPendingInterestPaise: afterSnapshot.totalInterestOwedPaise,
+        today: today,
+      );
+    });
+  }
+
+  Future<void> deleteLoan({required int loanId, required DateTime today}) {
+    return _db.transaction(() async {
+      final loan = (await loanById(loanId))!;
+      await _softDeleteLoan(loan, today: today);
+    });
+  }
+
+  Future<int> addPayment({
+    required int loanId,
+    required DateTime date,
+    required int amountPaise,
+    AllocationRule rule = AllocationRule.interestFirst,
+    String? note,
+    required DateTime today,
+  }) {
+    return _db.transaction(() async {
+      await _insertPayment(
+        loanId: loanId,
+        date: date,
+        amountPaise: amountPaise,
+        rule: rule,
+        note: note,
+        type: LogType.paymentAdded,
+        today: today,
+      );
+      final rows = await paymentsForLoan(loanId);
+      rows.sort((a, b) => a.id.compareTo(b.id));
+      return rows.last.id;
+    });
+  }
+
+  Future<void> editPayment({
+    required int paymentId,
+    required DateTime date,
+    required int amountPaise,
+    required AllocationRule rule,
+    String? note,
+    required DateTime today,
+  }) {
+    return _db.transaction(() async {
+      final existing = (await paymentById(paymentId))!;
+      final loan = (await loanById(existing.loanId))!;
+      final beforeSnapshot = await snapshotForLoan(loan, today: today);
+
+      final amountError = LoanValidation.amountError(amountPaise);
+      if (amountError != null) {
+        throw DomainException(amountError, 'payment amount must be positive');
+      }
+      final dateError = LoanValidation.paymentBeforeStart(
+        payment: paymentRowToSpec(existing).copyWith(date: date),
+        loan: loanRowToSpec(loan),
+      );
+      if (dateError != null) {
+        throw DomainException(dateError, 'payment predates the loan');
+      }
+
+      await (_db.update(_db.payments)..where((t) => t.id.equals(paymentId))).write(
+        PaymentsCompanion(
+          date: Value(formatDateKey(date)),
+          amountPaise: Value(amountPaise),
+          allocationRule: Value(rule.wireName),
+          note: Value(_blankToNull(note)),
+        ),
+      );
+
+      final after = (await loanById(loan.id))!;
+      final afterSnapshot = await snapshotForLoan(after, today: today);
+      await _writeLog(
+        type: LogType.paymentEdited,
+        loan: after,
+        amountPaise: amountPaise,
+        beforePrincipalPaise: beforeSnapshot.principalPaise,
+        beforePendingInterestPaise: beforeSnapshot.totalInterestOwedPaise,
+        afterPrincipalPaise: afterSnapshot.principalPaise,
+        afterPendingInterestPaise: afterSnapshot.totalInterestOwedPaise,
+        note: note,
+        today: today,
+      );
+    });
+  }
+
+  Future<void> deletePayment({required int paymentId, required DateTime today}) {
+    return _db.transaction(() async {
+      final existing = (await paymentById(paymentId))!;
+      final loan = (await loanById(existing.loanId))!;
+      final beforeSnapshot = await snapshotForLoan(loan, today: today);
+
+      await (_db.update(_db.payments)..where((t) => t.id.equals(paymentId))).write(
+        const PaymentsCompanion(isDeleted: Value(true)),
+      );
+
+      final after = (await loanById(loan.id))!;
+      final afterSnapshot = await snapshotForLoan(after, today: today);
+      await _writeLog(
+        type: LogType.paymentDeleted,
+        loan: after,
+        amountPaise: existing.amountPaise,
+        beforePrincipalPaise: beforeSnapshot.principalPaise,
+        beforePendingInterestPaise: beforeSnapshot.totalInterestOwedPaise,
+        afterPrincipalPaise: afterSnapshot.principalPaise,
+        afterPendingInterestPaise: afterSnapshot.totalInterestOwedPaise,
+        today: today,
+      );
+    });
+  }
+
+  // ------------------------------------------------------------- internals
+
+  Future<void> _insertPayment({
+    required int loanId,
+    required DateTime date,
+    required int amountPaise,
+    required AllocationRule rule,
+    String? note,
+    required LogType type,
+    required DateTime today,
+  }) async {
+    final loan = (await loanById(loanId))!;
+    final spec = loanRowToSpec(loan);
+
+    final amountError = LoanValidation.amountError(amountPaise);
+    if (amountError != null) {
+      throw DomainException(amountError, 'payment amount must be positive');
+    }
+    final dateError = LoanValidation.paymentDateError(date: date, loan: spec);
+    if (dateError != null) {
+      throw DomainException(dateError, 'payment rejected for this loan state');
+    }
+
+    final beforeSnapshot = await snapshotForLoan(loan, today: today);
+
+    await _db.into(_db.payments).insert(
+          paymentCompanionForInsert(
+            loanId: loanId,
+            date: date,
+            amountPaise: amountPaise,
+            rule: rule,
+            note: note,
+            createdAtMs: _nowMs,
+          ),
+        );
+
+    final after = (await loanById(loanId))!;
+    final afterSnapshot = await snapshotForLoan(after, today: today);
+    await _writeLog(
+      type: type,
+      loan: after,
+      amountPaise: amountPaise,
+      beforePrincipalPaise: beforeSnapshot.principalPaise,
+      beforePendingInterestPaise: beforeSnapshot.totalInterestOwedPaise,
+      afterPrincipalPaise: afterSnapshot.principalPaise,
+      afterPendingInterestPaise: afterSnapshot.totalInterestOwedPaise,
+      note: note,
+      today: today,
+    );
+  }
+
+  Future<void> _softDeleteLoan(LoanRow loan, {required DateTime today}) async {
+    final snapshot = await snapshotForLoan(loan, today: today);
+    await (_db.update(_db.loans)..where((t) => t.id.equals(loan.id))).write(
+      const LoansCompanion(isDeleted: Value(true)),
+    );
+    await _writeLog(
+      type: LogType.loanDeleted,
+      loan: loan,
+      amountPaise: loan.originalPrincipalPaise,
+      beforePrincipalPaise: snapshot.principalPaise,
+      beforePendingInterestPaise: snapshot.totalInterestOwedPaise,
+      afterPrincipalPaise: snapshot.principalPaise,
+      afterPendingInterestPaise: snapshot.totalInterestOwedPaise,
+      today: today,
+    );
+  }
+
+  Future<void> _writeLog({
+    required LogType type,
+    required LoanRow loan,
+    required int amountPaise,
+    required int beforePrincipalPaise,
+    required int beforePendingInterestPaise,
+    required int afterPrincipalPaise,
+    required int afterPendingInterestPaise,
+    required DateTime today,
+    String? note,
+  }) async {
+    final person = await personById(loan.personId);
+    await _db.into(_db.transactionLogs).insert(
+          logCompanion(
+            timestampMs: _nowMs,
+            personId: loan.personId,
+            personNameSnapshot: person?.name ?? '?',
+            loanId: loan.id,
+            direction: LoanDirection.fromWire(loan.direction),
+            type: type,
+            amountPaise: amountPaise,
+            beforePrincipalPaise: beforePrincipalPaise,
+            beforePendingInterestPaise: beforePendingInterestPaise,
+            afterPrincipalPaise: afterPrincipalPaise,
+            afterPendingInterestPaise: afterPendingInterestPaise,
+            note: _blankToNull(note),
+          ),
+        );
+  }
+
+  static String? _blankToNull(String? value) {
+    if (value == null) {
+      return null;
+    }
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  /// Keeps only digits and a leading `+`, so `98765 43210` and `+91 98765 43210`
+  /// normalize to the same stored value.
+  static String? _normalizePhone(String? phone) {
+    final trimmed = _blankToNull(phone);
+    if (trimmed == null) {
+      return null;
+    }
+    final plus = trimmed.startsWith('+');
+    final digits = trimmed.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.isEmpty) {
+      return null;
+    }
+    return plus ? '+$digits' : digits;
+  }
+}
