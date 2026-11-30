@@ -17,25 +17,46 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 const String settingsStorageKey = 'byaj.settings.v1';
 
+/// Appearance preference. Stored as a wire string so a future value can never
+/// crash an older install, and so the JSON document stays readable.
+enum AppThemeMode {
+  system('SYSTEM'),
+  light('LIGHT'),
+  dark('DARK');
+
+  const AppThemeMode(this.wireName);
+
+  final String wireName;
+
+  static AppThemeMode fromWire(String wire) => AppThemeMode.values.firstWhere(
+        (mode) => mode.wireName == wire,
+        orElse: () => AppThemeMode.system,
+      );
+
+  ThemeMode get flutterMode => switch (this) {
+        AppThemeMode.system => ThemeMode.system,
+        AppThemeMode.light => ThemeMode.light,
+        AppThemeMode.dark => ThemeMode.dark,
+      };
+}
+
 class AppSettings {
   const AppSettings({
     this.languageCode,
     this.defaultRateMode = RateMode.monthlyRupees,
-    this.defaultInterestType = InterestType.simple,
-    this.defaultCompoundingFreq = CompoundingFrequency.yearly,
-    this.defaultCompoundExemption = false,
     this.defaultRounding = RoundingMode.none,
     this.biometricEnabled = false,
+    this.themeMode = AppThemeMode.system,
   });
 
   /// `en`, `hi`, or `null` to follow the system locale.
   final String? languageCode;
 
   final RateMode defaultRateMode;
-  final InterestType defaultInterestType;
-  final CompoundingFrequency defaultCompoundingFreq;
-  final bool defaultCompoundExemption;
   final RoundingMode defaultRounding;
+
+  /// System | Light | Dark.
+  final AppThemeMode themeMode;
 
   /// Whether the fingerprint/face shortcut is offered alongside the PIN.
   final bool biometricEnabled;
@@ -47,33 +68,25 @@ class AppSettings {
     String? languageCode,
     bool clearLanguage = false,
     RateMode? defaultRateMode,
-    InterestType? defaultInterestType,
-    CompoundingFrequency? defaultCompoundingFreq,
-    bool? defaultCompoundExemption,
     RoundingMode? defaultRounding,
     bool? biometricEnabled,
+    AppThemeMode? themeMode,
   }) {
     return AppSettings(
       languageCode: clearLanguage ? null : (languageCode ?? this.languageCode),
       defaultRateMode: defaultRateMode ?? this.defaultRateMode,
-      defaultInterestType: defaultInterestType ?? this.defaultInterestType,
-      defaultCompoundingFreq:
-          defaultCompoundingFreq ?? this.defaultCompoundingFreq,
-      defaultCompoundExemption:
-          defaultCompoundExemption ?? this.defaultCompoundExemption,
       defaultRounding: defaultRounding ?? this.defaultRounding,
       biometricEnabled: biometricEnabled ?? this.biometricEnabled,
+      themeMode: themeMode ?? this.themeMode,
     );
   }
 
   Map<String, Object?> toJson() => {
         'languageCode': languageCode,
         'defaultRateMode': defaultRateMode.wireName,
-        'defaultInterestType': defaultInterestType.wireName,
-        'defaultCompoundingFreq': defaultCompoundingFreq.wireName,
-        'defaultCompoundExemption': defaultCompoundExemption,
         'defaultRounding': defaultRounding.wireName,
         'biometricEnabled': biometricEnabled,
+        'themeMode': themeMode.wireName,
       };
 
   /// Falls back to the default for any field that is missing or unrecognised, so
@@ -97,17 +110,16 @@ class AppSettings {
           : null,
       defaultRateMode: readEnum('defaultRateMode', RateMode.monthlyRupees,
           RateMode.fromWire),
-      defaultInterestType: readEnum(
-          'defaultInterestType', InterestType.simple, InterestType.fromWire),
-      defaultCompoundingFreq: readEnum('defaultCompoundingFreq',
-          CompoundingFrequency.yearly, CompoundingFrequency.fromWire),
-      defaultCompoundExemption: json['defaultCompoundExemption'] is bool
-          ? json['defaultCompoundExemption'] as bool
-          : false,
       defaultRounding: readEnum(
           'defaultRounding', RoundingMode.none, RoundingMode.fromWire),
       biometricEnabled:
           json['biometricEnabled'] is bool ? json['biometricEnabled'] as bool : false,
+      themeMode: readEnum(
+          'themeMode', AppThemeMode.system, AppThemeMode.fromWire),
+      // `defaultInterestType`, `defaultCompoundingFreq` and
+      // `defaultCompoundExemption` were dropped when compound interest was
+      // removed. They are deliberately not read: an older settings document
+      // still parses, the obsolete keys are just ignored.
     );
   }
 }
@@ -156,18 +168,17 @@ class SettingsController extends StateNotifier<AppSettings> {
 
   Future<void> setDefaults({
     RateMode? rateMode,
-    InterestType? interestType,
-    CompoundingFrequency? compoundingFreq,
-    bool? compoundExemption,
     RoundingMode? rounding,
   }) async {
     state = state.copyWith(
       defaultRateMode: rateMode,
-      defaultInterestType: interestType,
-      defaultCompoundingFreq: compoundingFreq,
-      defaultCompoundExemption: compoundExemption,
       defaultRounding: rounding,
     );
+    await _persist();
+  }
+
+  Future<void> setThemeMode(AppThemeMode mode) async {
+    state = state.copyWith(themeMode: mode);
     await _persist();
   }
 
@@ -194,4 +205,9 @@ final settingsControllerProvider =
 /// Selected UI language; `null` follows the system locale.
 final appLocaleProvider = Provider<Locale?>(
   (ref) => ref.watch(settingsControllerProvider).locale,
+);
+
+/// Selected appearance, fed straight into `MaterialApp.themeMode`.
+final themeModeProvider = Provider<ThemeMode>(
+  (ref) => ref.watch(settingsControllerProvider).themeMode.flutterMode,
 );

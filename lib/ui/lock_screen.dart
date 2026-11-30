@@ -8,6 +8,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'theme.dart';
 
 /// PIN entry shown whenever the app is locked.
+///
+/// A fingerprint is offered automatically exactly once per lock. After a
+/// cancel or a failed match the screen stops prompting and waits for the user
+/// to tap "Use Fingerprint" or type the PIN - re-prompting on every rebuild is
+/// what used to loop forever.
 class LockScreen extends ConsumerStatefulWidget {
   const LockScreen({super.key});
 
@@ -19,10 +24,15 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   final _controller = TextEditingController();
   String? _error;
 
+  /// Guards the one automatic prompt for the lifetime of this widget, so a
+  /// rebuild (theme change, locale change, keyboard opening) can never fire
+  /// another one.
+  bool _autoPrompted = false;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _tryBiometrics());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _autoPrompt());
   }
 
   @override
@@ -31,9 +41,20 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     super.dispose();
   }
 
-  Future<void> _tryBiometrics() async {
+  Future<void> _autoPrompt() async {
+    if (_autoPrompted || !mounted) {
+      return;
+    }
+    _autoPrompted = true;
     final settings = ref.read(settingsControllerProvider);
-    if (!settings.biometricEnabled || !mounted) {
+    if (!settings.biometricEnabled) {
+      return;
+    }
+    await _tryBiometrics();
+  }
+
+  Future<void> _tryBiometrics() async {
+    if (!mounted) {
       return;
     }
     final l10n = AppLocalizations.of(context);
@@ -65,8 +86,10 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final biometricEnabled =
-        ref.watch(settingsControllerProvider).biometricEnabled;
+    final palette = ByajPalette.of(context);
+    final settings = ref.watch(settingsControllerProvider);
+    final lock = ref.watch(lockControllerProvider);
+    final busy = lock.isAuthenticating;
 
     return Scaffold(
       body: SafeArea(
@@ -76,8 +99,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.lock_outline,
-                    size: 44, color: ByajColors.neutral),
+                Icon(Icons.lock_outline, size: 44, color: palette.neutral),
                 const SizedBox(height: 12),
                 Text(l10n.appTitle, style: ByajTypography.title),
                 const SizedBox(height: 20),
@@ -103,17 +125,25 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                 SizedBox(
                   width: 180,
                   child: FilledButton(
-                    onPressed: _submit,
+                    onPressed: busy ? null : _submit,
                     child: Text(l10n.unlock),
                   ),
                 ),
-                if (biometricEnabled) ...[
+                if (settings.biometricEnabled) ...[
                   const SizedBox(height: 10),
                   SizedBox(
                     width: 180,
                     child: OutlinedButton.icon(
-                      onPressed: _tryBiometrics,
-                      icon: const Icon(Icons.fingerprint, size: 18),
+                      // Disabled while a prompt is up, so a double tap cannot
+                      // start a second one.
+                      onPressed: busy ? null : _tryBiometrics,
+                      icon: busy
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.fingerprint, size: 18),
                       label: Text(l10n.biometricUnlock),
                     ),
                   ),

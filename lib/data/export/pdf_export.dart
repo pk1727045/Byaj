@@ -36,7 +36,6 @@ class StatementLoan {
     required this.originalPrincipalPaise,
     required this.rateScaled,
     required this.rateMode,
-    required this.interestType,
     required this.startDate,
     required this.isSettled,
     this.settledDate,
@@ -47,7 +46,6 @@ class StatementLoan {
   final int originalPrincipalPaise;
   final int rateScaled;
   final RateMode rateMode;
-  final InterestType interestType;
   final DateTime startDate;
   final bool isSettled;
   final DateTime? settledDate;
@@ -187,7 +185,7 @@ class PdfExporter {
               ],
               [
                 locale.startsWith('hi') ? 'दर' : 'Rate',
-                '$rateLabel - ${loan.interestType == InterestType.simple ? 'simple' : 'compound'}',
+                rateLabel,
               ],
               [
                 locale.startsWith('hi') ? 'आरंभ' : 'Start date',

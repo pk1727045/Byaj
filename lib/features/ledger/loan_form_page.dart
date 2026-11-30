@@ -1,9 +1,9 @@
+import 'package:byaj_book/data/mappers.dart';
 import 'package:byaj_book/domain/date_utils.dart';
 import 'package:byaj_book/domain/enums.dart';
 import 'package:byaj_book/domain/interest.dart';
 import 'package:byaj_book/domain/paise.dart';
 import 'package:byaj_book/domain/validation.dart';
-import 'package:byaj_book/data/mappers.dart';
 import 'package:byaj_book/l10n/app_localizations.dart';
 import 'package:byaj_book/state/providers.dart';
 import 'package:byaj_book/state/settings_controller.dart';
@@ -11,15 +11,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../ui/format.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 
 /// Add or edit a loan. A new person can be created inline.
+///
+/// Pops with `true` after a successful save so the Calculator can confirm it.
+/// Interest is always simple: the compound controls were removed from the
+/// product, and [loanCompanionForInsert] writes `SIMPLE` regardless.
 class LoanFormPage extends ConsumerStatefulWidget {
-  const LoanFormPage({super.key, this.loanId, this.personId});
+  const LoanFormPage({
+    super.key,
+    this.loanId,
+    this.personId,
+    this.presetPrincipalPaise,
+    this.presetRateScaled,
+    this.presetRateMode,
+    this.presetStartDate,
+  });
 
   final int? loanId;
   final int? personId;
+
+  /// Values carried over from the Calculator's "Save" action.
+  final int? presetPrincipalPaise;
+  final int? presetRateScaled;
+  final RateMode? presetRateMode;
+  final DateTime? presetStartDate;
 
   @override
   ConsumerState<LoanFormPage> createState() => _LoanFormPageState();
@@ -39,9 +58,6 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
   LoanDirection _direction = LoanDirection.lend;
   DateTime _startDate = dateOnlyFrom(DateTime.now());
   RateMode _rateMode = RateMode.monthlyRupees;
-  InterestType _interestType = InterestType.simple;
-  CompoundingFrequency _compoundingFreq = CompoundingFrequency.yearly;
-  bool _compoundExemption = false;
   RoundingMode _rounding = RoundingMode.none;
   bool _saving = false;
 
@@ -63,9 +79,6 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
 
   void _applyDefaults(AppSettings settings) {
     _rateMode = settings.defaultRateMode;
-    _interestType = settings.defaultInterestType;
-    _compoundingFreq = settings.defaultCompoundingFreq;
-    _compoundExemption = settings.defaultCompoundExemption;
     _rounding = settings.defaultRounding;
   }
 
@@ -88,9 +101,6 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
         _direction = spec.direction;
         _startDate = spec.startDate;
         _rateMode = spec.interest.rateMode;
-        _interestType = spec.interest.interestType;
-        _compoundingFreq = spec.interest.compoundingFreq;
-        _compoundExemption = spec.interest.compoundExemption;
         _rounding = spec.rounding;
         _notesController.text = loan.notes ?? '';
         _creatingNewPerson = false;
@@ -102,6 +112,20 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
       if (widget.personId != null) {
         _creatingNewPerson = false;
         _selectedPersonId = widget.personId;
+      }
+      // Calculator hand-off.
+      if (widget.presetPrincipalPaise != null) {
+        _amountController.text =
+            paiseToInputString(widget.presetPrincipalPaise!);
+      }
+      if (widget.presetRateScaled != null) {
+        _rateController.text = rateToInputString(widget.presetRateScaled!);
+      }
+      if (widget.presetRateMode != null) {
+        _rateMode = widget.presetRateMode!;
+      }
+      if (widget.presetStartDate != null) {
+        _startDate = widget.presetStartDate!;
       }
     }
     if (mounted) {
@@ -129,10 +153,10 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _startDate,
-      firstDate: DateTime.utc(1970),
-      lastDate: DateTime.utc(2100),
+      firstDate: DateTime.utc(1900),
+      lastDate: DateTime.utc(2200),
     );
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() => _startDate = dateOnlyFrom(picked));
     }
   }
@@ -142,17 +166,17 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
       return;
     }
     final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     setState(() => _saving = true);
 
     final repository = ref.read(repositoryProvider);
     final today = ref.read(todayProvider);
+    // Always simple interest.
     final interest = InterestSpec(
       rateScaled: parseRateToScaled(_rateController.text)!,
       rateMode: _rateMode,
-      interestType: _interestType,
-      compoundingFreq: _compoundingFreq,
-      compoundExemption: _compoundExemption,
+      interestType: InterestType.simple,
     );
     final amountPaise = parseRupeesToPaise(_amountController.text)!;
 
@@ -191,19 +215,18 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
           today: today,
         );
       }
-      navigator.pop();
+      navigator.pop(true);
     } on DomainException catch (error) {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           SnackBar(content: Text(_messageFor(error.code, l10n))),
         );
       }
     } catch (_) {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.errorUnknown)));
+        messenger.showSnackBar(SnackBar(content: Text(l10n.errorUnknown)));
       }
     }
   }
@@ -227,6 +250,8 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final palette = ByajPalette.of(context);
     final persons = ref.watch(personsStreamProvider).valueOrNull ?? const [];
 
     return Scaffold(
@@ -235,246 +260,206 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
       ),
       body: !_loaded
           ? const LoadingState()
-          : Builder(builder: (context) {
-          return Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                if (widget.loanId == null) ...[
-                  SegmentedButton<bool>(
+          : Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (widget.loanId == null) ...[
+                    SegmentedButton<bool>(
+                      segments: [
+                        ButtonSegment(
+                          value: true,
+                          label: Text(l10n.newPerson),
+                          icon: const Icon(Icons.person_add_alt),
+                        ),
+                        ButtonSegment(
+                          value: false,
+                          label: Text(l10n.existingPerson),
+                          icon: const Icon(Icons.people_outline),
+                        ),
+                      ],
+                      selected: {_creatingNewPerson},
+                      onSelectionChanged: (selection) => setState(
+                        () => _creatingNewPerson = selection.first,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_creatingNewPerson && widget.loanId == null) ...[
+                    TextFormField(
+                      controller: _nameController,
+                      decoration: InputDecoration(labelText: l10n.personName),
+                      validator: (value) =>
+                          LoanValidation.personNameError(value ?? '') != null
+                              ? l10n.errorPersonNameEmpty
+                              : null,
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _phoneController,
+                      decoration: InputDecoration(labelText: l10n.phone),
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.next,
+                    ),
+                  ] else ...[
+                    DropdownButtonFormField<int>(
+                      initialValue: _selectedPersonId,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.person),
+                      items: [
+                        for (final person in persons)
+                          DropdownMenuItem(
+                            value: person.id,
+                            child: Text(
+                              person.name,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      validator: (value) =>
+                          value == null ? l10n.errorPersonNameEmpty : null,
+                      onChanged: (value) =>
+                          setState(() => _selectedPersonId = value),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  SegmentedButton<LoanDirection>(
                     segments: [
                       ButtonSegment(
-                        value: true,
-                        label: Text(l10n.newPerson),
-                        icon: const Icon(Icons.person_add_alt),
+                        value: LoanDirection.lend,
+                        label: Text(l10n.lend),
+                        icon: const Icon(Icons.arrow_upward),
                       ),
                       ButtonSegment(
-                        value: false,
-                        label: Text(l10n.existingPerson),
-                        icon: const Icon(Icons.people_outline),
+                        value: LoanDirection.borrow,
+                        label: Text(l10n.borrow),
+                        icon: const Icon(Icons.arrow_downward),
                       ),
                     ],
-                    selected: {_creatingNewPerson},
-                    onSelectionChanged: (selection) => setState(
-                      () => _creatingNewPerson = selection.first,
+                    selected: {_direction},
+                    onSelectionChanged: (selection) =>
+                        setState(() => _direction = selection.first),
+                    style: SegmentedButton.styleFrom(
+                      selectedForegroundColor:
+                          _direction == LoanDirection.lend
+                              ? palette.lend
+                              : palette.borrow,
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                if (_creatingNewPerson && widget.loanId == null) ...[
-                  TextFormField(
-                    controller: _nameController,
-                    decoration: InputDecoration(labelText: l10n.personName),
-                    validator: (value) =>
-                        LoanValidation.personNameError(value ?? '') != null
-                            ? l10n.errorPersonNameEmpty
-                            : null,
-                    textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
-                    controller: _phoneController,
-                    decoration: InputDecoration(labelText: l10n.phone),
-                    keyboardType: TextInputType.phone,
-                    textInputAction: TextInputAction.next,
-                  ),
-                ] else ...[
-                  DropdownButtonFormField<int>(
-                    initialValue: _selectedPersonId,
-                    decoration: InputDecoration(labelText: l10n.person),
-                    items: [
-                      for (final person in persons)
-                        DropdownMenuItem(
-                          value: person.id,
-                          child: Text(
-                            person.name,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
+                    controller: _amountController,
+                    decoration: InputDecoration(
+                      labelText: l10n.loanAmount,
+                      prefixText: '\u20B9 ',
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                     ],
-                    validator: (value) =>
-                        value == null ? l10n.errorPersonNameEmpty : null,
-                    onChanged: (value) =>
-                        setState(() => _selectedPersonId = value),
+                    validator: _validateAmount,
                   ),
-                ],
-                const SizedBox(height: 12),
-                SegmentedButton<LoanDirection>(
-                  segments: [
-                    ButtonSegment(
-                      value: LoanDirection.lend,
-                      label: Text(l10n.lend),
-                      icon: const Icon(Icons.arrow_upward),
-                    ),
-                    ButtonSegment(
-                      value: LoanDirection.borrow,
-                      label: Text(l10n.borrow),
-                      icon: const Icon(Icons.arrow_downward),
-                    ),
-                  ],
-                  selected: {_direction},
-                  onSelectionChanged: (selection) =>
-                      setState(() => _direction = selection.first),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _amountController,
-                  decoration: InputDecoration(
-                    labelText: l10n.loanAmount,
-                    prefixText: '\u20B9 ',
-                  ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                  ],
-                  validator: _validateAmount,
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: _rateController,
-                        decoration: InputDecoration(labelText: l10n.rate),
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                        ],
-                        validator: _validateRate,
-                        onChanged: (_) => setState(() {}),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      flex: 2,
-                      child: DropdownButtonFormField<RateMode>(
-                        initialValue: _rateMode,
-                        decoration: InputDecoration(labelText: l10n.rateMode),
-                        items: [
-                          DropdownMenuItem(
-                            value: RateMode.monthlyRupees,
-                            child: Text(l10n.monthlyRupees),
-                          ),
-                          DropdownMenuItem(
-                            value: RateMode.annualPercent,
-                            child: Text(l10n.annualPercent),
-                          ),
-                        ],
-                        onChanged: (value) => setState(() {
-                          if (value != null) {
-                            _rateMode = value;
-                          }
-                        }),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                SegmentedButton<InterestType>(
-                  segments: [
-                    ButtonSegment(
-                        value: InterestType.simple, label: Text(l10n.simple)),
-                    ButtonSegment(
-                        value: InterestType.compound,
-                        label: Text(l10n.compound)),
-                  ],
-                  selected: {_interestType},
-                  onSelectionChanged: (selection) =>
-                      setState(() => _interestType = selection.first),
-                ),
-                if (_interestType == InterestType.compound) ...[
                   const SizedBox(height: 12),
-                  DropdownButtonFormField<CompoundingFrequency>(
-                    initialValue: _compoundingFreq,
-                    decoration:
-                        InputDecoration(labelText: l10n.compoundingFreq),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _rateController,
+                          decoration:
+                              InputDecoration(labelText: l10n.rate),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                                RegExp(r'[0-9.]')),
+                          ],
+                          validator: _validateRate,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 2,
+                        child: DropdownButtonFormField<RateMode>(
+                          initialValue: _rateMode,
+                          decoration:
+                              InputDecoration(labelText: l10n.rateMode),
+                          items: [
+                            DropdownMenuItem(
+                              value: RateMode.monthlyRupees,
+                              child: Text(l10n.monthlyRupees),
+                            ),
+                            DropdownMenuItem(
+                              value: RateMode.annualPercent,
+                              child: Text(l10n.annualPercent),
+                            ),
+                          ],
+                          onChanged: (value) => setState(() {
+                            if (value != null) {
+                              _rateMode = value;
+                            }
+                          }),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<RoundingMode>(
+                    initialValue: _rounding,
+                    decoration: InputDecoration(labelText: l10n.rounding),
                     items: [
                       DropdownMenuItem(
-                          value: CompoundingFrequency.yearly,
-                          child: Text(l10n.yearly)),
+                          value: RoundingMode.none,
+                          child: Text(l10n.roundingNone)),
                       DropdownMenuItem(
-                          value: CompoundingFrequency.halfYearly,
-                          child: Text(l10n.halfYearly)),
+                          value: RoundingMode.rupee1,
+                          child: Text(l10n.roundingRupee1)),
                       DropdownMenuItem(
-                          value: CompoundingFrequency.quarterly,
-                          child: Text(l10n.quarterly)),
-                      DropdownMenuItem(
-                          value: CompoundingFrequency.monthly,
-                          child: Text(l10n.monthly)),
+                          value: RoundingMode.rupee10,
+                          child: Text(l10n.roundingRupee10)),
                     ],
                     onChanged: (value) => setState(() {
                       if (value != null) {
-                        _compoundingFreq = value;
+                        _rounding = value;
                       }
                     }),
                   ),
-                  const SizedBox(height: 6),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _compoundExemption,
-                    title: Text(l10n.compoundExemption),
-                    subtitle: Text(l10n.compoundExemptionHint,
-                        style: ByajTypography.caption),
-                    onChanged: (value) =>
-                        setState(() => _compoundExemption = value),
-                  ),
-                ],
-                const SizedBox(height: 6),
-                DropdownButtonFormField<RoundingMode>(
-                  initialValue: _rounding,
-                  decoration: InputDecoration(labelText: l10n.rounding),
-                  items: [
-                    DropdownMenuItem(
-                        value: RoundingMode.none, child: Text(l10n.roundingNone)),
-                    DropdownMenuItem(
-                        value: RoundingMode.rupee1,
-                        child: Text(l10n.roundingRupee1)),
-                    DropdownMenuItem(
-                        value: RoundingMode.rupee10,
-                        child: Text(l10n.roundingRupee10)),
-                  ],
-                  onChanged: (value) => setState(() {
-                    if (value != null) {
-                      _rounding = value;
-                    }
-                  }),
-                ),
-                const SizedBox(height: 12),
-                InkWell(
-                  onTap: _pickStartDate,
-                  child: InputDecorator(
-                    decoration: InputDecoration(labelText: l10n.startDate),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(formatDateKey(_startDate)),
-                        const Icon(Icons.calendar_today, size: 16),
-                      ],
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: _pickStartDate,
+                    child: InputDecorator(
+                      decoration: InputDecoration(labelText: l10n.startDate),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            formatDate(_startDate, locale: locale),
+                          ),
+                          const Icon(Icons.calendar_today, size: 16),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _notesController,
-                  decoration: InputDecoration(labelText: l10n.notes),
-                  maxLines: 2,
-                ),
-                const SizedBox(height: 20),
-                PrimaryButton(
-                  label: _saving ? '...' : l10n.save,
-                  icon: Icons.check,
-                  onPressed: _saving ? null : _save,
-                ),
-                const SizedBox(height: 24),
-              ],
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _notesController,
+                    decoration: InputDecoration(labelText: l10n.notes),
+                    maxLines: 2,
+                  ),
+                  const SizedBox(height: 20),
+                  PrimaryButton(
+                    label: _saving ? '...' : l10n.save,
+                    icon: Icons.check,
+                    onPressed: _saving ? null : _save,
+                  ),
+                  const SizedBox(height: 24),
+                ],
+              ),
             ),
-          );
-        }),
     );
   }
 }

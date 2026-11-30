@@ -113,16 +113,6 @@
   "rateMode": "Rate type",
   "monthlyRupees": "Rupees per 100 per month",
   "annualPercent": "Percent per year",
-  "interestType": "Interest type",
-  "simple": "Simple",
-  "compound": "Compound",
-  "compoundingFreq": "Compounding period",
-  "yearly": "Yearly",
-  "halfYearly": "Half yearly",
-  "quarterly": "Quarterly",
-  "monthly": "Monthly",
-  "compoundExemption": "Exempt partial period",
-  "compoundExemptionHint": "Partial period earns simple interest on the original principal",
   "rounding": "Rounding",
   "roundingNone": "None",
   "roundingRupee1": "Nearest ₹1",
@@ -182,15 +172,8 @@
     }
   },
   "calculate": "Calculate",
-  "simpleInterest": "Simple interest",
-  "compoundInterest": "Compound interest",
-  "emiTab": "EMI",
   "saveToBook": "Save to Book",
-  "durationMonths": "Duration (months)",
-  "result": "Result",
   "totalAmount": "Total amount",
-  "emiAmount": "Monthly EMI",
-  "emiNote": "EMI is a calculation only and is not saved to the book.",
   "language": "Language",
   "english": "English",
   "hindi": "हिन्दी",
@@ -261,5 +244,38 @@
   "logLoanEdited": "Loan edited",
   "logLoanSettled": "Loan settled",
   "logLoanReopened": "Loan reopened",
-  "logLoanDeleted": "Loan deleted"
+  "logLoanDeleted": "Loan deleted",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "themeSystem": "Follow system",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "principalAmount": "Principal amount",
+  "interestPerMonth": "Interest per month",
+  "interestPerYear": "Interest per year",
+  "switchToMonthly": "Switch to monthly rate",
+  "switchToAnnual": "Switch to annual rate",
+  "givenDate": "Given date",
+  "returnDate": "Return date",
+  "calcDurationLabel": "Duration",
+  "calcDuration": "{years} Years {months} Months {days} Days",
+  "@calcDuration": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "errorReturnBeforeGiven": "Return date cannot be before the given date",
+  "loanSaved": "Saved to Book",
+  "paymentSaved": "Payment saved",
+  "selectLoan": "Select loan",
+  "selectPersonFirst": "Choose a person first",
+  "errorSelectLoan": "Please select a loan"
 }

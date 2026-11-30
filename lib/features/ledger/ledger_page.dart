@@ -60,6 +60,7 @@ class LedgerPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
+    final palette = ByajPalette.of(context);
     final visible = ref.watch(visiblePersonSummariesProvider);
     final home = ref.watch(homeSummaryProvider);
     final query = ref.watch(ledgerQueryProvider);
@@ -138,7 +139,7 @@ class LedgerPage extends ConsumerWidget {
                     title: l10n.totalLent,
                     amountPaise: home.lent.finalPaise,
                     locale: locale,
-                    accent: ByajColors.lend,
+                    accent: palette.lend,
                     icon: Icons.arrow_upward,
                     subtitle: l10n.loansCount(home.lent.loanCount),
                   ),
@@ -149,7 +150,7 @@ class LedgerPage extends ConsumerWidget {
                     title: l10n.totalBorrowed,
                     amountPaise: home.borrowed.finalPaise,
                     locale: locale,
-                    accent: ByajColors.borrow,
+                    accent: palette.borrow,
                     icon: Icons.arrow_downward,
                     subtitle: l10n.loansCount(home.borrowed.loanCount),
                   ),
@@ -163,7 +164,7 @@ class LedgerPage extends ConsumerWidget {
               title: l10n.netPosition,
               amountPaise: home.netPaise.abs(),
               locale: locale,
-              accent: home.isNetBorrowed ? ByajColors.borrow : ByajColors.lend,
+              accent: palette.net(home.netPaise),
               icon: home.isNetBorrowed
                   ? Icons.arrow_downward
                   : Icons.arrow_upward,
@@ -177,14 +178,13 @@ class LedgerPage extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: Row(
                 children: [
-                  const Icon(Icons.warning_amber,
-                      size: 16, color: ByajColors.warning),
+                  Icon(Icons.warning_amber, size: 16, color: palette.warning),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       l10n.invalidLoanWarning(computation.invalid.length),
-                      style: ByajTypography.caption
-                          .copyWith(color: ByajColors.warning),
+                      style:
+                          ByajTypography.caption.copyWith(color: palette.warning),
                     ),
                   ),
                 ],
@@ -230,9 +230,8 @@ class _PersonTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final accent = summary.isNetBorrowed
-        ? ByajColors.borrow
-        : (summary.isNetLent ? ByajColors.lend : ByajColors.neutral);
+    final palette = ByajPalette.of(context);
+    final accent = palette.net(summary.netPaise);
 
     return LedgerCard(
       onTap: () => Navigator.push(
@@ -305,7 +304,7 @@ class _PersonTile extends ConsumerWidget {
                       label: l10n.lend,
                       paise: summary.lend.finalPaise,
                       locale: locale,
-                      color: ByajColors.lend,
+                      color: palette.lend,
                     ),
                   ),
                 if (summary.borrow.loanCount > 0)
@@ -314,7 +313,7 @@ class _PersonTile extends ConsumerWidget {
                       label: l10n.borrow,
                       paise: summary.borrow.finalPaise,
                       locale: locale,
-                      color: ByajColors.borrow,
+                      color: palette.borrow,
                     ),
                   ),
               ],

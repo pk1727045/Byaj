@@ -49,7 +49,9 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
             child: Text(l10n.cancel),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: ByajColors.borrow),
+            style: FilledButton.styleFrom(
+              backgroundColor: ByajPalette.of(dialogContext).borrow,
+            ),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(l10n.delete),
           ),
@@ -59,6 +61,18 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
     if (confirmed == true) {
       await repository.deletePerson(personId: widget.personId, today: today);
       navigator.pop();
+    }
+  }
+
+  Future<void> _addPayment(int? loanId) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(builder: (_) => PaymentFormPage(loanId: loanId)),
+    );
+    if (saved == true) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.paymentSaved)));
     }
   }
 
@@ -106,6 +120,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
+    final palette = ByajPalette.of(context);
     final summary = ref.watch(personSummaryProvider(widget.personId));
     final person = ref.watch(personsByIdProvider)[widget.personId];
     final loans =
@@ -169,14 +184,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'person-${widget.personId}',
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute<void>(
-            builder: (_) => PaymentFormPage(
-              loanId: active.isNotEmpty ? active.first.id : null,
-            ),
-          ),
-        ),
+        onPressed: () => _addPayment(active.isNotEmpty ? active.first.id : null),
         child: const Icon(Icons.add),
       ),
       body: ListView(
@@ -221,7 +229,8 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
                   title: l10n.lend,
                   total: summary?.lend ?? DirectionTotal.zero,
                   locale: locale,
-                  color: ByajColors.lend,
+                  color: palette.lend,
+                  isLend: true,
                   principalLabel: l10n.principal,
                   interestLabel: l10n.totalInterest,
                   finalLabel: l10n.totalPayable,
@@ -230,7 +239,8 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
                   title: l10n.borrow,
                   total: summary?.borrow ?? DirectionTotal.zero,
                   locale: locale,
-                  color: ByajColors.borrow,
+                  color: palette.borrow,
+                  isLend: false,
                   principalLabel: l10n.principal,
                   interestLabel: l10n.totalInterest,
                   finalLabel: l10n.totalPayable,
@@ -239,7 +249,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
                   title: l10n.netPosition,
                   amountPaise: net.abs(),
                   locale: locale,
-                  accent: net < 0 ? ByajColors.borrow : ByajColors.lend,
+                  accent: palette.net(net),
                   subtitle: net == 0
                       ? l10n.netClear
                       : (net < 0 ? l10n.netYouOwe : l10n.netToYou),
@@ -285,6 +295,7 @@ class _DirectionBlock extends StatelessWidget {
     required this.total,
     required this.locale,
     required this.color,
+    required this.isLend,
     required this.principalLabel,
     required this.interestLabel,
     required this.finalLabel,
@@ -298,6 +309,10 @@ class _DirectionBlock extends StatelessWidget {
   final String interestLabel;
   final String finalLabel;
 
+  /// Which way the arrow points, decided by the block's direction rather than
+  /// by comparing a colour - colour comparison breaks once themes differ.
+  final bool isLend;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -305,9 +320,9 @@ class _DirectionBlock extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: ByajPalette.of(context).card,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,9 +330,7 @@ class _DirectionBlock extends StatelessWidget {
           Row(
             children: [
               Icon(
-                color == ByajColors.lend
-                    ? Icons.arrow_upward
-                    : Icons.arrow_downward,
+                isLend ? Icons.arrow_upward : Icons.arrow_downward,
                 size: 14,
                 color: color,
               ),
@@ -355,7 +368,6 @@ StatementLoan statementLoanFromRow(LoanRow row) => StatementLoan(
       originalPrincipalPaise: row.originalPrincipalPaise,
       rateScaled: row.rateScaled,
       rateMode: RateMode.fromWire(row.rateMode),
-      interestType: InterestType.fromWire(row.interestType),
       startDate: parseDateKey(row.startDate),
       isSettled: row.status == LoanStatus.settled.wireName,
       settledDate:
@@ -394,19 +406,38 @@ class ExpandableHeader extends StatelessWidget {
 }
 
 /// One loan as a card. Used by the person ledger.
+///
+/// Active loans carry their own **Add Payment** button so a partial payment
+/// takes two taps and never needs the loan picker; settled loans do not.
 class LoanTile extends ConsumerWidget {
   const LoanTile({super.key, required this.row, this.snapshot});
 
   final LoanRow row;
   final LoanSnapshot? snapshot;
 
+  Future<void> _addPayment(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(
+        builder: (_) => PaymentFormPage(loanId: row.id),
+      ),
+    );
+    if (saved == true) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.paymentSaved)));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
+    final palette = ByajPalette.of(context);
     final direction = LoanDirection.fromWire(row.direction);
     final color =
-        direction == LoanDirection.lend ? ByajColors.lend : ByajColors.borrow;
+        direction == LoanDirection.lend ? palette.lend : palette.borrow;
+    final isActive = row.status != LoanStatus.settled.wireName;
 
     return LedgerCard(
       onTap: () => Navigator.push(
@@ -461,6 +492,21 @@ class LoanTile extends ConsumerWidget {
               ),
             ],
           ),
+          if (isActive) ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _addPayment(context),
+                icon: const Icon(Icons.payments_outlined, size: 18),
+                label: Text(l10n.addPayment),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: color,
+                  minimumSize: const Size(0, 42),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

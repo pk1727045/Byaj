@@ -113,16 +113,6 @@
   "rateMode": "दर का प्रकार",
   "monthlyRupees": "प्रति 100 प्रति माह रुपये",
   "annualPercent": "प्रति वर्ष प्रतिशत",
-  "interestType": "ब्याज प्रकार",
-  "simple": "साधारण",
-  "compound": "चक्रवृद्धि",
-  "compoundingFreq": "चक्रवृद्धि अवधि",
-  "yearly": "वार्षिक",
-  "halfYearly": "अर्धवार्षिक",
-  "quarterly": "तिमाही",
-  "monthly": "मासिक",
-  "compoundExemption": "आंशिक अवधि छूट",
-  "compoundExemptionHint": "आंशिक अवधि पर मूलधन पर साधारण ब्याज लगेगा",
   "rounding": "पूर्णांकन",
   "roundingNone": "कोई नहीं",
   "roundingRupee1": "निकटतम ₹1",
@@ -182,15 +172,8 @@
     }
   },
   "calculate": "गणना करें",
-  "simpleInterest": "साधारण ब्याज",
-  "compoundInterest": "चक्रवृद्धि ब्याज",
-  "emiTab": "ईएमआई",
   "saveToBook": "बुक में सहेजें",
-  "durationMonths": "अवधि (महीने)",
-  "result": "परिणाम",
   "totalAmount": "कुल राशि",
-  "emiAmount": "मासिक ईएमआई",
-  "emiNote": "ईएमआई केवल गणना है, बुक में सहेजा नहीं जाता।",
   "language": "भाषा",
   "english": "अंग्रेज़ी",
   "hindi": "हिन्दी",
@@ -261,5 +244,38 @@
   "logLoanEdited": "ऋण बदला",
   "logLoanSettled": "ऋण चुकाया",
   "logLoanReopened": "ऋण फिर खोला",
-  "logLoanDeleted": "ऋण हटाया"
+  "logLoanDeleted": "ऋण हटाया",
+  "appearance": "दिखावट",
+  "theme": "थीम",
+  "themeSystem": "सिस्टम के अनुसार",
+  "themeLight": "हल्का",
+  "themeDark": "गहरा",
+  "principalAmount": "मूलधन राशि",
+  "interestPerMonth": "मासिक ब्याज",
+  "interestPerYear": "वार्षिक ब्याज",
+  "switchToMonthly": "मासिक दर पर बदलें",
+  "switchToAnnual": "वार्षिक दर पर बदलें",
+  "givenDate": "देने की तिथि",
+  "returnDate": "लौटाने की तिथि",
+  "calcDurationLabel": "अवधि",
+  "calcDuration": "{years} वर्ष {months} महीने {days} दिन",
+  "@calcDuration": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "errorReturnBeforeGiven": "लौटाने की तिथि देने की तिथि से पहले नहीं हो सकती",
+  "loanSaved": "बही में सहेजा गया",
+  "paymentSaved": "भुगतान सहेजा गया",
+  "selectLoan": "ऋण चुनें",
+  "selectPersonFirst": "पहले व्यक्ति चुनें",
+  "errorSelectLoan": "कृपया ऋण चुनें"
 }

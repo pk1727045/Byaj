@@ -114,7 +114,9 @@ class SettingsPage extends ConsumerWidget {
             child: Text(l10n.cancel),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: ByajColors.borrow),
+            style: FilledButton.styleFrom(
+              backgroundColor: ByajPalette.of(dialogContext).borrow,
+            ),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(l10n.restoreBackup),
           ),
@@ -227,6 +229,7 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final palette = ByajPalette.of(context);
     final settings = ref.watch(settingsControllerProvider);
     final settingsController = ref.read(settingsControllerProvider.notifier);
     final lockController = ref.read(lockControllerProvider.notifier);
@@ -236,6 +239,25 @@ class SettingsPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
+          SectionHeader(label: l10n.appearance),
+          LedgerCard(
+            // Same row widget as the other preferences: instant switch, no
+            // restart, and nothing deprecated in the widget API.
+            child: _EnumRow<AppThemeMode>(
+              label: l10n.theme,
+              value: settings.themeMode,
+              items: [
+                (AppThemeMode.system, l10n.themeSystem),
+                (AppThemeMode.light, l10n.themeLight),
+                (AppThemeMode.dark, l10n.themeDark),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  settingsController.setThemeMode(value);
+                }
+              },
+            ),
+          ),
           SectionHeader(label: l10n.language),
           LedgerCard(
             child: DropdownButton<String?>(
@@ -264,28 +286,6 @@ class SettingsPage extends ConsumerWidget {
                   onChanged: (value) =>
                       settingsController.setDefaults(rateMode: value),
                 ),
-                _EnumRow<InterestType>(
-                  label: l10n.interestType,
-                  value: settings.defaultInterestType,
-                  items: [
-                    (InterestType.simple, l10n.simple),
-                    (InterestType.compound, l10n.compound),
-                  ],
-                  onChanged: (value) =>
-                      settingsController.setDefaults(interestType: value),
-                ),
-                _EnumRow<CompoundingFrequency>(
-                  label: l10n.compoundingFreq,
-                  value: settings.defaultCompoundingFreq,
-                  items: [
-                    (CompoundingFrequency.yearly, l10n.yearly),
-                    (CompoundingFrequency.halfYearly, l10n.halfYearly),
-                    (CompoundingFrequency.quarterly, l10n.quarterly),
-                    (CompoundingFrequency.monthly, l10n.monthly),
-                  ],
-                  onChanged: (value) =>
-                      settingsController.setDefaults(compoundingFreq: value),
-                ),
                 _EnumRow<RoundingMode>(
                   label: l10n.rounding,
                   value: settings.defaultRounding,
@@ -296,13 +296,6 @@ class SettingsPage extends ConsumerWidget {
                   ],
                   onChanged: (value) =>
                       settingsController.setDefaults(rounding: value),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: settings.defaultCompoundExemption,
-                  title: Text(l10n.compoundExemption),
-                  onChanged: (value) => settingsController
-                      .setDefaults(compoundExemption: value),
                 ),
               ],
             ),
@@ -369,7 +362,7 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(Icons.wifi_off, size: 16, color: ByajColors.neutral),
+              Icon(Icons.wifi_off, size: 16, color: palette.muted),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(l10n.offlineNotice, style: ByajTypography.caption),

@@ -63,6 +63,21 @@ class LoanDetailPage extends ConsumerWidget {
     }
   }
 
+  /// Adds a payment pre-bound to this loan, then confirms it.
+  Future<void> _addPayment(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(
+        builder: (_) => PaymentFormPage(loanId: loanId),
+      ),
+    );
+    if (saved == true) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.paymentSaved)));
+    }
+  }
+
   Future<void> _confirm(
     BuildContext context, {
     required String title,
@@ -83,7 +98,9 @@ class LoanDetailPage extends ConsumerWidget {
             child: Text(l10n.cancel),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: ByajColors.borrow),
+            style: FilledButton.styleFrom(
+              backgroundColor: ByajPalette.of(dialogContext).borrow,
+            ),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(l10n.delete),
           ),
@@ -133,6 +150,7 @@ class LoanDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
+    final palette = ByajPalette.of(context);
     final loans = ref.watch(loansStreamProvider).valueOrNull ?? const [];
     final snapshot = ref.watch(loanSnapshotProvider(loanId));
     final payments = ref.watch(loanPaymentsProvider(loanId));
@@ -212,12 +230,7 @@ class LoanDetailPage extends ConsumerWidget {
           ? null
           : FloatingActionButton(
               heroTag: 'loan-$loanId',
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => PaymentFormPage(loanId: loanId),
-                ),
-              ),
+              onPressed: () => _addPayment(context),
               child: const Icon(Icons.add),
             ),
       body: ListView(
@@ -242,8 +255,8 @@ class LoanDetailPage extends ConsumerWidget {
                           horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
                         color: isSettled
-                            ? ByajColors.neutralSurface
-                            : ByajColors.lendSurface,
+                            ? palette.neutralSurface
+                            : palette.lendSurface,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -290,22 +303,22 @@ class LoanDetailPage extends ConsumerWidget {
                   value: formatMoney(snapshot.totalPayablePaise, locale: locale),
                   emphasize: true,
                   valueColor: row.direction == LoanDirection.lend.wireName
-                      ? ByajColors.lend
-                      : ByajColors.borrow,
+                      ? palette.lend
+                      : palette.borrow,
                 ),
                 if (snapshot.hasOverpayment) ...[
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.warning_amber,
-                          size: 16, color: ByajColors.warning),
+                      Icon(Icons.warning_amber,
+                          size: 16, color: palette.warning),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           '${l10n.overpayment}: '
                           '${formatMoney(snapshot.totalOverpaymentPaise, locale: locale)}',
                           style: ByajTypography.caption
-                              .copyWith(color: ByajColors.warning),
+                              .copyWith(color: palette.warning),
                         ),
                       ),
                     ],
@@ -366,7 +379,8 @@ class _StepTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isPayment = step.kind == LedgerStepKind.payment;
-    final accent = isPayment ? ByajColors.neutral : ByajColors.warning;
+    final palette = ByajPalette.of(context);
+    final accent = isPayment ? palette.muted : palette.warning;
     final description = switch (step.kind) {
       LedgerStepKind.accrual => step.period == null
           ? l10n.interestFor
@@ -381,9 +395,9 @@ class _StepTile extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: palette.card,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: accent.withValues(alpha: 0.2)),
+        border: Border.all(color: accent.withValues(alpha: 0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -404,7 +418,7 @@ class _StepTile extends StatelessWidget {
                 MoneyText(
                   step.payment!.amountPaise,
                   locale: locale,
-                  color: ByajColors.lend,
+                  color: palette.lend,
                   style: ByajTypography.amountSmall,
                 ),
             ],
@@ -456,12 +470,21 @@ class _PaymentTile extends ConsumerWidget {
     return LedgerCard(
       onTap: isSettled
           ? null
-          : () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => PaymentFormPage(paymentId: payment.id),
-                ),
-              ),
+          : () async {
+                final l10n2 = AppLocalizations.of(context);
+                final messenger = ScaffoldMessenger.of(context);
+                final saved = await Navigator.push<bool>(
+                  context,
+                  MaterialPageRoute<bool>(
+                    builder: (_) => PaymentFormPage(paymentId: payment.id),
+                  ),
+                );
+                if (saved == true) {
+                  messenger.showSnackBar(
+                    SnackBar(content: Text(l10n2.paymentSaved)),
+                  );
+                }
+              },
       child: Row(
         children: [
           Expanded(

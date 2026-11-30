@@ -5,9 +5,17 @@
 /// has no passphrase - they only skip the PIN prompt. Re-arming is delayed by
 /// a short grace period so that handing off to WhatsApp, dialling, or picking
 /// a backup file does not throw the user back to the PIN screen.
+///
+/// The lock state machine is written out explicitly (`isLocked`,
+/// `isAuthenticating`, `lastBackgroundedAt`) because the obvious shortcut
+/// produces an infinite prompt loop: Android fires `inactive` -> `resumed`
+/// every time the system BiometricPrompt sheet opens and closes, so any code
+/// that treats `inactive` as "went to background" re-locks the app and
+/// re-triggers the prompt the moment the sheet dismisses.
 library;
 
 import 'package:byaj_book/state/settings_controller.dart';
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 
@@ -21,8 +29,40 @@ class LockException implements Exception {
   String toString() => 'LockException($reason)';
 }
 
-/// `state` is `true` while the app must show the PIN screen.
-class LockController extends Notifier<bool> {
+@immutable
+class LockState {
+  const LockState({
+    this.isLocked = false,
+    this.isAuthenticating = false,
+    this.awaitingManualBiometric = false,
+  });
+
+  /// True while the app must show the lock screen.
+  final bool isLocked;
+
+  /// True while a `local_auth` prompt is on screen. Nothing may re-lock,
+  /// re-arm or re-prompt during this window.
+  final bool isAuthenticating;
+
+  /// Set after a biometric attempt was cancelled or failed, so the lock screen
+  /// stops prompting on its own and waits for an explicit "Use Fingerprint"
+  /// tap or for the PIN.
+  final bool awaitingManualBiometric;
+
+  LockState copyWith({
+    bool? isLocked,
+    bool? isAuthenticating,
+    bool? awaitingManualBiometric,
+  }) =>
+      LockState(
+        isLocked: isLocked ?? this.isLocked,
+        isAuthenticating: isAuthenticating ?? this.isAuthenticating,
+        awaitingManualBiometric:
+            awaitingManualBiometric ?? this.awaitingManualBiometric,
+      );
+}
+
+class LockController extends Notifier<LockState> {
   static const String pinKey = 'byaj.pin.v1';
 
   static const int pinLength = 4;
@@ -30,7 +70,9 @@ class LockController extends Notifier<bool> {
   /// Background time shorter than this does not re-arm the lock.
   static const Duration gracePeriod = Duration(seconds: 30);
 
-  DateTime? _pausedAt;
+  /// When the app last really went to the background, or `null` once handled.
+  DateTime? _lastBackgroundedAt;
+
   bool _hasPin = false;
   bool _initialised = false;
 
@@ -38,13 +80,17 @@ class LockController extends Notifier<bool> {
       pin.length == pinLength && int.tryParse(pin) != null;
 
   @override
-  bool build() {
+  LockState build() {
     // Start unlocked: the very first frame decides whether a PIN exists.
     Future.microtask(initialize);
-    return false;
+    return const LockState();
   }
 
   bool get hasPin => _hasPin;
+
+  bool get isLocked => state.isLocked;
+
+  bool get isAuthenticating => state.isAuthenticating;
 
   Future<void> initialize() async {
     try {
@@ -57,8 +103,8 @@ class LockController extends Notifier<bool> {
       // PIN is a screen lock, not encryption - fail open and stay usable.
       _hasPin = false;
     }
-    state = _hasPin;
     _initialised = true;
+    state = state.copyWith(isLocked: _hasPin);
   }
 
   Future<bool> verifyPin(String pin) async {
@@ -66,7 +112,7 @@ class LockController extends Notifier<bool> {
     if (stored == null || !_constantTimeEquals(stored, pin)) {
       return false;
     }
-    state = false;
+    _unlock();
     return true;
   }
 
@@ -76,7 +122,7 @@ class LockController extends Notifier<bool> {
     }
     await ref.read(secureStorageProvider).write(key: pinKey, value: pin);
     _hasPin = true;
-    state = false;
+    _unlock();
   }
 
   Future<void> changePin({
@@ -97,7 +143,14 @@ class LockController extends Notifier<bool> {
     }
     await ref.read(secureStorageProvider).delete(key: pinKey);
     _hasPin = false;
-    state = false;
+    _unlock();
+  }
+
+  /// The single place the lock is released, so "unlocked" always means the
+  /// same thing: not locked, not authenticating, grace clock cleared.
+  void _unlock() {
+    _lastBackgroundedAt = null;
+    state = const LockState();
   }
 
   Future<bool> biometricsAvailable() async {
@@ -108,46 +161,102 @@ class LockController extends Notifier<bool> {
     return auth.canCheckBiometrics;
   }
 
+  /// Prompts for a fingerprint. Returns `true` only on a successful match.
+  ///
+  /// Re-entrant and rebuild-safe: while a prompt is up, or once the app is
+  /// already unlocked, this is a no-op - which is what stops the loop.
   Future<bool> unlockWithBiometrics(String reason) async {
+    if (state.isAuthenticating || !state.isLocked) {
+      return false;
+    }
     if (!await biometricsAvailable()) {
       return false;
     }
-    final auth = LocalAuthentication();
-    // local_auth 3.x takes these as direct parameters; the 2.x
-    // `AuthenticationOptions` object is gone.
-    final ok = await auth.authenticate(
-      localizedReason: reason,
-      biometricOnly: true,
-      persistAcrossBackgrounding: true,
-    );
-    if (ok) {
-      state = false;
+    // Second check: `biometricsAvailable` awaited, so state may have moved.
+    if (state.isAuthenticating || !state.isLocked) {
+      return false;
     }
-    return ok;
+
+    state = state.copyWith(isAuthenticating: true);
+    try {
+      final auth = LocalAuthentication();
+      // local_auth 3.x takes these as direct parameters; the 2.x
+      // `AuthenticationOptions` object is gone.
+      //
+      // `persistAcrossBackgrounding` stays false on purpose: it makes the
+      // plugin retry the prompt on its own when the app foregrounds, which is
+      // a second, independent way to loop.
+      final ok = await auth.authenticate(
+        localizedReason: reason,
+        biometricOnly: true,
+        persistAcrossBackgrounding: false,
+      );
+      if (ok) {
+        _unlock();
+        return true;
+      }
+      // Cancelled or no match: stop prompting automatically. The lock screen
+      // shows a manual "Use Fingerprint" button and the PIN field.
+      state = state.copyWith(
+        isAuthenticating: false,
+        awaitingManualBiometric: true,
+      );
+      return false;
+    } catch (_) {
+      state = state.copyWith(
+        isAuthenticating: false,
+        awaitingManualBiometric: true,
+      );
+      return false;
+    } finally {
+      // Defensive: a throw out of `local_auth` must never leave the app
+      // believing a prompt is still up, or it could never prompt again.
+      if (state.isAuthenticating) {
+        state = state.copyWith(isAuthenticating: false);
+      }
+    }
   }
 
-  /// Called when the app goes to the background; the re-arm decision is made
-  /// on resume, when the elapsed time is actually known.
+  /// Called on `AppLifecycleState.paused` / `hidden` only - never `inactive`.
+  ///
+  /// While a biometric prompt is up the app is not really backgrounded, so the
+  /// grace clock must not start either.
   void notePaused() {
-    _pausedAt = DateTime.now();
+    if (state.isAuthenticating) {
+      return;
+    }
+    _lastBackgroundedAt = DateTime.now();
   }
 
-  /// Called on resume. Without a PIN, or inside the grace period, the lock
-  /// stays open.
+  /// Called on `AppLifecycleState.resumed`.
   void noteResumed() {
-    if (!_hasPin) {
+    // Mid-prompt: the resume is the BiometricPrompt sheet closing, not the
+    // user coming back. Touch nothing.
+    if (state.isAuthenticating) {
       return;
     }
-    final pausedAt = _pausedAt;
-    if (!_initialised) {
+    if (!_hasPin || !_initialised) {
       // The keystore read has not returned yet; [initialize] will lock.
+      _lastBackgroundedAt = null;
       return;
     }
-    if (pausedAt == null ||
-        DateTime.now().difference(pausedAt) >= gracePeriod) {
-      state = true;
+    final backgroundedAt = _lastBackgroundedAt;
+    _lastBackgroundedAt = null;
+    if (backgroundedAt == null) {
+      return;
     }
-    _pausedAt = null;
+    if (DateTime.now().difference(backgroundedAt) >= gracePeriod) {
+      state = state.copyWith(isLocked: true, awaitingManualBiometric: false);
+    }
+  }
+
+  /// The process is going away; drop the grace clock so a stale timestamp
+  /// cannot re-lock immediately on the next launch.
+  void noteDetached() {
+    if (state.isAuthenticating) {
+      return;
+    }
+    _lastBackgroundedAt = null;
   }
 
   bool _constantTimeEquals(String a, String b) {
@@ -163,4 +272,4 @@ class LockController extends Notifier<bool> {
 }
 
 final lockControllerProvider =
-    NotifierProvider<LockController, bool>(LockController.new);
+    NotifierProvider<LockController, LockState>(LockController.new);

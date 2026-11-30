@@ -179,8 +179,8 @@ class LogTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final direction = LoanDirection.fromWire(log.direction);
-    final color =
-        direction == LoanDirection.lend ? ByajColors.lend : ByajColors.borrow;
+    final palette = ByajPalette.of(context);
+    final color = direction == LoanDirection.lend ? palette.lend : palette.borrow;
 
     return LedgerCard(
       child: Row(

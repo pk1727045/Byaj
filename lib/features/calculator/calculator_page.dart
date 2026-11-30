@@ -2,20 +2,24 @@ import 'package:byaj_book/domain/date_utils.dart';
 import 'package:byaj_book/domain/enums.dart';
 import 'package:byaj_book/domain/interest.dart';
 import 'package:byaj_book/domain/paise.dart';
-import 'package:byaj_book/domain/rational.dart';
 import 'package:byaj_book/l10n/app_localizations.dart';
+import 'package:byaj_book/services/file_share.dart';
 import 'package:byaj_book/state/settings_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../ui/format.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../ledger/loan_form_page.dart';
 
-/// Interest calculator that uses exactly the same engine as the ledger, so a
-/// figure shown here is the figure the book will keep.
+/// Simple-interest calculator.
+///
+/// It runs the same [InterestSpec] engine as the ledger, so the figure shown
+/// here is the figure the book would keep. Compound interest is not offered
+/// anywhere in the app any more.
 class CalculatorPage extends ConsumerStatefulWidget {
   const CalculatorPage({super.key});
 
@@ -23,55 +27,50 @@ class CalculatorPage extends ConsumerStatefulWidget {
   ConsumerState<CalculatorPage> createState() => _CalculatorPageState();
 }
 
-class _CalculatorPageState extends ConsumerState<CalculatorPage>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabController =
-      TabController(length: 2, vsync: this);
-
+/// Recomputes the Indian-grouped display of a rupee amount as the user types,
+/// without ever routing the value through a `double`.
+class _IndianGroupingFormatter extends TextInputFormatter {
   @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.tabCalculator),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: [
-            Tab(text: l10n.interestType),
-            Tab(text: l10n.emiTab),
-          ],
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: const [_InterestTab(), _EmiTab()],
-      ),
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = newValue.text;
+    if (text.isEmpty) {
+      return newValue;
+    }
+    final match = RegExp(r'^(\d*)(?:\.(\d{0,2}))?$').firstMatch(text);
+    if (match == null) {
+      return oldValue;
+    }
+    final digits = match.group(1) ?? '';
+    final fraction = match.group(2);
+    final grouped = digits.isEmpty
+        ? ''
+        : NumberFormat.decimalPattern('en_IN').format(int.parse(digits));
+    final formatted = fraction == null ? grouped : '$grouped.$fraction';
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
     );
   }
 }
 
-class _InterestTab extends ConsumerStatefulWidget {
-  const _InterestTab();
+/// Rupee text with the display grouping removed, e.g. `1,00,000.50` -> paise.
+int? _parseGroupedRupees(String text) =>
+    parseRupeesToPaise(text.replaceAll(',', ''));
 
-  @override
-  ConsumerState<_InterestTab> createState() => _InterestTabState();
-}
+class _CalculatorPageState extends ConsumerState<CalculatorPage> {
+  final _principalController = TextEditingController();
+  final _rateController = TextEditingController();
 
-class _InterestTabState extends ConsumerState<_InterestTab> {
-  final _principalController = TextEditingController(text: '100000');
-  final _rateController = TextEditingController(text: '2');
-  final _monthsController = TextEditingController(text: '12');
-
+  DateTime _givenDate = dateOnlyFrom(DateTime.now());
+  DateTime _returnDate = dateOnlyFrom(DateTime.now());
   RateMode _rateMode = RateMode.monthlyRupees;
-  InterestType _interestType = InterestType.simple;
-  CompoundingFrequency _frequency = CompoundingFrequency.yearly;
-  bool _exemption = false;
+
+  /// The last successfully calculated result, or `null` before CALCULATE.
+  _Result? _result;
+  String? _dateError;
 
   @override
   void initState() {
@@ -81,12 +80,7 @@ class _InterestTabState extends ConsumerState<_InterestTab> {
       if (!mounted) {
         return;
       }
-      setState(() {
-        _rateMode = settings.defaultRateMode;
-        _interestType = settings.defaultInterestType;
-        _frequency = settings.defaultCompoundingFreq;
-        _exemption = settings.defaultCompoundExemption;
-      });
+      setState(() => _rateMode = settings.defaultRateMode);
     });
   }
 
@@ -94,313 +88,409 @@ class _InterestTabState extends ConsumerState<_InterestTab> {
   void dispose() {
     _principalController.dispose();
     _rateController.dispose();
-    _monthsController.dispose();
     super.dispose();
   }
 
-  int? get _principalPaise => parseRupeesToPaise(_principalController.text);
+  String get _dateFormatPattern => 'dd - MM (MMM) - yyyy';
 
-  int? get _rateScaled => parseRateToScaled(_rateController.text);
-
-  int? get _months => int.tryParse(_monthsController.text.trim());
-
-  /// Interest over N whole months, computed with the real engine.
-  BigInt? _interestPaise() {
-    final principal = _principalPaise;
-    final rate = _rateScaled;
-    final months = _months;
-    if (principal == null || principal <= 0) {
-      return null;
-    }
-    if (rate == null || rate < 0) {
-      return null;
-    }
-    if (months == null || months <= 0) {
-      return null;
-    }
-    final spec = InterestSpec(
-      rateScaled: rate,
-      rateMode: _rateMode,
-      interestType: _interestType,
-      compoundingFreq: _frequency,
-      compoundExemption: _exemption,
-    );
-    final start = DateTime.utc(2000, 1, 1);
-    final period = PeriodBetween(
-      startDate: start,
-      endDate: addMonthsClamped(start, months),
-      totalMonths: months,
-      leftoverDays: 0,
-      monthsFactor: Rational.fromInt(months),
-    );
-    return spec.periodInterestPaise(BigInt.from(principal), period);
-  }
-
-  void _saveToBook() {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(builder: (_) => const LoanFormPage()),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+  String _formatDate(DateTime date) {
     final locale = Localizations.localeOf(context).languageCode;
-    final interest = _interestPaise();
-    final principal = _principalPaise ?? 0;
+    return DateFormat(_dateFormatPattern, locale).format(date);
+  }
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        TextFormField(
-          controller: _principalController,
-          decoration: InputDecoration(
-            labelText: l10n.principal,
-            prefixText: '\u20B9 ',
-          ),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-          ],
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: TextFormField(
-                controller: _rateController,
-                decoration: InputDecoration(labelText: l10n.rate),
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                ],
-                onChanged: (_) => setState(() {}),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: DropdownButtonFormField<RateMode>(
-                initialValue: _rateMode,
-                decoration: InputDecoration(labelText: l10n.rateMode),
-                items: [
-                  DropdownMenuItem(
-                      value: RateMode.monthlyRupees,
-                      child: Text(l10n.monthlyRupees)),
-                  DropdownMenuItem(
-                      value: RateMode.annualPercent,
-                      child: Text(l10n.annualPercent)),
-                ],
-                onChanged: (value) => setState(() {
-                  if (value != null) {
-                    _rateMode = value;
-                  }
-                }),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: _monthsController,
-          decoration: InputDecoration(labelText: l10n.durationMonths),
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 12),
-        SegmentedButton<InterestType>(
-          segments: [
-            ButtonSegment(
-                value: InterestType.simple, label: Text(l10n.simple)),
-            ButtonSegment(
-                value: InterestType.compound, label: Text(l10n.compound)),
-          ],
-          selected: {_interestType},
-          onSelectionChanged: (selection) =>
-              setState(() => _interestType = selection.first),
-        ),
-        if (_interestType == InterestType.compound) ...[
-          const SizedBox(height: 12),
-          DropdownButtonFormField<CompoundingFrequency>(
-            initialValue: _frequency,
-            decoration: InputDecoration(labelText: l10n.compoundingFreq),
-            items: [
-              DropdownMenuItem(
-                  value: CompoundingFrequency.yearly,
-                  child: Text(l10n.yearly)),
-              DropdownMenuItem(
-                  value: CompoundingFrequency.halfYearly,
-                  child: Text(l10n.halfYearly)),
-              DropdownMenuItem(
-                  value: CompoundingFrequency.quarterly,
-                  child: Text(l10n.quarterly)),
-              DropdownMenuItem(
-                  value: CompoundingFrequency.monthly,
-                  child: Text(l10n.monthly)),
-            ],
-            onChanged: (value) => setState(() {
-              if (value != null) {
-                _frequency = value;
-              }
-            }),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _exemption,
-            title: Text(l10n.compoundExemption),
-            onChanged: (value) => setState(() => _exemption = value),
-          ),
-        ],
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: ByajColors.lend.withValues(alpha: 0.3)),
-          ),
-          child: Column(
-            children: [
-              LabeledValue(
-                label: l10n.totalInterest,
-                value: interest == null
-                    ? '-'
-                    : formatMoney(interest.toInt(), locale: locale),
-                emphasize: true,
-                valueColor: ByajColors.lend,
-              ),
-              LabeledValue(
-                label: l10n.totalAmount,
-                value: interest == null
-                    ? '-'
-                    : formatMoney(principal + interest.toInt(), locale: locale),
-                emphasize: true,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        PrimaryButton(
-          label: l10n.saveToBook,
-          icon: Icons.menu_book,
-          onPressed: _saveToBook,
-        ),
-        const SizedBox(height: 24),
-      ],
+  Future<void> _pickDate({required bool given}) async {
+    final initial = given ? _givenDate : _returnDate;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime.utc(1900),
+      lastDate: DateTime.utc(2200),
     );
-  }
-}
-
-class _EmiTab extends StatefulWidget {
-  const _EmiTab();
-
-  @override
-  State<_EmiTab> createState() => _EmiTabState();
-}
-
-class _EmiTabState extends State<_EmiTab> {
-  final _principalController = TextEditingController(text: '500000');
-  final _rateController = TextEditingController(text: '12');
-  final _monthsController = TextEditingController(text: '24');
-
-  @override
-  void dispose() {
-    _principalController.dispose();
-    _rateController.dispose();
-    _monthsController.dispose();
-    super.dispose();
+    if (picked == null || !mounted) {
+      return;
+    }
+    setState(() {
+      if (given) {
+        _givenDate = dateOnlyFrom(picked);
+      } else {
+        _returnDate = dateOnlyFrom(picked);
+      }
+      _dateError = null;
+      _result = null;
+    });
   }
 
-  /// EMI = P * r * (1+r)^n / ((1+r)^n - 1), kept exact in [Rational] and
-  /// rounded to the paise only at the end - no `double` anywhere.
-  BigInt? _emiPaise() {
-    final principal = parseRupeesToPaise(_principalController.text);
+  void _calculate() {
+    final l10n = AppLocalizations.of(context);
+    final principal = _parseGroupedRupees(_principalController.text);
     final rateScaled = parseRateToScaled(_rateController.text);
-    final months = int.tryParse(_monthsController.text.trim());
+
     if (principal == null || principal <= 0) {
-      return null;
+      setState(() {
+        _result = null;
+        _dateError = null;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.errorAmountNotPositive)),
+      );
+      return;
     }
     if (rateScaled == null || rateScaled < 0) {
-      return null;
+      setState(() {
+        _result = null;
+        _dateError = null;
+      });
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.errorRateNegative)));
+      return;
     }
-    if (months == null || months <= 0) {
-      return null;
+    if (_returnDate.isBefore(_givenDate)) {
+      setState(() {
+        _result = null;
+        _dateError = l10n.errorReturnBeforeGiven;
+      });
+      return;
     }
-    // Annual percent is divided by 12 exactly; a monthly rate is used directly.
-    final rate = Rational(
-      BigInt.from(rateScaled),
-      BigInt.from(12000000),
+
+    final spec = InterestSpec(
+      rateScaled: rateScaled,
+      rateMode: _rateMode,
+      interestType: InterestType.simple,
     );
-    if (rate.isZero) {
-      return Rational.fromInt(principal ~/ months).toBigIntHalfUp();
+    final period = periodBetween(_givenDate, _returnDate);
+    final interest =
+        spec.interestBetweenPaise(BigInt.from(principal), _givenDate, _returnDate);
+    final rounding = ref.read(settingsControllerProvider).defaultRounding;
+    final total = applyRoundingToPaise(
+      principal + interest.toInt(),
+      rounding,
+    );
+
+    setState(() {
+      _dateError = null;
+      _result = _Result(
+        principalPaise: principal,
+        interestPaise: interest.toInt(),
+        totalPaise: total,
+        period: period,
+        givenDate: _givenDate,
+        returnDate: _returnDate,
+        rateScaled: rateScaled,
+        rateMode: _rateMode,
+      );
+    });
+  }
+
+  String _shareText(_Result result) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final annual = result.rateMode == RateMode.annualPercent;
+    return [
+      l10n.appTitle,
+      '',
+      '${l10n.principal}: ${formatMoney(result.principalPaise, locale: locale)}',
+      '${l10n.rate}: ${rateToInputString(result.rateScaled)}% '
+          '${annual ? l10n.annualPercent : l10n.monthlyRupees}',
+      '${l10n.givenDate}: '
+          '${formatDate(result.givenDate, locale: locale)}',
+      '${l10n.returnDate}: '
+          '${formatDate(result.returnDate, locale: locale)}',
+      '${l10n.calcDurationLabel}: ${l10n.calcDuration(
+        result.period.years,
+        result.period.months,
+        result.period.days,
+      )}',
+      '${l10n.totalInterest}: ${formatMoney(result.interestPaise, locale: locale)}',
+      '${l10n.totalAmount}: ${formatMoney(result.totalPaise, locale: locale)}',
+    ].join('\n');
+  }
+
+  Future<void> _share(_Result result) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await FileSharer.shareText(
+        content: _shareText(result),
+        fileName: 'byaj-interest.txt',
+        subject: l10n.appTitle,
+      );
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorUnknown)));
     }
-    final growth = (Rational.one + rate).pow(months);
-    final denominator = growth - Rational.one;
-    if (denominator.isZero) {
-      return null;
+  }
+
+  Future<void> _saveToBook(_Result result) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(
+        builder: (_) => LoanFormPage(
+          presetPrincipalPaise: result.principalPaise,
+          presetRateScaled: result.rateScaled,
+          presetRateMode: result.rateMode,
+          presetStartDate: result.givenDate,
+        ),
+      ),
+    );
+    if (saved == true) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.loanSaved)));
     }
-    final emi =
-        Rational.fromInt(principal) * rate * growth / denominator;
-    return emi.toBigIntHalfUp();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final emi = _emiPaise();
+    final annual = _rateMode == RateMode.annualPercent;
+    final result = _result;
 
-    return ListView(
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.tabCalculator)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        children: [
+          TextField(
+            controller: _principalController,
+            decoration: InputDecoration(
+              labelText: l10n.principalAmount,
+              prefixText: '\u20B9 ',
+            ),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [_IndianGroupingFormatter()],
+            textInputAction: TextInputAction.next,
+            onChanged: (_) => setState(() => _result = null),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _rateController,
+            decoration: InputDecoration(
+              labelText: annual ? l10n.interestPerYear : l10n.interestPerMonth,
+              suffixText: annual ? '%' : '\u20B9/\u20B9100',
+            ),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+            ],
+            textInputAction: TextInputAction.next,
+            onChanged: (_) => setState(() => _result = null),
+          ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => setState(() {
+                _rateMode = annual
+                    ? RateMode.monthlyRupees
+                    : RateMode.annualPercent;
+                _result = null;
+              }),
+              icon: const Icon(Icons.swap_horiz, size: 18),
+              label: Text(
+                annual ? l10n.switchToMonthly : l10n.switchToAnnual,
+                style: ByajTypography.caption,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          _DateField(
+            label: l10n.givenDate,
+            text: _formatDate(_givenDate),
+            onTap: () => _pickDate(given: true),
+          ),
+          const SizedBox(height: 12),
+          _DateField(
+            label: l10n.returnDate,
+            text: _formatDate(_returnDate),
+            errorText: _dateError,
+            onTap: () => _pickDate(given: false),
+          ),
+          const SizedBox(height: 20),
+          PrimaryButton(
+            label: l10n.calculate,
+            icon: Icons.calculate,
+            onPressed: _calculate,
+          ),
+          if (result != null) ...[
+            const SizedBox(height: 16),
+            _ResultPanel(
+              result: result,
+              locale: locale,
+              onShare: () => _share(result),
+              onSave: () => _saveToBook(result),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One calculated outcome, frozen at the moment CALCULATE was pressed.
+class _Result {
+  const _Result({
+    required this.principalPaise,
+    required this.interestPaise,
+    required this.totalPaise,
+    required this.period,
+    required this.givenDate,
+    required this.returnDate,
+    required this.rateScaled,
+    required this.rateMode,
+  });
+
+  final int principalPaise;
+  final int interestPaise;
+  final int totalPaise;
+  final PeriodBetween period;
+  final DateTime givenDate;
+  final DateTime returnDate;
+  final int rateScaled;
+  final RateMode rateMode;
+}
+
+class _DateField extends StatelessWidget {
+  const _DateField({
+    required this.label,
+    required this.text,
+    required this.onTap,
+    this.errorText,
+  });
+
+  final String label;
+  final String text;
+  final VoidCallback onTap;
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) {
+    // InputDecorator + InkWell rather than a read-only TextField: a TextField
+    // would need a TextEditingController that this stateless widget has nowhere
+    // to dispose, and the decorator gives the identical outlined look.
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(4),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: const Icon(Icons.calendar_month, size: 20),
+          errorText: errorText,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(child: Text(text, overflow: TextOverflow.ellipsis)),
+            const Icon(Icons.arrow_drop_down, size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// High-contrast result card.
+///
+/// Uses the palette's dedicated panel colours rather than the theme surface, so
+/// the numbers stay crisp in both Light and Dark mode.
+class _ResultPanel extends StatelessWidget {
+  const _ResultPanel({
+    required this.result,
+    required this.locale,
+    required this.onShare,
+    required this.onSave,
+  });
+
+  final _Result result;
+  final String locale;
+  final VoidCallback onShare;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = ByajPalette.of(context);
+
+    return Container(
       padding: const EdgeInsets.all(16),
-      children: [
-        TextFormField(
-          controller: _principalController,
-          decoration: InputDecoration(
-            labelText: l10n.principal,
-            prefixText: '\u20B9 ',
+      decoration: BoxDecoration(
+        color: palette.resultPanel,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Row(
+                  label: l10n.calcDurationLabel,
+                  value: l10n.calcDuration(
+                    result.period.years,
+                    result.period.months,
+                    result.period.days,
+                  ),
+                  color: palette.resultOnPanel,
+                ),
+                _Row(
+                  label: l10n.totalInterest,
+                  value: formatMoney(result.interestPaise, locale: locale),
+                  color: palette.resultOnPanel,
+                  emphasize: true,
+                ),
+                _Row(
+                  label: l10n.totalAmount,
+                  value: formatMoney(result.totalPaise, locale: locale),
+                  color: palette.resultOnPanel,
+                  emphasize: true,
+                ),
+              ],
+            ),
           ),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: _rateController,
-          decoration: InputDecoration(
-            labelText: '${l10n.rate} (${l10n.annualPercent})',
+          const SizedBox(width: 8),
+          Column(
+            children: [
+              IconButton.filledTonal(
+                onPressed: onShare,
+                icon: const Icon(Icons.share),
+                tooltip: l10n.shareStatement,
+              ),
+              const SizedBox(height: 8),
+              IconButton.filledTonal(
+                onPressed: onSave,
+                icon: const Icon(Icons.bookmark_add_outlined),
+                tooltip: l10n.saveToBook,
+              ),
+            ],
           ),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: _monthsController,
-          decoration: InputDecoration(labelText: l10n.durationMonths),
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: ByajColors.neutral.withValues(alpha: 0.3)),
-          ),
-          child: LabeledValue(
-            label: l10n.emiAmount,
-            value: emi == null ? '-' : formatMoney(emi.toInt(), locale: locale),
-            emphasize: true,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(l10n.emiNote, style: ByajTypography.caption),
-        const SizedBox(height: 24),
-      ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.label,
+    required this.value,
+    required this.color,
+    this.emphasize = false,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+  final bool emphasize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Text(
+        '$label : $value',
+        style: (emphasize ? ByajTypography.amount : ByajTypography.label)
+            .copyWith(color: color),
+      ),
     );
   }
 }

@@ -42,14 +42,16 @@ class DirectionBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = ByajPalette.of(context);
     final lend = direction == LoanDirection.lend;
+    final accent = lend ? palette.lend : palette.borrow;
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 6 : 8,
         vertical: compact ? 2 : 3,
       ),
       decoration: BoxDecoration(
-        color: lend ? ByajColors.lendSurface : ByajColors.borrowSurface,
+        color: lend ? palette.lendSurface : palette.borrowSurface,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
@@ -58,7 +60,7 @@ class DirectionBadge extends StatelessWidget {
           Icon(
             lend ? Icons.arrow_upward : Icons.arrow_downward,
             size: compact ? 12 : 14,
-            color: lend ? ByajColors.lend : ByajColors.borrow,
+            color: accent,
           ),
           if (!compact) ...[
             const SizedBox(width: 4),
@@ -67,7 +69,7 @@ class DirectionBadge extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: lend ? ByajColors.lend : ByajColors.borrow,
+                color: accent,
                 letterSpacing: 0.4,
               ),
             ),
@@ -137,7 +139,7 @@ class SummaryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: ByajPalette.of(context).card,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: accent.withValues(alpha: 0.35)),
       ),
@@ -194,12 +196,9 @@ class LedgerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      elevation: 0,
+      // Colour, shape and outline all come from the theme's cardTheme, which is
+      // built per brightness - no hardcoded black border here.
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.black.withValues(alpha: 0.08)),
-      ),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
@@ -223,7 +222,11 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 44, color: ByajColors.neutral.withValues(alpha: 0.5)),
+            Icon(
+              icon,
+              size: 44,
+              color: ByajPalette.of(context).muted,
+            ),
             const SizedBox(height: 12),
             Text(
               message,
@@ -258,7 +261,11 @@ class ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 40, color: ByajColors.borrow),
+            Icon(
+              Icons.error_outline,
+              size: 40,
+              color: ByajPalette.of(context).borrow,
+            ),
             const SizedBox(height: 10),
             Text(message, textAlign: TextAlign.center, style: ByajTypography.label),
           ],

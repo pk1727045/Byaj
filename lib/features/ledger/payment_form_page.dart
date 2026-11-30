@@ -1,3 +1,5 @@
+import 'package:byaj_book/data/db/app_database.dart';
+import 'package:byaj_book/data/mappers.dart';
 import 'package:byaj_book/domain/date_utils.dart';
 import 'package:byaj_book/domain/enums.dart';
 import 'package:byaj_book/domain/loan_calculator.dart';
@@ -6,8 +8,6 @@ import 'package:byaj_book/domain/paise.dart';
 import 'package:byaj_book/domain/validation.dart';
 import 'package:byaj_book/l10n/app_localizations.dart';
 import 'package:byaj_book/state/providers.dart';
-import 'package:byaj_book/data/db/app_database.dart';
-import 'package:byaj_book/data/mappers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +17,11 @@ import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 
 /// Add or edit a payment, with a live split preview and an overpayment guard.
+///
+/// Selection is two-step on purpose: pick a **Person** first (always shown by
+/// name), then pick which of that person's loans to pay. Listing loans under a
+/// "Person" label is what used to show `LEND - 30/11/2024 - ₹50,000` where a
+/// person's name belonged.
 class PaymentFormPage extends ConsumerStatefulWidget {
   const PaymentFormPage({super.key, this.loanId, this.paymentId});
 
@@ -32,6 +37,7 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
 
+  int? _personId;
   int? _loanId;
   DateTime _date = dateOnlyFrom(DateTime.now());
   AllocationRule _rule = AllocationRule.interestFirst;
@@ -56,15 +62,22 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
     if (_hydrated) {
       return;
     }
+    final repository = ref.read(repositoryProvider);
     if (widget.paymentId != null) {
-      final payment =
-          await ref.read(repositoryProvider).paymentById(widget.paymentId!);
+      final payment = await repository.paymentById(widget.paymentId!);
       if (payment != null && mounted) {
         _loanId = payment.loanId;
         _date = dateOnlyFrom(parseDateKey(payment.date));
         _rule = AllocationRule.fromWire(payment.allocationRule);
         _amountController.text = paiseToInputString(payment.amountPaise);
         _noteController.text = payment.note ?? '';
+      }
+    }
+    // Resolve the owning person from whichever loan we ended up bound to.
+    if (_loanId != null) {
+      final loan = await repository.loanById(_loanId!);
+      if (loan != null && mounted) {
+        _personId = loan.personId;
       }
     }
     if (mounted) {
@@ -105,6 +118,7 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
       return;
     }
     final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     setState(() => _saving = true);
     final repository = ref.read(repositoryProvider);
@@ -130,11 +144,11 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
           today: today,
         );
       }
-      navigator.pop();
+      navigator.pop(true);
     } on DomainException catch (error) {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        messenger.showSnackBar(SnackBar(
           content: Text(switch (error.code) {
             DomainErrorCode.amountNotPositive => l10n.errorAmountNotPositive,
             DomainErrorCode.paymentBeforeLoanStart =>
@@ -151,10 +165,10 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _date,
-      firstDate: DateTime.utc(1970),
-      lastDate: DateTime.utc(2100),
+      firstDate: DateTime.utc(1900),
+      lastDate: DateTime.utc(2200),
     );
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() => _date = dateOnlyFrom(picked));
     }
   }
@@ -163,7 +177,9 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
+    final palette = ByajPalette.of(context);
     final loans = ref.watch(loansStreamProvider).valueOrNull ?? const [];
+    final persons = ref.watch(personsStreamProvider).valueOrNull ?? const [];
     final snapshot =
         _loanId == null ? null : ref.watch(loanSnapshotProvider(_loanId!));
 
@@ -181,6 +197,11 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
         ? null
         : _preview(loanRowToSpec(loan), existing);
 
+    // Step 2 options: only this person's own loans.
+    final personLoans = _personId == null
+        ? const <LoanRow>[]
+        : loans.where((row) => row.personId == _personId).toList();
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -194,22 +215,54 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  // Step 1: the person, always by name.
                   DropdownButtonFormField<int>(
-                    initialValue: _loanId,
+                    initialValue: _personId,
+                    isExpanded: true,
                     decoration: InputDecoration(labelText: l10n.person),
                     items: [
-                      for (final row in loans)
+                      for (final person in persons)
                         DropdownMenuItem(
-                          value: row.id,
+                          value: person.id,
                           child: Text(
-                            '${row.direction == LoanDirection.lend.wireName ? 'LEND' : 'BORROW'} - '
-                            '${formatDate(parseDateKey(row.startDate), locale: locale)} - '
-                            '${formatMoney(row.originalPrincipalPaise, locale: locale, decimals: false)}',
+                            person.name,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                     ],
-                    onChanged: (value) => setState(() => _loanId = value),
+                    validator: (value) =>
+                        value == null ? l10n.selectPersonFirst : null,
+                    onChanged: (value) => setState(() {
+                      _personId = value;
+                      // A different person means the previous loan is invalid.
+                      _loanId = null;
+                    }),
+                  ),
+                  const SizedBox(height: 12),
+                  // Step 2: which of their loans. Only reachable once a person
+                  // is chosen, and never in place of the person's name.
+                  DropdownButtonFormField<int>(
+                    initialValue: _loanId,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.selectLoan,
+                      helperText: _personId == null ? l10n.selectPersonFirst : null,
+                    ),
+                    items: [
+                      for (final row in personLoans)
+                        DropdownMenuItem(
+                          value: row.id,
+                          child: Text(
+                            loanOptionLabel(row, locale),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    validator: (value) =>
+                        value == null ? l10n.errorSelectLoan : null,
+                    onChanged: personLoans.isEmpty
+                        ? null
+                        : (value) => setState(() => _loanId = value),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -239,7 +292,7 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(formatDateKey(_date)),
+                          Text(formatDate(_date, locale: locale)),
                           const Icon(Icons.calendar_today, size: 16),
                         ],
                       ),
@@ -296,8 +349,8 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: preview.hasOverpayment
-                            ? ByajColors.warningSurface
-                            : ByajColors.neutralSurface,
+                            ? palette.warningSurface
+                            : palette.neutralSurface,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Column(
@@ -324,8 +377,8 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
                             const SizedBox(height: 8),
                             Row(
                               children: [
-                                const Icon(Icons.warning_amber,
-                                    size: 16, color: ByajColors.warning),
+                                Icon(Icons.warning_amber,
+                                    size: 16, color: palette.warning),
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
@@ -333,7 +386,7 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
                                         preview.overpaymentPaise,
                                         locale: locale)),
                                     style: ByajTypography.caption
-                                        .copyWith(color: ByajColors.warning),
+                                        .copyWith(color: palette.warning),
                                   ),
                                 ),
                               ],
@@ -373,4 +426,14 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
             ),
     );
   }
+}
+
+/// Loan label used only in the second selector, after a person is chosen.
+String loanOptionLabel(LoanRow row, String locale) {
+  final direction = row.direction == LoanDirection.lend.wireName
+      ? LoanDirection.lend
+      : LoanDirection.borrow;
+  return '${direction == LoanDirection.lend ? 'LEND' : 'BORROW'} - '
+      '${formatDate(parseDateKey(row.startDate), locale: locale)} - '
+      '${formatMoney(row.originalPrincipalPaise, locale: locale, decimals: false)}';
 }
