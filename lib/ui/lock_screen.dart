@@ -91,22 +91,23 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       // The app swaps this screen for the ledger; nothing left to update.
       return;
     }
-    try {
-      await HapticFeedback.mediumImpact();
-    } catch (_) {
-      // A haptic that cannot play (unsupported device, no platform handler)
-      // must never stand between a wrong PIN and the retry.
-    }
     if (!mounted) {
       return;
     }
-    // Clear the four digits so the next attempt starts immediately, without the
-    // user having to backspace.
+    // The retry path first, the buzz second: showing the error and handing back
+    // an empty field must never wait on a peripheral. The controller is cleared
+    // outside `setState` because it notifies the text field on its own.
     setState(() {
       _error = l10n.wrongPin;
-      _controller.clear();
       _verifying = false;
     });
+    _controller.clear();
+    try {
+      await HapticFeedback.mediumImpact();
+    } catch (_) {
+      // A haptic that cannot play (unsupported device, no platform handler) is
+      // cosmetic; the retry is already ready.
+    }
   }
 
   @override
@@ -136,7 +137,6 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                   child: PinField(
                     controller: _controller,
                     autofocus: true,
-                    enabled: !_verifying,
                     label: l10n.enterPin,
                     errorText: _error,
                     onComplete: _submit,

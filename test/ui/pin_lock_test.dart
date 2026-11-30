@@ -150,6 +150,7 @@ void main() {
 
       await tester.enterText(find.byType(TextField), '0000');
       await tester.pumpAndSettle();
+      await tester.pump();
 
       expect(find.byType(LockScreen), findsOneWidget);
       final field = tester.widget<TextField>(find.byType(TextField));
