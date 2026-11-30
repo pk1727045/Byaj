@@ -24,6 +24,74 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   int? _personId;
   LogType? _type;
 
+  /// Deletes one audit row.
+  ///
+  /// History-only by construction: this calls `deleteLog`, which touches the
+  /// `TransactionLogs` table and nothing else, so no person, loan, payment or
+  /// balance can move.
+  Future<void> _deleteEntry(TransactionLogRow log) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final repository = ref.read(repositoryProvider);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.deleteEntryTitle),
+        content: Text(l10n.deleteEntryBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: ByajPalette.of(dialogContext).borrow,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) {
+      return;
+    }
+    await repository.deleteLog(log.id);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.entryDeleted)));
+  }
+
+  /// Empties History. Same guarantee as [_deleteEntry], at whole-table scale.
+  Future<void> _deleteAll(int count) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final repository = ref.read(repositoryProvider);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.deleteAllHistoryTitle),
+        content: Text(l10n.deleteAllHistoryBody(count)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: ByajPalette.of(dialogContext).borrow,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.deleteAll),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) {
+      return;
+    }
+    await repository.deleteAllLogs();
+    messenger.showSnackBar(SnackBar(content: Text(l10n.historyCleared)));
+  }
+
   Future<void> _exportCsv(List<TransactionLogRow> logs) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -73,6 +141,13 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
             tooltip: l10n.exportCsv,
             icon: const Icon(Icons.download_outlined),
             onPressed: visible.isEmpty ? null : () => _exportCsv(visible),
+          ),
+          IconButton(
+            tooltip: l10n.deleteAll,
+            icon: const Icon(Icons.delete_sweep_outlined),
+            // Disabled rather than hidden when there is nothing to delete, so
+            // the action does not jump around the AppBar.
+            onPressed: logs.isEmpty ? null : () => _deleteAll(logs.length),
           ),
         ],
         bottom: PreferredSize(
@@ -149,7 +224,10 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
             : ListView.builder(
                 padding: const EdgeInsets.only(bottom: 24),
                 itemCount: visible.length,
-                itemBuilder: (context, index) => LogTile(log: visible[index]),
+                itemBuilder: (context, index) => LogTile(
+                  log: visible[index],
+                  onDelete: () => _deleteEntry(visible[index]),
+                ),
               ),
       ),
     );
@@ -158,9 +236,13 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
 
 /// One audit entry. Shared with the person ledger.
 class LogTile extends StatelessWidget {
-  const LogTile({super.key, required this.log});
+  const LogTile({super.key, required this.log, this.onDelete});
 
   final TransactionLogRow log;
+
+  /// When set, a trash action is shown. Only the History tab sets it: the
+  /// person ledger shows the same row read-only.
+  final VoidCallback? onDelete;
 
   static String typeLabel(LogType type, AppLocalizations l10n) =>
       switch (type) {
@@ -239,6 +321,13 @@ class LogTile extends StatelessWidget {
             color: color,
             style: ByajTypography.amountSmall,
           ),
+          if (onDelete != null)
+            IconButton(
+              tooltip: l10n.deleteEntry,
+              visualDensity: VisualDensity.compact,
+              icon: Icon(Icons.delete_outline, size: 20, color: palette.muted),
+              onPressed: onDelete,
+            ),
         ],
       ),
     );

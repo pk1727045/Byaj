@@ -123,6 +123,14 @@ class ByajTypography {
     fontFeatures: [FontFeature.tabularFigures()],
   );
 
+  /// Large centred numerals for the Calculator's principal field.
+  static const TextStyle principalInput = TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.w700,
+    height: 1.25,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
   static const TextStyle amountSmall = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w600,

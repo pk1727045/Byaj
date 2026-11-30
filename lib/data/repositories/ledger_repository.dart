@@ -14,8 +14,9 @@ import '../mappers.dart';
 /// Invariants this class is responsible for:
 ///  * derived balances are never stored — every mutation recomputes them from the
 ///    loan and its non-deleted payments, so the audit snapshots are true;
-///  * `TransactionLog` rows are only ever inserted, never updated or deleted, and
-///    nothing cascades to them;
+///  * `TransactionLog` rows are inserted by every mutation and never updated.
+///    The one deletion path is the explicit History clean-up below, and it
+///    touches this table alone;
 ///  * person and loan deletes are soft, so history stays readable;
 ///  * every mutation runs inside a transaction, so a failure cannot leave a
 ///    payment without its audit row.
@@ -52,6 +53,19 @@ class LedgerRepository {
       ..orderBy([(t) => OrderingTerm.desc(t.timestampMs), (t) => OrderingTerm.desc(t.id)]);
     return query.watch();
   }
+
+  /// Deletes one audit row by id and returns the number of rows removed.
+  ///
+  /// History is the only place a log row can be deleted, and it is a
+  /// history-only edit: no person, loan or payment is read, written or
+  /// recalculated here. Balances are derived from loans and their payments,
+  /// never from this table, so removing an entry cannot move a rupee.
+  Future<int> deleteLog(int id) =>
+      (_db.delete(_db.transactionLogs)..where((t) => t.id.equals(id))).go();
+
+  /// Removes every audit row and returns how many went. Same guarantee as
+  /// [deleteLog]: `TransactionLogs` only.
+  Future<int> deleteAllLogs() => _db.delete(_db.transactionLogs).go();
 
   Future<PersonRow?> personById(int id) =>
       (_db.select(_db.persons)..where((t) => t.id.equals(id))).getSingleOrNull();

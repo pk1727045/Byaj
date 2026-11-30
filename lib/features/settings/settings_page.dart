@@ -9,11 +9,13 @@ import 'package:byaj_book/l10n/app_localizations.dart';
 import 'package:byaj_book/services/file_share.dart';
 import 'package:byaj_book/state/lock_controller.dart';
 import 'package:byaj_book/state/providers.dart';
+import 'package:byaj_book/state/security_gate.dart';
 import 'package:byaj_book/state/settings_controller.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../ui/pin_field.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 
@@ -154,76 +156,104 @@ class SettingsPage extends ConsumerWidget {
     }
   }
 
-  Future<void> _pinDialog(
-    BuildContext context,
-    WidgetRef ref, {
-    required bool changing,
-  }) async {
+  /// Sets a PIN, or replaces the existing one.
+  ///
+  /// When a PIN is already configured the old one must be proved first, and a
+  /// cancelled or wrong prompt changes nothing.
+  Future<void> _setOrChangePin(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final controller = ref.read(lockControllerProvider.notifier);
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => _PinDialog(
-        changing: changing,
-        onSubmit: (current, pin) async {
-          try {
-            if (changing) {
-              await controller.changePin(currentPin: current, newPin: pin);
-            } else {
-              await controller.setPin(pin);
-            }
-            if (dialogContext.mounted) {
-              Navigator.pop(dialogContext);
-            }
-            messenger.showSnackBar(SnackBar(content: Text(l10n.pinSet)));
-          } on LockException {
-            messenger
-                .showSnackBar(SnackBar(content: Text(l10n.pinMismatch)));
-          }
-        },
-      ),
+    final hadPin = controller.hasPin;
+
+    if (hadPin) {
+      final current = await showPinPrompt(
+        context,
+        title: l10n.enterCurrentPin,
+        message: l10n.currentPinRequired,
+        label: l10n.currentPin,
+      );
+      if (!await confirmPin(controller, current)) {
+        if (current != null) {
+          messenger.showSnackBar(SnackBar(content: Text(l10n.wrongPin)));
+        }
+        return;
+      }
+      if (!context.mounted) {
+        return;
+      }
+    }
+
+    final pin = await showNewPinDialog(
+      context,
+      title: hadPin ? l10n.changePin : l10n.setPin,
     );
+    if (pin == null) {
+      return;
+    }
+    await controller.setPin(pin);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.pinSet)));
   }
 
+  /// Removes the PIN. Requires the current one, verified on the fourth digit.
   Future<void> _removePin(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final controller = ref.read(lockControllerProvider.notifier);
-    final current = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) {
-        final input = TextEditingController();
-        return AlertDialog(
-          title: Text(l10n.removePin),
-          content: TextField(
-            controller: input,
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: l10n.currentPin),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, input.text),
-              child: Text(l10n.delete),
-            ),
-          ],
-        );
-      },
+    final current = await showPinPrompt(
+      context,
+      title: l10n.removePin,
+      message: l10n.currentPinRequired,
+      label: l10n.currentPin,
     );
-    if (current == null) {
+    if (!await confirmPin(controller, current)) {
+      if (current != null) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.wrongPin)));
+      }
       return;
     }
-    try {
-      await controller.clearPin(currentPin: current);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.pinRemoved)));
-    } on LockException {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.wrongPin)));
+    await controller.clearPin(currentPin: current!);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.pinRemoved)));
+  }
+
+  /// Flips Biometric Unlock.
+  ///
+  /// Turning it **off** weakens the lock, so it is gated behind the current PIN;
+  /// cancelling or mistyping leaves the switch on.
+  Future<void> _toggleBiometric(
+    BuildContext context,
+    WidgetRef ref,
+    bool value,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final settingsController = ref.read(settingsControllerProvider.notifier);
+    final lockController = ref.read(lockControllerProvider.notifier);
+
+    if (value) {
+      if (!await lockController.biometricsAvailable()) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.biometricUnavailable)),
+        );
+        return;
+      }
+      await settingsController.setBiometricEnabled(true);
+      return;
     }
+
+    final pin = await showPinPrompt(
+      context,
+      title: l10n.biometricUnlock,
+      message: l10n.pinRequiredToDisableBiometric,
+      label: l10n.currentPin,
+    );
+    if (!await confirmPin(lockController, pin)) {
+      if (pin != null) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.wrongPin)));
+      }
+      return;
+    }
+    await settingsController.setBiometricEnabled(false);
   }
 
   @override
@@ -307,9 +337,10 @@ class SettingsPage extends ConsumerWidget {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.pin_outlined),
-                  title: Text(l10n.setPin),
-                  onTap: () => _pinDialog(context, ref,
-                      changing: false),
+                  title: Text(
+                    lockController.hasPin ? l10n.changePin : l10n.setPin,
+                  ),
+                  onTap: () => _setOrChangePin(context, ref),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -323,12 +354,7 @@ class SettingsPage extends ConsumerWidget {
                   title: Text(l10n.biometricUnlock),
                   trailing: Switch(
                     value: settings.biometricEnabled,
-                    onChanged: (value) async {
-                      if (value && !await lockController.biometricsAvailable()) {
-                        return;
-                      }
-                      await settingsController.setBiometricEnabled(value);
-                    },
+                    onChanged: (value) => _toggleBiometric(context, ref, value),
                   ),
                 ),
               ],
@@ -409,84 +435,6 @@ class _EnumRow<T> extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _PinDialog extends StatefulWidget {
-  const _PinDialog({required this.changing, required this.onSubmit});
-
-  final bool changing;
-  final Future<void> Function(String current, String pin) onSubmit;
-
-  @override
-  State<_PinDialog> createState() => _PinDialogState();
-}
-
-class _PinDialogState extends State<_PinDialog> {
-  final _current = TextEditingController();
-  final _pin = TextEditingController();
-  final _confirm = TextEditingController();
-
-  @override
-  void dispose() {
-    _current.dispose();
-    _pin.dispose();
-    _confirm.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(widget.changing ? l10n.changePin : l10n.setPin),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (widget.changing)
-            TextField(
-              controller: _current,
-              obscureText: true,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: l10n.currentPin),
-            ),
-          TextField(
-            controller: _pin,
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: l10n.newPin),
-          ),
-          TextField(
-            controller: _confirm,
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: l10n.confirmPin),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () {
-            if (_pin.text != _confirm.text) {
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(l10n.pinMismatch)));
-              return;
-            }
-            if (!LockController.isValidPin(_pin.text)) {
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(l10n.pinInvalid)));
-              return;
-            }
-            widget.onSubmit(_current.text, _pin.text);
-          },
-          child: Text(l10n.save),
-        ),
-      ],
     );
   }
 }

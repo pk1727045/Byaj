@@ -193,7 +193,6 @@
   "pinSet": "पिन सहेजा गया",
   "pinRemoved": "पिन हटा दिया गया",
   "wrongPin": "गलत पिन",
-  "unlock": "अनलोक करें",
   "unlockApp": "ब्याज बुक अनलोक करें",
   "backupRestore": "बैकअप और रीस्टोर",
   "createBackup": "बैकअप बनाएँ",
@@ -277,5 +276,26 @@
   "paymentSaved": "भुगतान सहेजा गया",
   "selectLoan": "ऋण चुनें",
   "selectPersonFirst": "पहले व्यक्ति चुनें",
-  "errorSelectLoan": "कृपया ऋण चुनें"
+  "errorSelectLoan": "कृपया ऋण चुनें",
+  "reset": "रीसेट",
+  "enterPinToUnlock": "अनलॉक करने के लिए 4 अंकों का पिन डालें",
+  "enterCurrentPin": "वर्तमान पिन डालें",
+  "currentPinRequired": "जारी रखने के लिए वर्तमान 4 अंकों का पिन डालें।",
+  "pinRequiredToDisableBiometric": "बायोमेट्रिक अनलॉक बंद करने के लिए अपना पिन डालें।",
+  "biometricUnavailable": "इस डिवाइस पर कोई फ़िंगरप्रिंट या फ़ेस अनलॉक उपलब्ध नहीं है।",
+  "deleteEntry": "प्रविष्टि हटाएँ",
+  "deleteEntryTitle": "यह प्रविष्टि हटाएँ?",
+  "deleteEntryBody": "यह केवल इतिहास से हटेगी। आपके ऋण, भुगतान और शेष राशि नहीं बदलेंगे।",
+  "deleteAll": "सब हटाएँ",
+  "deleteAllHistoryTitle": "सारा इतिहास हटाएँ?",
+  "deleteAllHistoryBody": "सभी {count} इतिहास प्रविष्टियाँ स्थायी रूप से हट जाएँगी। ऋण, भुगतान और शेष राशि नहीं बदलेंगे।",
+  "@deleteAllHistoryBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "entryDeleted": "प्रविष्टि हटाई गई",
+  "historyCleared": "इतिहास साफ़ हो गया"
 }

@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../ui/format.dart';
+import '../../ui/money_input.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../ledger/loan_form_page.dart';
@@ -26,39 +27,6 @@ class CalculatorPage extends ConsumerStatefulWidget {
   @override
   ConsumerState<CalculatorPage> createState() => _CalculatorPageState();
 }
-
-/// Recomputes the Indian-grouped display of a rupee amount as the user types,
-/// without ever routing the value through a `double`.
-class _IndianGroupingFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final text = newValue.text;
-    if (text.isEmpty) {
-      return newValue;
-    }
-    final match = RegExp(r'^(\d*)(?:\.(\d{0,2}))?$').firstMatch(text);
-    if (match == null) {
-      return oldValue;
-    }
-    final digits = match.group(1) ?? '';
-    final fraction = match.group(2);
-    final grouped = digits.isEmpty
-        ? ''
-        : NumberFormat.decimalPattern('en_IN').format(int.parse(digits));
-    final formatted = fraction == null ? grouped : '$grouped.$fraction';
-    return TextEditingValue(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
-    );
-  }
-}
-
-/// Rupee text with the display grouping removed, e.g. `1,00,000.50` -> paise.
-int? _parseGroupedRupees(String text) =>
-    parseRupeesToPaise(text.replaceAll(',', ''));
 
 class _CalculatorPageState extends ConsumerState<CalculatorPage> {
   final _principalController = TextEditingController();
@@ -120,9 +88,21 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
     });
   }
 
+  void _reset() {
+    setState(() {
+      _principalController.clear();
+      _rateController.clear();
+      _givenDate = dateOnlyFrom(DateTime.now());
+      _returnDate = dateOnlyFrom(DateTime.now());
+      _dateError = null;
+      _result = null;
+    });
+  }
+
   void _calculate() {
     final l10n = AppLocalizations.of(context);
-    final principal = _parseGroupedRupees(_principalController.text);
+    final messenger = ScaffoldMessenger.of(context);
+    final principal = parseGroupedRupees(_principalController.text);
     final rateScaled = parseRateToScaled(_rateController.text);
 
     if (principal == null || principal <= 0) {
@@ -130,7 +110,7 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
         _result = null;
         _dateError = null;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(content: Text(l10n.errorAmountNotPositive)),
       );
       return;
@@ -140,8 +120,7 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
         _result = null;
         _dateError = null;
       });
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.errorRateNegative)));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorRateNegative)));
       return;
     }
     if (_returnDate.isBefore(_givenDate)) {
@@ -158,13 +137,14 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
       interestType: InterestType.simple,
     );
     final period = periodBetween(_givenDate, _returnDate);
-    final interest =
-        spec.interestBetweenPaise(BigInt.from(principal), _givenDate, _returnDate);
-    final rounding = ref.read(settingsControllerProvider).defaultRounding;
-    final total = applyRoundingToPaise(
-      principal + interest.toInt(),
-      rounding,
+    final interest = spec.interestBetweenPaise(
+      BigInt.from(principal),
+      _givenDate,
+      _returnDate,
     );
+    final rounding = ref.read(settingsControllerProvider).defaultRounding;
+    // Rounding is applied once, to the displayed total, never to the accrual.
+    final total = applyRoundingToPaise(principal + interest.toInt(), rounding);
 
     setState(() {
       _dateError = null;
@@ -246,9 +226,20 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
     final result = _result;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.tabCalculator)),
+      appBar: AppBar(
+        title: Text(l10n.tabCalculator),
+        actions: [
+          IconButton(
+            tooltip: l10n.reset,
+            icon: const Icon(Icons.refresh),
+            onPressed: _reset,
+          ),
+        ],
+      ),
+      // The list scrolls and the trailing padding clears the keyboard, so the
+      // CALCULATE button and the result panel stay reachable on small screens.
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
         children: [
           TextField(
             controller: _principalController,
@@ -256,18 +247,25 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
               labelText: l10n.principalAmount,
               prefixText: '\u20B9 ',
             ),
+            style: ByajTypography.principalInput,
+            textAlign: TextAlign.center,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [_IndianGroupingFormatter()],
+            // One formatter, applied to the digits only: it never sees its own
+            // commas as invalid input, which is what used to cap the field at
+            // four digits.
+            inputFormatters: const [IndianCurrencyFormatter()],
             textInputAction: TextInputAction.next,
             onChanged: (_) => setState(() => _result = null),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           TextField(
             controller: _rateController,
             decoration: InputDecoration(
               labelText: annual ? l10n.interestPerYear : l10n.interestPerMonth,
               suffixText: annual ? '%' : '\u20B9/\u20B9100',
             ),
+            style: ByajTypography.amount,
+            textAlign: TextAlign.center,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
@@ -275,14 +273,13 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
             textInputAction: TextInputAction.next,
             onChanged: (_) => setState(() => _result = null),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: Alignment.center,
             child: TextButton.icon(
               onPressed: () => setState(() {
-                _rateMode = annual
-                    ? RateMode.monthlyRupees
-                    : RateMode.annualPercent;
+                _rateMode =
+                    annual ? RateMode.monthlyRupees : RateMode.annualPercent;
                 _result = null;
               }),
               icon: const Icon(Icons.swap_horiz, size: 18),
@@ -292,27 +289,27 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 10),
           _DateField(
             label: l10n.givenDate,
             text: _formatDate(_givenDate),
             onTap: () => _pickDate(given: true),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           _DateField(
             label: l10n.returnDate,
             text: _formatDate(_returnDate),
             errorText: _dateError,
             onTap: () => _pickDate(given: false),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 22),
           PrimaryButton(
             label: l10n.calculate,
             icon: Icons.calculate,
             onPressed: _calculate,
           ),
           if (result != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             _ResultPanel(
               result: result,
               locale: locale,
@@ -371,15 +368,22 @@ class _DateField extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(4),
       child: InputDecorator(
+        textAlign: TextAlign.center,
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: const Icon(Icons.calendar_month, size: 20),
           errorText: errorText,
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Flexible(child: Text(text, overflow: TextOverflow.ellipsis)),
+            Flexible(
+              child: Text(
+                text,
+                overflow: TextOverflow.ellipsis,
+                style: ByajTypography.amountSmall,
+              ),
+            ),
             const Icon(Icons.arrow_drop_down, size: 20),
           ],
         ),

@@ -14,6 +14,7 @@
 /// re-triggers the prompt the moment the sheet dismisses.
 library;
 
+import 'package:byaj_book/state/secure_store.dart';
 import 'package:byaj_book/state/settings_controller.dart';
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -94,7 +95,7 @@ class LockController extends Notifier<LockState> {
 
   Future<void> initialize() async {
     try {
-      final stored = await ref.read(secureStorageProvider).read(key: pinKey);
+      final stored = await ref.read(secureStorageProvider).readValue(pinKey);
       _hasPin = stored != null;
     } catch (_) {
       // The keystore is unreadable (cleared data, unsupported device,
@@ -107,9 +108,20 @@ class LockController extends Notifier<LockState> {
     state = state.copyWith(isLocked: _hasPin);
   }
 
+  /// Compares [pin] with the stored one **without** unlocking.
+  ///
+  /// Security gates (turn biometric unlock off, replace the PIN, remove the
+  /// PIN) verify through this so that proving the PIN never silently changes
+  /// the lock state as a side effect.
+  Future<bool> checkPin(String pin) async {
+    final stored = await ref.read(secureStorageProvider).readValue(pinKey);
+    return stored != null && _constantTimeEquals(stored, pin);
+  }
+
+  /// Verifies [pin] and unlocks when it matches. Returns `false` for a wrong
+  /// PIN and leaves the lock armed.
   Future<bool> verifyPin(String pin) async {
-    final stored = await ref.read(secureStorageProvider).read(key: pinKey);
-    if (stored == null || !_constantTimeEquals(stored, pin)) {
+    if (!await checkPin(pin)) {
       return false;
     }
     _unlock();
@@ -120,7 +132,7 @@ class LockController extends Notifier<LockState> {
     if (!isValidPin(pin)) {
       throw const LockException('invalid pin');
     }
-    await ref.read(secureStorageProvider).write(key: pinKey, value: pin);
+    await ref.read(secureStorageProvider).writeValue(pinKey, pin);
     _hasPin = true;
     _unlock();
   }
@@ -129,7 +141,7 @@ class LockController extends Notifier<LockState> {
     required String currentPin,
     required String newPin,
   }) async {
-    final stored = await ref.read(secureStorageProvider).read(key: pinKey);
+    final stored = await ref.read(secureStorageProvider).readValue(pinKey);
     if (stored == null || !_constantTimeEquals(stored, currentPin)) {
       throw const LockException('wrong current pin');
     }
@@ -137,11 +149,11 @@ class LockController extends Notifier<LockState> {
   }
 
   Future<void> clearPin({required String currentPin}) async {
-    final stored = await ref.read(secureStorageProvider).read(key: pinKey);
+    final stored = await ref.read(secureStorageProvider).readValue(pinKey);
     if (stored != null && !_constantTimeEquals(stored, currentPin)) {
       throw const LockException('wrong current pin');
     }
-    await ref.read(secureStorageProvider).delete(key: pinKey);
+    await ref.read(secureStorageProvider).deleteValue(pinKey);
     _hasPin = false;
     _unlock();
   }

@@ -193,7 +193,6 @@
   "pinSet": "PIN saved",
   "pinRemoved": "PIN removed",
   "wrongPin": "Incorrect PIN",
-  "unlock": "Unlock",
   "unlockApp": "Unlock Byaj Book",
   "backupRestore": "Backup and restore",
   "createBackup": "Create backup",
@@ -277,5 +276,26 @@
   "paymentSaved": "Payment saved",
   "selectLoan": "Select loan",
   "selectPersonFirst": "Choose a person first",
-  "errorSelectLoan": "Please select a loan"
+  "errorSelectLoan": "Please select a loan",
+  "reset": "Reset",
+  "enterPinToUnlock": "Enter your 4-digit PIN to unlock",
+  "enterCurrentPin": "Enter current PIN",
+  "currentPinRequired": "Enter your current 4-digit PIN to continue.",
+  "pinRequiredToDisableBiometric": "Enter your PIN to turn off Biometric Unlock.",
+  "biometricUnavailable": "No fingerprint or face unlock is available on this device.",
+  "deleteEntry": "Delete entry",
+  "deleteEntryTitle": "Delete this entry?",
+  "deleteEntryBody": "It is removed from History only. Your loans, payments and balances are not changed.",
+  "deleteAll": "Delete all",
+  "deleteAllHistoryTitle": "Delete all history?",
+  "deleteAllHistoryBody": "All {count} history entries will be permanently removed. Loans, payments and balances are not changed.",
+  "@deleteAllHistoryBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "entryDeleted": "Entry deleted",
+  "historyCleared": "History cleared"
 }

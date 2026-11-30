@@ -10,6 +10,7 @@ library;
 import 'dart:convert';
 
 import 'package:byaj_book/domain/enums.dart';
+import 'package:byaj_book/state/secure_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -129,12 +130,12 @@ class SettingsController extends StateNotifier<AppSettings> {
     _load();
   }
 
-  final FlutterSecureStorage _storage;
+  final SecureKeyValueStore _storage;
   bool _loaded = false;
 
   Future<void> _load() async {
     try {
-      final raw = await _storage.read(key: settingsStorageKey);
+      final raw = await _storage.readValue(settingsStorageKey);
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw);
         if (decoded is Map<String, Object?>) {
@@ -150,9 +151,9 @@ class SettingsController extends StateNotifier<AppSettings> {
 
   Future<void> _persist() async {
     try {
-      await _storage.write(
-        key: settingsStorageKey,
-        value: jsonEncode(state.toJson()),
+      await _storage.writeValue(
+        settingsStorageKey,
+        jsonEncode(state.toJson()),
       );
     } catch (_) {
       // A write failure must not block the UI; settings simply stay in memory.
@@ -190,11 +191,11 @@ class SettingsController extends StateNotifier<AppSettings> {
   bool get isLoaded => _loaded;
 }
 
-final secureStorageProvider = Provider<FlutterSecureStorage>(
+final secureStorageProvider = Provider<SecureKeyValueStore>(
   // No `encryptedSharedPreferences:` argument on purpose: flutter_secure_storage
   // 10+ always uses EncryptedSharedPreferences and dropped the flag, while
   // `AndroidOptions()` with no arguments compiles on 9.x through 11.x.
-  (ref) => FlutterSecureStorage(aOptions: AndroidOptions()),
+  (ref) => SecureStorageStore(FlutterSecureStorage(aOptions: AndroidOptions())),
 );
 
 final settingsControllerProvider =

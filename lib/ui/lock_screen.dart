@@ -5,14 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'pin_field.dart';
 import 'theme.dart';
 
 /// PIN entry shown whenever the app is locked.
 ///
-/// A fingerprint is offered automatically exactly once per lock. After a
-/// cancel or a failed match the screen stops prompting and waits for the user
-/// to tap "Use Fingerprint" or type the PIN - re-prompting on every rebuild is
-/// what used to loop forever.
+/// There is no submit button: the fourth digit verifies immediately. A
+/// fingerprint is offered automatically exactly once per lock; after a cancel or
+/// a failed match the screen stops prompting and waits for the user to tap "Use
+/// Fingerprint" or type the PIN - re-prompting on every rebuild is what used to
+/// loop forever.
 class LockScreen extends ConsumerStatefulWidget {
   const LockScreen({super.key});
 
@@ -24,10 +26,13 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   final _controller = TextEditingController();
   String? _error;
 
-  /// Guards the one automatic prompt for the lifetime of this widget, so a
-  /// rebuild (theme change, locale change, keyboard opening) can never fire
+  /// Guards the one automatic biometric prompt for the lifetime of this widget,
+  /// so a rebuild (theme change, locale change, keyboard opening) can never fire
   /// another one.
   bool _autoPrompted = false;
+
+  /// Guards auto-submit, so the fourth digit cannot verify twice.
+  bool _verifying = false;
 
   @override
   void initState() {
@@ -63,23 +68,39 @@ class _LockScreenState extends ConsumerState<LockScreen> {
         .unlockWithBiometrics(l10n.unlockApp);
   }
 
-  Future<void> _submit() async {
+  /// Runs as soon as the fourth digit lands.
+  Future<void> _submit(String pin) async {
+    if (_verifying || !mounted) {
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final controller = ref.read(lockControllerProvider.notifier);
-    final pin = _controller.text;
-    if (!LockController.isValidPin(pin)) {
+    if (!PinField.isValid(pin)) {
       setState(() => _error = l10n.pinInvalid);
       return;
     }
+    setState(() {
+      _verifying = true;
+      _error = null;
+    });
     final ok = await controller.verifyPin(pin);
     if (!mounted) {
       return;
     }
+    if (ok) {
+      // The app swaps this screen for the ledger; nothing left to update.
+      return;
+    }
+    await HapticFeedback.mediumImpact();
+    if (!mounted) {
+      return;
+    }
+    // Clear the four digits so the next attempt starts immediately, without the
+    // user having to backspace.
     setState(() {
-      _error = ok ? null : l10n.wrongPin;
-      if (ok) {
-        _controller.clear();
-      }
+      _error = l10n.wrongPin;
+      _controller.clear();
+      _verifying = false;
     });
   }
 
@@ -102,31 +123,18 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                 Icon(Icons.lock_outline, size: 44, color: palette.neutral),
                 const SizedBox(height: 12),
                 Text(l10n.appTitle, style: ByajTypography.title),
+                const SizedBox(height: 8),
+                Text(l10n.enterPinToUnlock, style: ByajTypography.caption),
                 const SizedBox(height: 20),
                 SizedBox(
                   width: 180,
-                  child: TextField(
+                  child: PinField(
                     controller: _controller,
                     autofocus: true,
-                    obscureText: true,
-                    keyboardType: TextInputType.number,
-                    maxLength: LockController.pinLength,
-                    textAlign: TextAlign.center,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(
-                      labelText: l10n.enterPin,
-                      counterText: '',
-                      errorText: _error,
-                    ),
-                    onSubmitted: (_) => _submit(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: 180,
-                  child: FilledButton(
-                    onPressed: busy ? null : _submit,
-                    child: Text(l10n.unlock),
+                    enabled: !_verifying,
+                    label: l10n.enterPin,
+                    errorText: _error,
+                    onComplete: _submit,
                   ),
                 ),
                 if (settings.biometricEnabled) ...[
