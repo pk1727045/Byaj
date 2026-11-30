@@ -103,7 +103,7 @@ class PdfExporter {
     final document = pw.Document(
       theme: pw.ThemeData(
         fontFallback: [regular, bold],
-        boldFont: bold,
+        bold: bold,
       ),
     );
 
@@ -267,7 +267,7 @@ class PdfExporter {
     final bold = await _notoBold();
 
     final document = pw.Document(
-      theme: pw.ThemeData(fontFallback: [regular, bold], boldFont: bold),
+      theme: pw.ThemeData(fontFallback: [regular, bold], bold: bold),
     );
 
     document.addPage(
@@ -434,7 +434,7 @@ class PdfExporter {
     ];
 
     return pw.TableHelper.fromTextArray(
-      headers: headers,
+      header: headers,
       data: data,
       headerStyle: pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold),
       headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
@@ -448,7 +448,7 @@ class PdfExporter {
         4: pw.FlexColumnWidth(1),
         5: pw.FlexColumnWidth(1),
       },
-      oddRowDecoration: const pw.BoxDecoration(color: PdfColors.grey100),
+      oddCellDecoration: const pw.BoxDecoration(color: PdfColors.grey100),
     );
   }
 }

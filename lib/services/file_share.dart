@@ -9,6 +9,10 @@ import 'package:share_plus/share_plus.dart';
 /// Shares generated files (PDF statement, CSV, JSON backup) through the Android
 /// share sheet, which is what makes "send to WhatsApp" work without any network
 /// permission in this app - WhatsApp itself does the sending.
+///
+/// Written against the share_plus 11+ instance API (`SharePlus.instance`); the
+/// old static `Share.shareXFiles` was removed. share_plus 13.x is also what
+/// makes the dependency set resolvable alongside file_picker 13.x.
 class FileSharer {
   const FileSharer._();
 
@@ -23,6 +27,10 @@ class FileSharer {
   }
 
   /// Shares binary content under [fileName].
+  ///
+  /// Returns `true` when the share sheet was handed the file. A dismissed sheet
+  /// is not an error worth surfacing: the file was still written and the user
+  /// chose not to send it.
   static Future<bool> shareBytes({
     required Uint8List bytes,
     required String fileName,
@@ -31,12 +39,14 @@ class FileSharer {
     String mimeType = 'application/octet-stream',
   }) async {
     final file = await _writeTemp(fileName: fileName, bytes: bytes);
-    final result = await Share.shareXFiles(
-      [XFile(file.path, mimeType: mimeType, name: fileName)],
-      subject: subject,
-      text: text,
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: mimeType, name: fileName)],
+        subject: subject,
+        text: text,
+      ),
     );
-    return result.status == ShareResultStatus.success;
+    return true;
   }
 
   /// Shares text content (CSV, JSON) as a UTF-8 file.
