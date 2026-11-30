@@ -56,10 +56,10 @@ void main() {
 
   Future<({int persons, int loans, int payments, int logs})> counts() async {
     return (
-      persons: (await openedDb!.select(db.persons).get()).length,
-      loans: (await openedDb!.select(db.loans).get()).length,
-      payments: (await openedDb!.select(db.payments).get()).length,
-      logs: (await openedDb!.select(db.transactionLogs).get()).length,
+      persons: (await openedDb!.select(openedDb!.persons).get()).length,
+      loans: (await openedDb!.select(openedDb!.loans).get()).length,
+      payments: (await openedDb!.select(openedDb!.payments).get()).length,
+      logs: (await openedDb!.select(openedDb!.transactionLogs).get()).length,
     );
   }
 
@@ -73,7 +73,7 @@ void main() {
   });
 
   test('deleting one history entry removes only that log row', () async {
-    final logs = await openedDb!.select(db.transactionLogs).get();
+    final logs = await openedDb!.select(openedDb!.transactionLogs).get();
     final before = await counts();
     final beforeBalances = await balances();
     final victim = logs.first;
@@ -86,7 +86,7 @@ void main() {
     expect(after.loans, before.loans);
     expect(after.payments, before.payments);
 
-    final remaining = await openedDb!.select(db.transactionLogs).get();
+    final remaining = await openedDb!.select(openedDb!.transactionLogs).get();
     expect(remaining.map((row) => row.id), isNot(contains(victim.id)));
     expect(remaining.map((row) => row.id), contains(logs.last.id));
 

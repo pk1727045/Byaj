@@ -91,7 +91,12 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       // The app swaps this screen for the ledger; nothing left to update.
       return;
     }
-    await HapticFeedback.mediumImpact();
+    try {
+      await HapticFeedback.mediumImpact();
+    } catch (_) {
+      // A haptic that cannot play (unsupported device, no platform handler)
+      // must never stand between a wrong PIN and the retry.
+    }
     if (!mounted) {
       return;
     }
