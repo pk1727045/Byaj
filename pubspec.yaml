@@ -1,0 +1,67 @@
+name: byaj_book
+description: >-
+  Byaj Book - a 100% offline personal lending & borrowing ledger with exact
+  village-style (byaj/vaddi) interest math. No network, no accounts.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Storage
+  drift: ^2.20.0
+  sqlite3_flutter_libs: ^0.5.24
+  path: ^1.9.0
+  path_provider: ^2.1.4
+
+  # State
+  flutter_riverpod: ^2.5.1
+
+  # Formatting. Left as `any` on purpose: flutter_localizations pins the exact
+  # intl version for the current Flutter SDK.
+  intl: any
+
+  # Export / sharing / handoff
+  pdf: ^3.11.1
+  share_plus: ^10.0.2
+  url_launcher: ^6.3.0
+
+  # App lock
+  local_auth: ^2.3.0
+  flutter_secure_storage: ^9.2.2
+
+  # Backup file picking
+  file_picker: ^8.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  drift_dev: ^2.20.0
+  build_runner: ^2.4.11
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/fonts/
+
+  # Bundled locally (never google_fonts - the app must work in airplane mode).
+  # NotoSansDevanagari carries Devanagari (U+0900..U+097F) AND the Indian Rupee
+  # sign (U+20B9); ASCII digits are included but Latin letters are NOT, so this
+  # family is used as a *fallback* behind Roboto for UI text and as `fontFallback`
+  # behind Helvetica in generated PDFs. See lib/ui/theme.dart and lib/data/export/.
+  fonts:
+    - family: NotoSansDevanagari
+      fonts:
+        - asset: assets/fonts/NotoSansDevanagari-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansDevanagari-Bold.ttf
+          weight: 700

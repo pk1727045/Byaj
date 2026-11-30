@@ -1,0 +1,7 @@
+include: package:flutter_lints/flutter.yaml
+
+# Kept intentionally minimal: the project's bar is `flutter analyze` with
+# 0 issues, so no extra lints are enabled that the code base does not satisfy.
+analyzer:
+  exclude:
+    - "**/*.g.dart"
