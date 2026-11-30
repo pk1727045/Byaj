@@ -105,11 +105,10 @@ say "APK artifacts"
 find build/app/outputs -type f \( -name '*.apk' -o -name '*.aab' \) \
   -exec ls -la {} \; >>"$LOG" 2>&1
 
-# --- APK sanity check -------------------------------------------------------
-say "Verify the APK is a valid Android package"
-APK="build/app/outputs/flutter-apk/app-release.apk"
-if [ -f "$APK" ]; then
-  python3 - "$APK" >>"$LOG" 2>&1 <<'PY' || FAILED=1
+# verify_apk <path> - unzip integrity plus the structural checks that prove it
+# is a real, installable Flutter Android package rather than just a zip.
+verify_apk() {
+  python3 - "$1" >>"$LOG" 2>&1 <<'PY' || FAILED=1
 import sys, zipfile
 z = zipfile.ZipFile(sys.argv[1])
 bad = z.testzip()
@@ -117,17 +116,40 @@ names = z.namelist()
 assert bad is None, f"corrupt entry {bad}"
 for req in ("AndroidManifest.xml", "classes.dex", "resources.arsc"):
     assert any(n == req for n in names), f"missing {req}"
-arm64 = [n for n in names if n.startswith("lib/arm64-v8a/")]
-assert arm64, "no arm64 native libraries"
+abis = sorted({n.split("/")[1] for n in names if n.startswith("lib/") and n.count("/") == 2})
+assert abis, "no native libraries"
 assets = [n for n in names if n.startswith("assets/flutter_assets/")]
 assert assets, "no flutter assets"
 fonts = [n for n in names if "NotoSansDevanagari" in n]
-print(f"APK OK: {len(names)} entries, {len(arm64)} arm64 libs, {len(assets)} flutter assets")
+assert len(fonts) == 2, f"expected both Noto Sans Devanagari fonts, got {fonts}"
+print(f"APK OK: {len(names)} entries, ABIs {abis}, {len(assets)} flutter assets")
 print(f"bundled Devanagari fonts: {fonts}")
 PY
-  echo "size_bytes=$(stat -c%s "$APK")" | tee -a "$LOG"
+  echo "size_bytes=$(stat -c%s "$1")" | tee -a "$LOG"
+}
+
+# --- APK sanity check -------------------------------------------------------
+say "Verify the APK is a valid Android package"
+APK="build/app/outputs/flutter-apk/app-release.apk"
+if [ -f "$APK" ]; then
+  verify_apk "$APK"
 else
   echo "APK not produced at $APK" | tee -a "$LOG"
+  FAILED=1
+fi
+
+# The fat APK carries every ABI, which is why it is ~68 MB - a heavy download
+# over mobile data. Splitting per ABI also publishes a much smaller arm64 build
+# for phones, which is the only target this app ships to.
+run "Build split-per-ABI release APKs" \
+  flutter build apk --release --split-per-abi
+
+say "Verify the arm64-v8a split APK"
+SPLIT="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
+if [ -f "$SPLIT" ]; then
+  verify_apk "$SPLIT"
+else
+  echo "split APK not produced at $SPLIT" | tee -a "$LOG"
   FAILED=1
 fi
 
