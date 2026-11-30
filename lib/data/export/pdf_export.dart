@@ -101,9 +101,10 @@ class PdfExporter {
     final bold = await _notoBold();
 
     final document = pw.Document(
-      theme: pw.ThemeData(
-        fontFallback: [regular, bold],
+      theme: pw.ThemeData.withFont(
+        base: regular,
         bold: bold,
+        fontFallback: [regular, bold],
       ),
     );
 
@@ -121,7 +122,7 @@ class PdfExporter {
         footer: (context) => pw.Container(
           alignment: pw.Alignment.centerRight,
           child: pw.Text(
-            '${appTitle} - ${context.pageNumber}/${context.pagesCount}',
+            '$appTitle - ${context.pageNumber}/${context.pagesCount}',
             style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
           ),
         ),
@@ -267,7 +268,11 @@ class PdfExporter {
     final bold = await _notoBold();
 
     final document = pw.Document(
-      theme: pw.ThemeData(fontFallback: [regular, bold], bold: bold),
+      theme: pw.ThemeData.withFont(
+          base: regular,
+          bold: bold,
+          fontFallback: [regular, bold],
+        ),
     );
 
     document.addPage(
@@ -434,7 +439,7 @@ class PdfExporter {
     ];
 
     return pw.TableHelper.fromTextArray(
-      header: headers,
+      headers: headers,
       data: data,
       headerStyle: pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold),
       headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
@@ -448,7 +453,7 @@ class PdfExporter {
         4: pw.FlexColumnWidth(1),
         5: pw.FlexColumnWidth(1),
       },
-      oddCellDecoration: const pw.BoxDecoration(color: PdfColors.grey100),
+      oddRowDecoration: const pw.BoxDecoration(color: PdfColors.grey100),
     );
   }
 }

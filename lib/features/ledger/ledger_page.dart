@@ -3,7 +3,6 @@ import 'package:byaj_book/state/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../ui/format.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'loan_form_page.dart';
@@ -61,7 +60,6 @@ class LedgerPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final summariesAsync = ref.watch(personSummariesProvider);
     final visible = ref.watch(visiblePersonSummariesProvider);
     final home = ref.watch(homeSummaryProvider);
     final query = ref.watch(ledgerQueryProvider);

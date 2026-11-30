@@ -40,29 +40,53 @@ class SettingsPage extends ConsumerWidget {
     }
   }
 
+  /// Picks a `.json` backup and returns its decoded contents, or `null` when
+  /// the user cancelled or the file is not a valid Byaj Book backup.
+  ///
+  /// Uses only values captured before the first `await`, so no `BuildContext`
+  /// crosses an async gap.
+  Future<BackupData?> _pickBackup(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    final PlatformFile? picked;
+    try {
+      picked = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: ['json'],
+      );
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.restoreFailed)));
+      return null;
+    }
+    if (picked == null) {
+      return null;
+    }
+    try {
+      return BackupCodec.decode(utf8.decode(await picked.readAsBytes()));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.restoreFailed)));
+      return null;
+    }
+  }
+
   Future<void> _restoreBackup(BuildContext context, WidgetRef ref) async {
+    final data = await _pickBackup(context, ref);
+    if (data == null || !context.mounted) {
+      return;
+    }
+    await _confirmAndRestore(context, ref, data);
+  }
+
+  Future<void> _confirmAndRestore(
+    BuildContext context,
+    WidgetRef ref,
+    BackupData data,
+  ) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final service = BackupService(ref.read(databaseProvider));
-
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['json'],
-      withData: true,
-    );
-    final files = result?.files;
-    if (files == null || files.isEmpty || files.first.bytes == null) {
-      return;
-    }
-
-    final BackupData data;
-    try {
-      data = BackupCodec.decode(utf8.decode(files.first.bytes!));
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.restoreFailed)));
-      return;
-    }
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -92,7 +116,7 @@ class SettingsPage extends ConsumerWidget {
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: ByajColors.borrow),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.save),
+            child: Text(l10n.restoreBackup),
           ),
         ],
       ),

@@ -114,12 +114,12 @@ class LockController extends Notifier<bool> {
       return false;
     }
     final auth = LocalAuthentication();
+    // local_auth 3.x takes these as direct parameters; the 2.x
+    // `AuthenticationOptions` object is gone.
     final ok = await auth.authenticate(
       localizedReason: reason,
-      options: const AuthenticationOptions(
-        stickyAuth: true,
-        biometricOnly: true,
-      ),
+      biometricOnly: true,
+      persistAcrossBackgrounding: true,
     );
     if (ok) {
       state = false;

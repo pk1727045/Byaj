@@ -48,6 +48,10 @@ class _ByajBookAppState extends ConsumerState<ByajBookApp>
         controller.notePaused();
       case AppLifecycleState.resumed:
         controller.noteResumed();
+      case AppLifecycleState.inactive:
+        // Transitions through inactive on the way to and from paused; the
+        // pause/resume pair is what carries the grace-period timing.
+        break;
     }
   }
 
@@ -67,9 +71,7 @@ class _ByajBookAppState extends ConsumerState<ByajBookApp>
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: lockStatus == LockStatus.locked
-          ? const LockScreen()
-          : const AppShell(),
+      home: locked ? const LockScreen() : const AppShell(),
     );
   }
 }
