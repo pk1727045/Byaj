@@ -58,6 +58,33 @@ run "Flutter version" flutter --version
 run "Install dependencies" flutter pub get
 run "Resolved dependency versions" flutter pub deps --style=compact
 
+# `pub` reports one conflict at a time, and each CI cycle costs ~10 minutes.
+# When resolution fails, dump every Windows-side plugin's recent versions and
+# the win32 constraint each one carries, so the whole conflict graph is visible
+# from a single report instead of one constraint per run.
+if grep -q "version solving failed" "$LOG"; then
+  say "Windows plugin win32 constraints (resolution diagnostic)"
+  for pkg in share_plus share_plus_windows windows_file_picker file_picker \
+    flutter_secure_storage flutter_secure_storage_windows \
+    local_auth local_auth_windows \
+    path_provider path_provider_windows \
+    url_launcher url_launcher_windows; do
+    echo "--- $pkg" >>"$LOG"
+    curl -s "https://pub.dev/api/packages/$pkg" | python3 -c '
+import json, sys
+try:
+    data = json.load(sys.stdin)
+except Exception as exc:
+    print("  (unavailable:", exc, ")")
+    raise SystemExit(0)
+for entry in data.get("versions", [])[-8:]:
+    deps = entry.get("pubspec", {}).get("dependencies", {}) or {}
+    win = {k: v for k, v in deps.items() if "win32" in k}
+    print(" ", entry.get("version"), win)
+' >>"$LOG" 2>&1
+  done
+fi
+
 run "Code generation (Drift)" dart run build_runner build
 
 run "Generate localizations" flutter gen-l10n

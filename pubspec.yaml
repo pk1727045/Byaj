@@ -37,9 +37,16 @@ dependencies:
   share_plus: ">=13.0.0 <14.0.0"
   url_launcher: ^6.3.1
 
-  # App lock
-  local_auth: ^2.3.0
-  flutter_secure_storage: ^9.2.2
+  # App lock.
+  #
+  # Both majors are forced by the Windows side of the plugin set: every
+  # Windows implementation in this app's dependency tree must agree on one
+  # `win32` major, and share_plus 13 / file_picker 13 pull win32 ^6, which
+  # local_auth 2.x (local_auth_windows -> win32 ^5) and
+  # flutter_secure_storage 9.x (flutter_secure_storage_windows -> win32 ^5)
+  # cannot satisfy. Android behaviour is unchanged by these bumps.
+  local_auth: ">=3.0.0 <4.0.0"
+  flutter_secure_storage: ">=11.0.0 <12.0.0"
 
   # Backup file picking. 8.x pinned compileSdk 34 in its own Gradle script,
   # which clashed with flutter_plugin_android_lifecycle requiring 36

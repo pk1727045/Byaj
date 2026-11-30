@@ -180,9 +180,10 @@ class SettingsController extends StateNotifier<AppSettings> {
 }
 
 final secureStorageProvider = Provider<FlutterSecureStorage>(
-  (ref) => const FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
-  ),
+  // No `encryptedSharedPreferences:` argument on purpose: flutter_secure_storage
+  // 10+ always uses EncryptedSharedPreferences and dropped the flag, while
+  // `AndroidOptions()` with no arguments compiles on 9.x through 11.x.
+  (ref) => FlutterSecureStorage(aOptions: AndroidOptions()),
 );
 
 final settingsControllerProvider =
