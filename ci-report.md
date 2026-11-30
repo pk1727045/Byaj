@@ -1,6 +1,6 @@
 # CI build report
 
-run: 46383579574 - commit e95cf3a9319242c8d5b922e410e1e84396d796c8 - ref arena/650487fa-byaj
+run: 46384082636 - commit ed95203cccbe9e7247725f7a34b1bc741c93e788 - ref arena/650487fa-byaj
 
 ```text
 
@@ -33,15 +33,14 @@ Recreating project ....
   android/build.gradle.kts (created)
   android/byaj_book_android.iml (created)
   android/app/build.gradle.kts (created)
-Because file_picker >=13.3.1 <13.3.3 depends on windows_file_picker ^2.0.1 and file_picker >=13.0.0 <13.3.1 depends on windows_file_picker ^2.0.0, file_picker >=13.0.0 <13.3.3 requires windows_file_picker ^2.0.0.
-And because file_picker >=13.3.3 depends on windows_file_picker ^2.0.2, file_picker >=13.0.0 requires windows_file_picker ^2.0.0.
-Because share_plus >=10.0.3 <13.0.0 depends on win32 ^5.5.3 and every version of windows_file_picker depends on win32 ^6.3.0, share_plus >=10.0.3 <13.0.0 is incompatible with windows_file_picker.
-Thus, share_plus >=10.0.3 <13.0.0 is incompatible with file_picker >=13.0.0.
-So, because byaj_book depends on both share_plus ^10.1.4 and file_picker ^13.0.0, version solving failed.
+Because flutter_secure_storage >=9.1.1 <10.0.0-beta.1 depends on flutter_secure_storage_windows ^3.1.2 which depends on win32 ^5.0.0, flutter_secure_storage >=9.1.1 <10.0.0-beta.1 requires win32 ^5.0.0.
+Because share_plus >=13.1.0 depends on win32 ^6.0.1 and share_plus >=13.0.0 <13.1.0 depends on win32 ^6.0.0, share_plus >=13.0.0 requires win32 ^6.0.0.
+Thus, flutter_secure_storage >=9.1.1 <10.0.0-beta.1 is incompatible with share_plus >=13.0.0.
+So, because byaj_book depends on both share_plus ^13.0.0 and flutter_secure_storage ^9.2.2, version solving failed.
 
 
 You can try the following suggestion to make the pubspec resolve:
-* Consider downgrading your constraint on file_picker: flutter pub add file_picker:^11.0.3
+* Try upgrading your constraint on flutter_secure_storage: flutter pub add flutter_secure_storage:^11.2.0
 Failed to update packages.
 --> exit=1
 FAILED: Generate Android platform scaffolding (exit 1)
@@ -77,15 +76,14 @@ Tools • Dart 3.14.0 • DevTools 2.61.0
 ===================================================================
 $ flutter pub get
 Resolving dependencies...
-Because file_picker >=13.3.1 <13.3.3 depends on windows_file_picker ^2.0.1 and file_picker >=13.0.0 <13.3.1 depends on windows_file_picker ^2.0.0, file_picker >=13.0.0 <13.3.3 requires windows_file_picker ^2.0.0.
-And because file_picker >=13.3.3 depends on windows_file_picker ^2.0.2, file_picker >=13.0.0 requires windows_file_picker ^2.0.0.
-Because share_plus >=10.0.3 <13.0.0 depends on win32 ^5.5.3 and every version of windows_file_picker depends on win32 ^6.3.0, share_plus >=10.0.3 <13.0.0 is incompatible with windows_file_picker.
-Thus, share_plus >=10.0.3 <13.0.0 is incompatible with file_picker >=13.0.0.
-So, because byaj_book depends on both share_plus ^10.1.4 and file_picker ^13.0.0, version solving failed.
+Because flutter_secure_storage >=9.1.1 <10.0.0-beta.1 depends on flutter_secure_storage_windows ^3.1.2 which depends on win32 ^5.0.0, flutter_secure_storage >=9.1.1 <10.0.0-beta.1 requires win32 ^5.0.0.
+Because share_plus >=13.1.0 depends on win32 ^6.0.1 and share_plus >=13.0.0 <13.1.0 depends on win32 ^6.0.0, share_plus >=13.0.0 requires win32 ^6.0.0.
+Thus, flutter_secure_storage >=9.1.1 <10.0.0-beta.1 is incompatible with share_plus >=13.0.0.
+So, because byaj_book depends on both share_plus ^13.0.0 and flutter_secure_storage ^9.2.2, version solving failed.
 
 
 You can try the following suggestion to make the pubspec resolve:
-* Consider downgrading your constraint on file_picker: flutter pub add file_picker:^11.0.3
+* Try upgrading your constraint on flutter_secure_storage: flutter pub add flutter_secure_storage:^11.2.0
 Failed to update packages.
 --> exit=1
 FAILED: Install dependencies (exit 1)
@@ -94,15 +92,14 @@ FAILED: Install dependencies (exit 1)
 ### Resolved dependency versions
 ===================================================================
 $ flutter pub deps --style=compact
-Because file_picker >=13.3.1 <13.3.3 depends on windows_file_picker ^2.0.1 and file_picker >=13.0.0 <13.3.1 depends on windows_file_picker ^2.0.0, file_picker >=13.0.0 <13.3.3 requires windows_file_picker ^2.0.0.
-And because file_picker >=13.3.3 depends on windows_file_picker ^2.0.2, file_picker >=13.0.0 requires windows_file_picker ^2.0.0.
-Because share_plus >=10.0.3 <13.0.0 depends on win32 ^5.5.3 and every version of windows_file_picker depends on win32 ^6.3.0, share_plus >=10.0.3 <13.0.0 is incompatible with windows_file_picker.
-Thus, share_plus >=10.0.3 <13.0.0 is incompatible with file_picker >=13.0.0.
-So, because byaj_book depends on both share_plus ^10.1.4 and file_picker ^13.0.0, version solving failed.
+Because flutter_secure_storage >=9.1.1 <10.0.0-beta.1 depends on flutter_secure_storage_windows ^3.1.2 which depends on win32 ^5.0.0, flutter_secure_storage >=9.1.1 <10.0.0-beta.1 requires win32 ^5.0.0.
+Because share_plus >=13.1.0 depends on win32 ^6.0.1 and share_plus >=13.0.0 <13.1.0 depends on win32 ^6.0.0, share_plus >=13.0.0 requires win32 ^6.0.0.
+Thus, flutter_secure_storage >=9.1.1 <10.0.0-beta.1 is incompatible with share_plus >=13.0.0.
+So, because byaj_book depends on both share_plus ^13.0.0 and flutter_secure_storage ^9.2.2, version solving failed.
 
 
 You can try the following suggestion to make the pubspec resolve:
-* Consider downgrading your constraint on file_picker: flutter pub add file_picker:^11.0.3
+* Try upgrading your constraint on flutter_secure_storage: flutter pub add flutter_secure_storage:^11.2.0
 Failed to update packages.
 --> exit=1
 FAILED: Resolved dependency versions (exit 1)
@@ -111,15 +108,14 @@ FAILED: Resolved dependency versions (exit 1)
 ### Code generation (Drift)
 ===================================================================
 $ dart run build_runner build
-Because file_picker >=13.3.1 <13.3.3 depends on windows_file_picker ^2.0.1 and file_picker >=13.0.0 <13.3.1 depends on windows_file_picker ^2.0.0, file_picker >=13.0.0 <13.3.3 requires windows_file_picker ^2.0.0.
-And because file_picker >=13.3.3 depends on windows_file_picker ^2.0.2, file_picker >=13.0.0 requires windows_file_picker ^2.0.0.
-Because share_plus >=10.0.3 <13.0.0 depends on win32 ^5.5.3 and every version of windows_file_picker depends on win32 ^6.3.0, share_plus >=10.0.3 <13.0.0 is incompatible with windows_file_picker.
-Thus, share_plus >=10.0.3 <13.0.0 is incompatible with file_picker >=13.0.0.
-So, because byaj_book depends on both share_plus ^10.1.4 and file_picker ^13.0.0, version solving failed.
+Because flutter_secure_storage >=9.1.1 <10.0.0-beta.1 depends on flutter_secure_storage_windows ^3.1.2 which depends on win32 ^5.0.0, flutter_secure_storage >=9.1.1 <10.0.0-beta.1 requires win32 ^5.0.0.
+Because share_plus >=13.1.0 depends on win32 ^6.0.1 and share_plus >=13.0.0 <13.1.0 depends on win32 ^6.0.0, share_plus >=13.0.0 requires win32 ^6.0.0.
+Thus, flutter_secure_storage >=9.1.1 <10.0.0-beta.1 is incompatible with share_plus >=13.0.0.
+So, because byaj_book depends on both share_plus ^13.0.0 and flutter_secure_storage ^9.2.2, version solving failed.
 
 
 You can try the following suggestion to make the pubspec resolve:
-* Consider downgrading your constraint on file_picker: dart pub add file_picker:^11.0.3
+* Try upgrading your constraint on flutter_secure_storage: dart pub add flutter_secure_storage:^11.2.0
 Bad state: Attempting to send request on closed client
 #0      _PubHttpClient.send (package:pub/src/http.dart:49)
 #1      _AuthenticatedClient.send (package:pub/src/authentication/client.dart:52)
@@ -166,28 +162,27 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 ### Generated localization file present
 ===================================================================
 total 88
-drwxr-xr-x 2 runner runner  4096 Nov 30 08:40 .
-drwxr-xr-x 9 runner runner  4096 Nov 30 08:39 ..
--rw-r--r-- 1 runner runner  7994 Nov 30 08:39 app_en.arb
--rw-r--r-- 1 runner runner 11954 Nov 30 08:39 app_hi.arb
--rw-r--r-- 1 runner runner 30870 Nov 30 08:40 app_localizations.dart
--rw-r--r-- 1 runner runner 11345 Nov 30 08:40 app_localizations_en.dart
--rw-r--r-- 1 runner runner 15285 Nov 30 08:40 app_localizations_hi.dart
+drwxr-xr-x 2 runner runner  4096 Nov 30 08:43 .
+drwxr-xr-x 9 runner runner  4096 Nov 30 08:43 ..
+-rw-r--r-- 1 runner runner  7994 Nov 30 08:43 app_en.arb
+-rw-r--r-- 1 runner runner 11954 Nov 30 08:43 app_hi.arb
+-rw-r--r-- 1 runner runner 30870 Nov 30 08:43 app_localizations.dart
+-rw-r--r-- 1 runner runner 11345 Nov 30 08:43 app_localizations_en.dart
+-rw-r--r-- 1 runner runner 15285 Nov 30 08:43 app_localizations_hi.dart
 
 ===================================================================
 ### Analyze
 ===================================================================
 $ flutter analyze --no-fatal-infos
 Resolving dependencies...
-Because file_picker >=13.3.1 <13.3.3 depends on windows_file_picker ^2.0.1 and file_picker >=13.0.0 <13.3.1 depends on windows_file_picker ^2.0.0, file_picker >=13.0.0 <13.3.3 requires windows_file_picker ^2.0.0.
-And because file_picker >=13.3.3 depends on windows_file_picker ^2.0.2, file_picker >=13.0.0 requires windows_file_picker ^2.0.0.
-Because share_plus >=10.0.3 <13.0.0 depends on win32 ^5.5.3 and every version of windows_file_picker depends on win32 ^6.3.0, share_plus >=10.0.3 <13.0.0 is incompatible with windows_file_picker.
-Thus, share_plus >=10.0.3 <13.0.0 is incompatible with file_picker >=13.0.0.
-So, because byaj_book depends on both share_plus ^10.1.4 and file_picker ^13.0.0, version solving failed.
+Because flutter_secure_storage >=9.1.1 <10.0.0-beta.1 depends on flutter_secure_storage_windows ^3.1.2 which depends on win32 ^5.0.0, flutter_secure_storage >=9.1.1 <10.0.0-beta.1 requires win32 ^5.0.0.
+Because share_plus >=13.1.0 depends on win32 ^6.0.1 and share_plus >=13.0.0 <13.1.0 depends on win32 ^6.0.0, share_plus >=13.0.0 requires win32 ^6.0.0.
+Thus, flutter_secure_storage >=9.1.1 <10.0.0-beta.1 is incompatible with share_plus >=13.0.0.
+So, because byaj_book depends on both share_plus ^13.0.0 and flutter_secure_storage ^9.2.2, version solving failed.
 
 
 You can try the following suggestion to make the pubspec resolve:
-* Consider downgrading your constraint on file_picker: flutter pub add file_picker:^11.0.3
+* Try upgrading your constraint on flutter_secure_storage: flutter pub add flutter_secure_storage:^11.2.0
 Failed to update packages.
 --> exit=1
 FAILED: Analyze (exit 1)
@@ -197,15 +192,14 @@ FAILED: Analyze (exit 1)
 ===================================================================
 $ flutter test --reporter expanded
 Resolving dependencies...
-Because file_picker >=13.3.1 <13.3.3 depends on windows_file_picker ^2.0.1 and file_picker >=13.0.0 <13.3.1 depends on windows_file_picker ^2.0.0, file_picker >=13.0.0 <13.3.3 requires windows_file_picker ^2.0.0.
-And because file_picker >=13.3.3 depends on windows_file_picker ^2.0.2, file_picker >=13.0.0 requires windows_file_picker ^2.0.0.
-Because share_plus >=10.0.3 <13.0.0 depends on win32 ^5.5.3 and every version of windows_file_picker depends on win32 ^6.3.0, share_plus >=10.0.3 <13.0.0 is incompatible with windows_file_picker.
-Thus, share_plus >=10.0.3 <13.0.0 is incompatible with file_picker >=13.0.0.
-So, because byaj_book depends on both share_plus ^10.1.4 and file_picker ^13.0.0, version solving failed.
+Because flutter_secure_storage >=9.1.1 <10.0.0-beta.1 depends on flutter_secure_storage_windows ^3.1.2 which depends on win32 ^5.0.0, flutter_secure_storage >=9.1.1 <10.0.0-beta.1 requires win32 ^5.0.0.
+Because share_plus >=13.1.0 depends on win32 ^6.0.1 and share_plus >=13.0.0 <13.1.0 depends on win32 ^6.0.0, share_plus >=13.0.0 requires win32 ^6.0.0.
+Thus, flutter_secure_storage >=9.1.1 <10.0.0-beta.1 is incompatible with share_plus >=13.0.0.
+So, because byaj_book depends on both share_plus ^13.0.0 and flutter_secure_storage ^9.2.2, version solving failed.
 
 
 You can try the following suggestion to make the pubspec resolve:
-* Consider downgrading your constraint on file_picker: flutter pub add file_picker:^11.0.3
+* Try upgrading your constraint on flutter_secure_storage: flutter pub add flutter_secure_storage:^11.2.0
 Failed to update packages.
 --> exit=1
 FAILED: Test (exit 1)
@@ -215,15 +209,14 @@ FAILED: Test (exit 1)
 ===================================================================
 $ flutter build apk --release
 Resolving dependencies...
-Because file_picker >=13.3.1 <13.3.3 depends on windows_file_picker ^2.0.1 and file_picker >=13.0.0 <13.3.1 depends on windows_file_picker ^2.0.0, file_picker >=13.0.0 <13.3.3 requires windows_file_picker ^2.0.0.
-And because file_picker >=13.3.3 depends on windows_file_picker ^2.0.2, file_picker >=13.0.0 requires windows_file_picker ^2.0.0.
-Because share_plus >=10.0.3 <13.0.0 depends on win32 ^5.5.3 and every version of windows_file_picker depends on win32 ^6.3.0, share_plus >=10.0.3 <13.0.0 is incompatible with windows_file_picker.
-Thus, share_plus >=10.0.3 <13.0.0 is incompatible with file_picker >=13.0.0.
-So, because byaj_book depends on both share_plus ^10.1.4 and file_picker ^13.0.0, version solving failed.
+Because flutter_secure_storage >=9.1.1 <10.0.0-beta.1 depends on flutter_secure_storage_windows ^3.1.2 which depends on win32 ^5.0.0, flutter_secure_storage >=9.1.1 <10.0.0-beta.1 requires win32 ^5.0.0.
+Because share_plus >=13.1.0 depends on win32 ^6.0.1 and share_plus >=13.0.0 <13.1.0 depends on win32 ^6.0.0, share_plus >=13.0.0 requires win32 ^6.0.0.
+Thus, flutter_secure_storage >=9.1.1 <10.0.0-beta.1 is incompatible with share_plus >=13.0.0.
+So, because byaj_book depends on both share_plus ^13.0.0 and flutter_secure_storage ^9.2.2, version solving failed.
 
 
 You can try the following suggestion to make the pubspec resolve:
-* Consider downgrading your constraint on file_picker: flutter pub add file_picker:^11.0.3
+* Try upgrading your constraint on flutter_secure_storage: flutter pub add flutter_secure_storage:^11.2.0
 Failed to update packages.
 --> exit=1
 FAILED: Build release APK (exit 1)
