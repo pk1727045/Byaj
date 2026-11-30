@@ -107,27 +107,6 @@ class ByajPalette {
   }
 }
 
-/// Light-mode constants.
-///
-/// Kept as named statics because a handful of places (and the widget tests)
-/// need the canonical lend/borrow hues without a [BuildContext]. For anything
-/// drawn on screen prefer [ByajPalette.of].
-class ByajColors {
-  const ByajColors._();
-
-  static const Color lend = ByajPalette.light.lend;
-  static const Color borrow = ByajPalette.light.borrow;
-
-  static const Color lendSurface = ByajPalette.light.lendSurface;
-  static const Color borrowSurface = ByajPalette.light.borrowSurface;
-
-  static const Color warning = ByajPalette.light.warning;
-  static const Color warningSurface = ByajPalette.light.warningSurface;
-
-  static const Color neutral = ByajPalette.light.neutral;
-  static const Color neutralSurface = ByajPalette.light.neutralSurface;
-}
-
 class ByajTypography {
   const ByajTypography._();
 
@@ -237,7 +216,7 @@ ThemeData _decorate(ThemeData base, ByajPalette palette) {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       contentTextStyle: textTheme.bodyMedium?.copyWith(
-        color: base.colorScheme.inverseOnSurface,
+        color: base.colorScheme.onInverseSurface,
       ),
     ),
   );

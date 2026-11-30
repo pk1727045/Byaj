@@ -77,8 +77,5 @@ void main() {
       expect(palette.net(100), palette.lend);
       expect(palette.net(-100), palette.borrow);
     }
-    // The context-free constants stay the light palette, which is what the
-    // non-widget code paths use.
-    expect(ByajColors.lend, ByajPalette.light.lend);
   });
 }
