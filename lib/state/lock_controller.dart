@@ -9,7 +9,6 @@ library;
 
 import 'package:byaj_book/state/settings_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 
 /// Thrown when the supplied current PIN does not match the stored one.
