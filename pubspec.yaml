@@ -15,7 +15,7 @@ dependencies:
     sdk: flutter
 
   # Storage
-  drift: ^2.20.0
+  drift: ^2.20.3
   sqlite3_flutter_libs: ^0.5.24
   path: ^1.9.0
   path_provider: ^2.1.4
@@ -27,23 +27,25 @@ dependencies:
   # intl version for the current Flutter SDK.
   intl: any
 
-  # Export / sharing / handoff
+  # Export / sharing / handoff.
+  # Major-bounded so the 10.x `Share.shareXFiles` API and the 8.x FilePicker
+  # API cannot silently change under us.
   pdf: ^3.11.1
-  share_plus: ^10.0.2
-  url_launcher: ^6.3.0
+  share_plus: ">=10.1.4 <11.0.0"
+  url_launcher: ^6.3.1
 
   # App lock
   local_auth: ^2.3.0
   flutter_secure_storage: ^9.2.2
 
   # Backup file picking
-  file_picker: ^8.1.2
+  file_picker: ">=8.1.4 <9.0.0"
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^4.0.0
-  drift_dev: ^2.20.0
+  flutter_lints: ">=4.0.0 <7.0.0"
+  drift_dev: ^2.20.3
   build_runner: ^2.4.11
 
 flutter:
