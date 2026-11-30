@@ -38,21 +38,8 @@ jobs:
           channel: stable
           cache: true
 
-      # The android/ platform folder (including the Gradle wrapper jar, which is
-      # binary and cannot be authored here) is generated from the exact Flutter
-      # SDK this job uses, so wrapper/AGP/Kotlin/SDK versions always agree.
-      # Anything committed to the repo is restored afterwards.
-      - name: Generate Android platform scaffolding
-        run: flutter create --org dev.byajbook --project-name byaj_book --platforms=android .
-
-      # `flutter create` also drops a template test/widget_test.dart; restore
-      # every tracked file so only untracked generated output survives.
-      - name: Restore committed sources over the generated ones
-        run: git checkout -- .
-
-      - name: Configure signing for release
-        run: python3 tools/ci_configure_android.py
-
+      # android/app/ is tracked, so the committed keystore is always present
+      # after checkout. This only regenerates one if it ever goes missing.
       - name: Ensure release signing keystore exists
         run: |
           if [ ! -f android/app/byaj-book.jks ]; then
@@ -88,7 +75,11 @@ jobs:
             echo "run: ${GITHUB_RUN_ID} - commit ${GITHUB_SHA} - ref ${GITHUB_REF_NAME}"
             echo
             echo '```text'
-            tail -c 600000 build.log
+            if [ -s build.log ]; then
+              tail -c 600000 build.log
+            else
+              echo "(no build.log - the job failed before tools/ci_build.sh produced any output)"
+            fi
             echo '```'
           } > ci-report.md
           git config user.name  "github-actions[bot]"

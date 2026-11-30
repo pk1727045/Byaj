@@ -40,6 +40,20 @@ run() {
   return 0
 }
 
+# The android/ platform folder (including the Gradle wrapper jar, which is
+# binary and cannot be authored here) is generated from the exact Flutter SDK
+# this job uses, so wrapper/AGP/Kotlin/SDK versions always agree. It lives here
+# rather than in the workflow so that a failure in it is captured in this
+# report - the runner's own log files are unreachable from the sandbox.
+run "Generate Android platform scaffolding" \
+  flutter create --org dev.byajbook --project-name byaj_book --platforms=android .
+
+# `flutter create` also drops a template lib/main.dart and test/widget_test.dart;
+# restore every tracked file so only untracked generated output survives.
+run "Restore committed sources over the generated ones" git checkout -- .
+
+run "Configure signing for release" python3 tools/ci_configure_android.py
+
 run "Flutter version" flutter --version
 run "Install dependencies" flutter pub get
 run "Resolved dependency versions" flutter pub deps --style=compact
