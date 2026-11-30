@@ -1,6 +1,6 @@
 # CI build report
 
-run: 46408900944 - commit 2ca86709a3e07fea9a2deff4762a192c43b1e603 - ref arena/650487fa-byaj
+run: 46409978079 - commit 19049b7ef73dd04ae35a1db74e4e0f11949370df - ref arena/650487fa-byaj
 
 ```text
 
@@ -9,30 +9,30 @@ run: 46408900944 - commit 2ca86709a3e07fea9a2deff4762a192c43b1e603 - ref arena/6
 ===================================================================
 $ flutter create --org dev.byajbook --project-name byaj_book --platforms=android .
 Recreating project ....
-  byaj_book.iml (created)
-  android/gradle/wrapper/gradle-wrapper.properties (created)
-  android/.gitignore (created)
-  android/app/src/main/res/drawable-v21/launch_background.xml (created)
-  android/app/src/main/res/drawable/launch_background.xml (created)
-  android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png (created)
-  android/app/src/main/res/values-night/styles.xml (created)
-  android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png (created)
-  android/app/src/main/res/mipmap-hdpi/ic_launcher.png (created)
-  android/app/src/main/res/values/styles.xml (created)
-  android/app/src/main/res/mipmap-mdpi/ic_launcher.png (created)
-  android/app/src/main/res/mipmap-xhdpi/ic_launcher.png (created)
-  android/app/src/debug/AndroidManifest.xml (created)
-  android/app/src/profile/AndroidManifest.xml (created)
-  android/settings.gradle.kts (created)
-  android/gradle.properties (created)
-  android/byaj_book_android.iml (created)
-  android/build.gradle.kts (created)
-  android/app/build.gradle.kts (created)
-  .idea/libraries/KotlinJavaRuntime.xml (created)
   .idea/libraries/Dart_SDK.xml (created)
+  .idea/libraries/KotlinJavaRuntime.xml (created)
+  .idea/runConfigurations/main_dart.xml (created)
   .idea/modules.xml (created)
   .idea/workspace.xml (created)
-  .idea/runConfigurations/main_dart.xml (created)
+  android/gradle/wrapper/gradle-wrapper.properties (created)
+  android/gradle.properties (created)
+  android/settings.gradle.kts (created)
+  android/.gitignore (created)
+  android/app/src/profile/AndroidManifest.xml (created)
+  android/app/src/main/res/drawable-v21/launch_background.xml (created)
+  android/app/src/main/res/mipmap-xhdpi/ic_launcher.png (created)
+  android/app/src/main/res/values-night/styles.xml (created)
+  android/app/src/main/res/drawable/launch_background.xml (created)
+  android/app/src/main/res/mipmap-hdpi/ic_launcher.png (created)
+  android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png (created)
+  android/app/src/main/res/mipmap-mdpi/ic_launcher.png (created)
+  android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png (created)
+  android/app/src/main/res/values/styles.xml (created)
+  android/app/src/debug/AndroidManifest.xml (created)
+  byaj_book.iml (created)
+  android/build.gradle.kts (created)
+  android/byaj_book_android.iml (created)
+  android/app/build.gradle.kts (created)
 Got dependencies.
 Upgrading analysis_options.yaml to exclude build and platform directories.
 Wrote 27 files.
@@ -258,15 +258,16 @@ transitive dependencies:
 ===================================================================
 $ dart run build_runner build
   compiling builders/aot
-  28s compiling builders/aot
+  40s compiling builders/aot
   0s drift_dev on 180 inputs; lib/data/backup/backup_codec.dart
-  1s drift_dev on 180 inputs: 1 output; lib/data/backup/backup_service.dart
-  3s drift_dev on 180 inputs: 5 output; spent 2s analyzing; lib/data/mappers.dart
-  9s drift_dev on 180 inputs: 16 output; spent 7s analyzing, 1s resolving; lib/features/history/history_page.dart
-  10s drift_dev on 180 inputs: 45 skipped, 89 output, 46 no-op; spent 7s analyzing, 1s resolving
+  2s drift_dev on 180 inputs: 1 output; spent 2s sdk; lib/data/backup/backup_service.dart
+  5s drift_dev on 180 inputs: 5 output; spent 2s analyzing, 2s sdk; lib/data/mappers.dart
+  13s drift_dev on 180 inputs: 16 output; spent 9s analyzing, 2s resolving, 2s sdk; lib/features/history/history_page.dart
+  14s drift_dev on 180 inputs: 48 output; spent 10s analyzing, 2s resolving, 2s sdk; lib/data/export/csv_export.dart
+  14s drift_dev on 180 inputs: 45 skipped, 89 output, 46 no-op; spent 10s analyzing, 2s resolving, 2s sdk
   0s source_gen:combining_builder on 90 inputs; lib/data/backup/backup_codec.dart
   0s source_gen:combining_builder on 90 inputs: 45 skipped, 1 output, 44 no-op
-  Built with build_runner/aot in 38s; wrote 90 outputs.
+  Built with build_runner/aot in 55s; wrote 90 outputs.
 --> exit=0
 
 ===================================================================
@@ -283,432 +284,168 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 ### Generated localization file present
 ===================================================================
 total 96
-drwxr-xr-x 2 runner runner  4096 Nov 30 11:24 .
-drwxr-xr-x 9 runner runner  4096 Nov 30 11:23 ..
--rw-r--r-- 1 runner runner  8328 Nov 30 11:23 app_en.arb
--rw-r--r-- 1 runner runner 12361 Nov 30 11:23 app_hi.arb
--rw-r--r-- 1 runner runner 31400 Nov 30 11:24 app_localizations.dart
--rw-r--r-- 1 runner runner 11587 Nov 30 11:24 app_localizations_en.dart
--rw-r--r-- 1 runner runner 15606 Nov 30 11:24 app_localizations_hi.dart
+drwxr-xr-x 2 runner runner  4096 Nov 30 11:31 .
+drwxr-xr-x 9 runner runner  4096 Nov 30 11:30 ..
+-rw-r--r-- 1 runner runner  8328 Nov 30 11:30 app_en.arb
+-rw-r--r-- 1 runner runner 12361 Nov 30 11:30 app_hi.arb
+-rw-r--r-- 1 runner runner 31400 Nov 30 11:32 app_localizations.dart
+-rw-r--r-- 1 runner runner 11587 Nov 30 11:32 app_localizations_en.dart
+-rw-r--r-- 1 runner runner 15606 Nov 30 11:32 app_localizations_hi.dart
 
 ===================================================================
 ### Analyze
 ===================================================================
 $ flutter analyze --no-fatal-infos
 Analyzing Byaj...                                               
-
-  error • The property 'lend' can't be accessed on the type 'ByajPalette' in a constant expression • lib/ui/theme.dart:118:29 • const_eval_property_access
-  error • The property 'borrow' can't be accessed on the type 'ByajPalette' in a constant expression • lib/ui/theme.dart:119:31 • const_eval_property_access
-  error • The property 'lendSurface' can't be accessed on the type 'ByajPalette' in a constant expression • lib/ui/theme.dart:121:36 • const_eval_property_access
-  error • The property 'borrowSurface' can't be accessed on the type 'ByajPalette' in a constant expression • lib/ui/theme.dart:122:38 • const_eval_property_access
-  error • The property 'warning' can't be accessed on the type 'ByajPalette' in a constant expression • lib/ui/theme.dart:124:32 • const_eval_property_access
-  error • The property 'warningSurface' can't be accessed on the type 'ByajPalette' in a constant expression • lib/ui/theme.dart:125:39 • const_eval_property_access
-  error • The property 'neutral' can't be accessed on the type 'ByajPalette' in a constant expression • lib/ui/theme.dart:127:32 • const_eval_property_access
-  error • The property 'neutralSurface' can't be accessed on the type 'ByajPalette' in a constant expression • lib/ui/theme.dart:128:39 • const_eval_property_access
-  error • The getter 'inverseOnSurface' isn't defined for the type 'ColorScheme'. Try importing the library that defines 'inverseOnSurface', correcting the name to the name of an existing getter, or defining a getter or field named 'inverseOnSurface' • lib/ui/theme.dart:240:33 • undefined_getter
-
-9 issues found. (ran in 9.2s)
---> exit=1
-FAILED: Analyze (exit 1)
+No issues found! (ran in 12.3s)
+--> exit=0
 
 ===================================================================
 ### Test
 ===================================================================
 $ flutter test --reporter expanded
-00:00 +0: loading /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart
+00:00 +0: loading /home/runner/work/Byaj/Byaj/test/widget_test.dart
 00:00 +0: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test A: ₹5,00,000 at 2%/month from 01-Jan-2017, simple accrued interest at 01-Jan-2018 is ₹1,20,000
-00:00 +1: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test A: ₹5,00,000 at 2%/month from 01-Jan-2017, simple accrued interest at 01-Jan-2018 is ₹1,20,000
-00:00 +2: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization keeps the denominator positive
-00:00 +3: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test A: ₹5,00,000 at 2%/month from 01-Jan-2017, simple paying ₹20,000 leaves principal ₹5,00,000 and pending ₹1,00,000
-00:00 +4: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization zero always normalizes to 0/1
-00:00 +5: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test A: ₹5,00,000 at 2%/month from 01-Jan-2017, simple at 01-Jan-2019: ₹1,20,000 current, ₹2,20,000 owed, ₹7,20,000 total
-00:00 +6: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization rejects a zero denominator
-00:00 +7: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test B: same loan, ₹1,50,000 paid on 01-Jan-2018 clears pending interest and reduces principal to ₹4,70,000
-00:00 +8: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact 10% p.a. / 12 stays 1/120, never a float
-00:00 +9: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact 10% p.a. / 12 stays 1/120, never a float
-00:00 +10: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: payment exactly equal to pending interest clears pending interest and leaves principal untouched
-00:00 +11: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact compound growth (1.24)^2 is exactly 1.5376
-00:00 +12: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: overpayment guard clamps principal at zero and flags the excess
-00:00 +13: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact pow(0) is one and pow(1) is the value itself
-00:00 +14: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: overpayment guard a zero principal stops all later accrual
-00:00 +15: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact rejects negative exponents
-00:00 +16: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: overpayment guard the preview reports the overpayment before saving
-00:00 +17: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact multiply and divide keep exactness
-00:00 +18: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: PRINCIPAL_ONLY allocation reduces principal and leaves pending interest untouched
-00:00 +19: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact division by zero throws
-00:00 +20: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: PRINCIPAL_ONLY allocation flags overpayment when the payment exceeds principal
-00:00 +21: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact comparison uses cross multiplication
-00:00 +22: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: INTEREST_ONLY allocation clears part of the pending interest and keeps principal
-00:00 +23: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise rounds .5 up, below .5 down
-00:00 +24: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: INTEREST_ONLY allocation flags overpayment beyond the pending interest
-00:00 +25: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise ₹1,00,000 at 10% p.a. for one month is ₹833.33
-00:00 +26: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: two payments on the same date apply in (createdAt, id) order and accrue interest only once
-00:00 +27: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: two payments on the same date apply in (createdAt, id) order and accrue interest only once
-00:00 +28: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise whole rupees rounding
-00:00 +29: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: two payments on the same date order changes the split but never the final balances
-00:00 +30: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: two payments on the same date id breaks a tie when createdAt is identical
-00:00 +31: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: edit and delete recalculate from scratch deleting a payment restores the full interest owed
-00:00 +32: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: edit and delete recalculate from scratch editing the amount changes the split
-00:00 +33: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: edit and delete recalculate from scratch soft-deleted payments are ignored, live ones still count
-00:00 +34: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: settled loans freeze accrual a settled loan stops at its settled date, not at today
-00:00 +35: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: settled loans freeze accrual a settled loan still replays the payments it already holds
-00:00 +36: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: settled loans freeze accrual settled status without a settled date is not treated as settled
-00:00 +37: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: degenerate dates an as-of date before the loan start accrues nothing
-00:00 +38: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: degenerate dates a loan with no payments and today == start date has zero interest
-00:00 +39: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: display rounding applies only to final totals raw totals keep paise precision
-00:00 +40: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: display rounding applies only to final totals RUPEE_1 rounds the payable total to the nearest rupee
-00:00 +41: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: display rounding applies only to final totals RUPEE_10 rounds the payable total to the nearest ten rupees
-00:00 +42: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps every period and payment appears with running balances
-00:00 +43: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps pending interest never compounds
-00:00 +44: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps a two year period with no payments accrues linearly
-00:00 +45: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps borrow loans carry their direction through the snapshot
-00:00 +46: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules rejects non-positive amounts
-00:00 +47: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules rejects a payment dated before the loan start
-00:00 +48: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks payments on a settled loan until it is reopened
-00:00 +49: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks moving the start date past an existing payment
-00:00 +50: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks a settled date before the loan start
-00:00 +51: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blank person names are rejected
-00:00 +52: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules the calculator refuses an inconsistent ledger
-00:00 +53: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: preview for the payment form reports the exact split and the balances after saving
-00:00 +54: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: preview for the payment form replaces the payment being edited instead of double counting
-00:00 +55: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: daysInMonth handles leap years
-00:00 +56: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 1 month lands on the last day of February
-00:00 +57: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 2 months returns to the 31st of March
-00:00 +58: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 13 months crosses the year boundary
-00:00 +59: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) a normal day is unaffected by clamping
-00:00 +60: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) time components are ignored (date-only)
-00:00 +61: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) whole years
-00:00 +62: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) half a month is exactly 1/2, not 0.5-ish
-00:00 +63: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 28 Feb is exactly 1 month
-00:00 +64: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 29 Feb in a leap year is 1 month
-00:00 +65: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 31 Mar is exactly 2 months
-00:00 +66: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) leftover days are counted from the clamped anchor
-00:00 +67: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) leap year adds an extra day between 28 Feb and 1 Mar
-00:00 +68: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) years + months + days decompose correctly
-00:00 +69: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) same start and end date is a zero period
-00:00 +70: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) rejects an end date before the start date
-00:00 +71: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip formats as YYYY-MM-DD with zero padding
-00:00 +72: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip parses back to the same date-only value
-00:00 +73: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip strips local time when parsing to date-only
-00:00 +74: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip rejects impossible and malformed dates
-00:00 +75: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString formats whole rupees with two decimals
-00:00 +76: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString pads single-digit paise
-00:00 +77: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString keeps the sign for negative amounts
-00:00 +78: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: parseRupeesToPaise accepts whole rupees and up to two decimals
-00:00 +79: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: parseRupeesToPaise rejects anything else
-00:00 +80: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: parseRupeesToPaise round-trips through the input formatter
-00:00 +81: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToInputString omits the fraction when it is zero
-00:00 +82: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToInputString keeps the fraction otherwise
-00:00 +83: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers rateToInputString trims trailing zeros only
-00:00 +84: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers parseRateToScaled accepts at most four decimals
-00:00 +85: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers parseRateToScaled rejects malformed or over-precise input
-00:00 +86: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers round-trips a village rate exactly
-00:00 +87: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: roundHalfUpToStep half rounds up, below half rounds down
-lib/ui/theme.dart:118:41: Error: Not a constant expression.
-  static const Color lend = ByajPalette.light.lend;
-                                        ^^^^^
-lib/ui/theme.dart:119:43: Error: Not a constant expression.
-  static const Color borrow = ByajPalette.light.borrow;
-                                          ^^^^^
-lib/ui/theme.dart:121:48: Error: Not a constant expression.
-  static const Color lendSurface = ByajPalette.light.lendSurface;
-                                               ^^^^^
-lib/ui/theme.dart:122:50: Error: Not a constant expression.
-  static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                                                 ^^^^^
-lib/ui/theme.dart:124:44: Error: Not a constant expression.
-  static const Color warning = ByajPalette.light.warning;
-                                           ^^^^^
-lib/ui/theme.dart:125:51: Error: Not a constant expression.
-  static const Color warningSurface = ByajPalette.light.warningSurface;
-                                                  ^^^^^
-lib/ui/theme.dart:127:44: Error: Not a constant expression.
-  static const Color neutral = ByajPalette.light.neutral;
-                                           ^^^^^
-lib/ui/theme.dart:128:51: Error: Not a constant expression.
-  static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                                                  ^^^^^
-lib/ui/theme.dart:240:33: Error: The getter 'inverseOnSurface' isn't defined for the type 'ColorScheme'.
- - 'ColorScheme' is from 'package:flutter/src/material/color_scheme.dart' ('/opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/packages/flutter/lib/src/material/color_scheme.dart').
-Try correcting the name to the name of an existing getter, or defining a getter or field named 'inverseOnSurface'.
-        color: base.colorScheme.inverseOnSurface,
-                                ^^^^^^^^^^^^^^^^
-lib/ui/theme.dart:118:47: Error: Constant evaluation error:
-  static const Color lend = ByajPalette.light.lend;
-                                              ^
-lib/ui/theme.dart:118:47: Context: The property 'lend' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color lend = ByajPalette.light.lend;
-                                              ^
-lib/ui/theme.dart:118:22: Context: While analyzing:
-  static const Color lend = ByajPalette.light.lend;
-                     ^
-lib/ui/theme.dart:119:49: Error: Constant evaluation error:
-  static const Color borrow = ByajPalette.light.borrow;
-                                                ^
-lib/ui/theme.dart:119:49: Context: The property 'borrow' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color borrow = ByajPalette.light.borrow;
-                                                ^
-lib/ui/theme.dart:119:22: Context: While analyzing:
-  static const Color borrow = ByajPalette.light.borrow;
-                     ^
-lib/ui/theme.dart:121:54: Error: Constant evaluation error:
-  static const Color lendSurface = ByajPalette.light.lendSurface;
-                                                     ^
-lib/ui/theme.dart:121:54: Context: The property 'lendSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color lendSurface = ByajPalette.light.lendSurface;
-                                                     ^
-lib/ui/theme.dart:121:22: Context: While analyzing:
-  static const Color lendSurface = ByajPalette.light.lendSurface;
-                     ^
-lib/ui/theme.dart:122:56: Error: Constant evaluation error:
-  static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                                                       ^
-lib/ui/theme.dart:122:56: Context: The property 'borrowSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                                                       ^
-lib/ui/theme.dart:122:22: Context: While analyzing:
-  static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                     ^
-lib/ui/theme.dart:124:50: Error: Constant evaluation error:
-  static const Color warning = ByajPalette.light.warning;
-                                                 ^
-lib/ui/theme.dart:124:50: Context: The property 'warning' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color warning = ByajPalette.light.warning;
-                                                 ^
-lib/ui/theme.dart:124:22: Context: While analyzing:
-  static const Color warning = ByajPalette.light.warning;
-                     ^
-lib/ui/theme.dart:125:57: Error: Constant evaluation error:
-  static const Color warningSurface = ByajPalette.light.warningSurface;
-                                                        ^
-lib/ui/theme.dart:125:57: Context: The property 'warningSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color warningSurface = ByajPalette.light.warningSurface;
-                                                        ^
-lib/ui/theme.dart:125:22: Context: While analyzing:
-  static const Color warningSurface = ByajPalette.light.warningSurface;
-                     ^
-lib/ui/theme.dart:127:50: Error: Constant evaluation error:
-  static const Color neutral = ByajPalette.light.neutral;
-                                                 ^
-lib/ui/theme.dart:127:50: Context: The property 'neutral' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color neutral = ByajPalette.light.neutral;
-                                                 ^
-lib/ui/theme.dart:127:22: Context: While analyzing:
-  static const Color neutral = ByajPalette.light.neutral;
-                     ^
-lib/ui/theme.dart:128:57: Error: Constant evaluation error:
-  static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                                                        ^
-lib/ui/theme.dart:128:57: Context: The property 'neutralSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                                                        ^
-lib/ui/theme.dart:128:22: Context: While analyzing:
-  static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                     ^
-00:00 +88 -1: loading /home/runner/work/Byaj/Byaj/test/widget_test.dart [E]
-  Failed to load "/home/runner/work/Byaj/Byaj/test/widget_test.dart":
-  Compilation failed for testPath=/home/runner/work/Byaj/Byaj/test/widget_test.dart: lib/ui/theme.dart:118:41: Error: Not a constant expression.
-    static const Color lend = ByajPalette.light.lend;
-                                          ^^^^^
-  lib/ui/theme.dart:119:43: Error: Not a constant expression.
-    static const Color borrow = ByajPalette.light.borrow;
-                                            ^^^^^
-  lib/ui/theme.dart:121:48: Error: Not a constant expression.
-    static const Color lendSurface = ByajPalette.light.lendSurface;
-                                                 ^^^^^
-  lib/ui/theme.dart:122:50: Error: Not a constant expression.
-    static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                                                   ^^^^^
-  lib/ui/theme.dart:124:44: Error: Not a constant expression.
-    static const Color warning = ByajPalette.light.warning;
-                                             ^^^^^
-  lib/ui/theme.dart:125:51: Error: Not a constant expression.
-    static const Color warningSurface = ByajPalette.light.warningSurface;
-                                                    ^^^^^
-  lib/ui/theme.dart:127:44: Error: Not a constant expression.
-    static const Color neutral = ByajPalette.light.neutral;
-                                             ^^^^^
-  lib/ui/theme.dart:128:51: Error: Not a constant expression.
-    static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                                                    ^^^^^
-  lib/ui/theme.dart:240:33: Error: The getter 'inverseOnSurface' isn't defined for the type 'ColorScheme'.
-   - 'ColorScheme' is from 'package:flutter/src/material/color_scheme.dart' ('/opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/packages/flutter/lib/src/material/color_scheme.dart').
-  Try correcting the name to the name of an existing getter, or defining a getter or field named 'inverseOnSurface'.
-          color: base.colorScheme.inverseOnSurface,
-                                  ^^^^^^^^^^^^^^^^
-  lib/ui/theme.dart:118:47: Error: Constant evaluation error:
-    static const Color lend = ByajPalette.light.lend;
-                                                ^
-  lib/ui/theme.dart:118:47: Context: The property 'lend' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
-   - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
-   - 'Color' is from 'dart:ui'.
-   - 'ColorSpace' is from 'dart:ui'.
-    static const Color lend = ByajPalette.light.lend;
-                                                ^
-  lib/ui/theme.dart:118:22: Context: While analyzing:
-    static const Color lend = ByajPalette.light.lend;
-                       ^
-  lib/ui/theme.dart:119:49: Error: Constant evaluation error:
-    static const Color borrow = ByajPalette.light.borrow;
-                                                  ^
-  lib/ui/theme.dart:119:49: Context: The property 'borrow' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
-   - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
-   - 'Color' is from 'dart:ui'.
-   - 'ColorSpace' is from 'dart:ui'.
-    static const Color borrow = ByajPalette.light.borrow;
-                                                  ^
-  lib/ui/theme.dart:119:22: Context: While analyzing:
-    static const Color borrow = ByajPalette.light.borrow;
-                       ^
-  lib/ui/theme.dart:121:54: Error: Constant evaluation error:
-    static const Color lendSurface = ByajPalette.light.lendSurface;
-                                                       ^
-  lib/ui/theme.dart:121:54: Context: The property 'lendSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
-   - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
-   - 'Color' is from 'dart:ui'.
-   - 'ColorSpace' is from 'dart:ui'.
-    static const Color lendSurface = ByajPalette.light.lendSurface;
-                                                       ^
-  lib/ui/theme.dart:121:22: Context: While analyzing:
-    static const Color lendSurface = ByajPalette.light.lendSurface;
-                       ^
-  lib/ui/theme.dart:122:56: Error: Constant evaluation error:
-    static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                                                         ^
-  lib/ui/theme.dart:122:56: Context: The property 'borrowSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
-   - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
-   - 'Color' is from 'dart:ui'.
-   - 'ColorSpace' is from 'dart:ui'.
-    static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                                                         ^
-  lib/ui/theme.dart:122:22: Context: While analyzing:
-    static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                       ^
-  lib/ui/theme.dart:124:50: Error: Constant evaluation error:
-    static const Color warning = ByajPalette.light.warning;
-                                                   ^
-  lib/ui/theme.dart:124:50: Context: The property 'warning' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
-   - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
-   - 'Color' is from 'dart:ui'.
-   - 'ColorSpace' is from 'dart:ui'.
-    static const Color warning = ByajPalette.light.warning;
-                                                   ^
-  lib/ui/theme.dart:124:22: Context: While analyzing:
-    static const Color warning = ByajPalette.light.warning;
-                       ^
-  lib/ui/theme.dart:125:57: Error: Constant evaluation error:
-    static const Color warningSurface = ByajPalette.light.warningSurface;
-                                                          ^
-  lib/ui/theme.dart:125:57: Context: The property 'warningSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
-   - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
-   - 'Color' is from 'dart:ui'.
-   - 'ColorSpace' is from 'dart:ui'.
-    static const Color warningSurface = ByajPalette.light.warningSurface;
-                                                          ^
-  lib/ui/theme.dart:125:22: Context: While analyzing:
-    static const Color warningSurface = ByajPalette.light.warningSurface;
-                       ^
-  lib/ui/theme.dart:127:50: Error: Constant evaluation error:
-    static const Color neutral = ByajPalette.light.neutral;
-                                                   ^
-  lib/ui/theme.dart:127:50: Context: The property 'neutral' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
-   - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
-   - 'Color' is from 'dart:ui'.
-   - 'ColorSpace' is from 'dart:ui'.
-    static const Color neutral = ByajPalette.light.neutral;
-                                                   ^
-  lib/ui/theme.dart:127:22: Context: While analyzing:
-    static const Color neutral = ByajPalette.light.neutral;
-                       ^
-  lib/ui/theme.dart:128:57: Error: Constant evaluation error:
-    static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                                                          ^
-  lib/ui/theme.dart:128:57: Context: The property 'neutralSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
-   - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
-   - 'Color' is from 'dart:ui'.
-   - 'ColorSpace' is from 'dart:ui'.
-    static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                                                          ^
-  lib/ui/theme.dart:128:22: Context: While analyzing:
-    static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                       ^
-  .
-00:00 +88 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month ₹5,00,000 at 2%/month, 01-Jan-2017 -> 16-Jan-2017 is ₹5,000
-00:00 +89 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month same-day accrual is exactly zero
-00:00 +90 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month zero principal accrues nothing
-00:00 +91 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test A/B baseline: simple interest over whole years ₹5,00,000 at 2%/month for 12 months is ₹1,20,000
-00:00 +92 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test A/B baseline: simple interest over whole years ₹4,70,000 at 2%/month for 12 months is ₹1,12,800
-00:00 +93 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest yearly compounding, 01-Jan-2020 -> 01-Jul-2021, exemption OFF
-00:00 +94 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest yearly compounding, 01-Jan-2020 -> 01-Jul-2021, exemption ON
-00:00 +95 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest half-yearly compounding over 18 months has no partial period
-00:00 +96 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest quarterly compounding over 18 months
-00:00 +97 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest monthly compounding for 12 months is exact to the paise
-00:00 +98 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest partial period with leftover days uses a 195/30 factor
-00:00 +99 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest exemption ON only changes the partial period
-00:00 +100 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision 10% p.a. for 12 months is exactly ₹10,000
-00:00 +101 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision 10% p.a. for one month is ₹833.33 (1/120, not a decimal)
-00:00 +102 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision 12% p.a. for 6 months is exactly ₹6,000
-00:00 +103 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision the monthly ratio of 10% p.a. is exactly 1/120
-00:00 +104 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: MONTHLY_RUPEES scale 2 rupees per hundred per month == 1/50
-00:00 +105 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: MONTHLY_RUPEES scale 1.25% per month (rateScaled 12500) is exactly 1/80
-00:00 +106 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 28 Feb accrues a full month
-00:00 +107 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 29 Feb (leap year) accrues a full month
-00:00 +108 -1: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 31 Mar accrues exactly two months
-00:01 +109 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip encode then decode reproduces every record exactly
-00:01 +110 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip money stays integer paise through the round-trip
-00:01 +111 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip Devanagari names survive the round-trip
-00:01 +112 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip null optionals are preserved as null, not dropped
-00:01 +113 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip a settled loan keeps its settled date
-00:01 +114 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip an empty ledger round-trips
-00:01 +115 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip the document declares its format and version
-00:01 +116 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip soft-deleted rows are preserved so history is not lost
-00:01 +117 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input non-JSON text
-00:01 +118 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a JSON array instead of an object
-00:01 +119 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a different app's backup
-00:01 +120 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a backup from a newer app version
-00:01 +121 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a loan pointing at a person that is not in the file
-00:01 +122 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a payment pointing at a loan that is not in the file
-00:01 +123 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a payment dated before its loan starts
-00:01 +124 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input an impossible calendar date
-00:01 +125 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a malformed date string
-00:01 +126 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input an unknown enum code
-00:01 +127 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a non-positive loan principal
-00:01 +128 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a non-positive payment amount
-00:01 +129 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a negative rate
-00:01 +130 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a blank person name
-00:01 +131 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a wrong field type names the offending field
-00:01 +132 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input an empty person name is rejected
-00:01 +133 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input all accepted enum codes decode cleanly
-00:01 +134 -1: Some tests failed.
-
-Failing tests:
-  /home/runner/work/Byaj/Byaj/test/widget_test.dart: loading /home/runner/work/Byaj/Byaj/test/widget_test.dart
---> exit=1
-FAILED: Test (exit 1)
+00:00 +1: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +2: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +3: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +4: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +5: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +6: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +7: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +8: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +9: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +10: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +11: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +12: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +13: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +14: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +15: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +16: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +17: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +18: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +19: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +20: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +21: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +22: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +23: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +24: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +25: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +26: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +27: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +28: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +29: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +30: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +31: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +32: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +33: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +34: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +35: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +36: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +37: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blank person names are rejected
+00:00 +38: /home/runner/work/Byaj/Byaj/test/widget_test.dart: both brightnesses are built from a matching palette
+00:00 +39: /home/runner/work/Byaj/Byaj/test/widget_test.dart: both brightnesses are built from a matching palette
+00:00 +40: /home/runner/work/Byaj/Byaj/test/widget_test.dart: both brightnesses are built from a matching palette
+00:00 +41: /home/runner/work/Byaj/Byaj/test/widget_test.dart: both brightnesses are built from a matching palette
+00:00 +42: /home/runner/work/Byaj/Byaj/test/widget_test.dart: money text uses tabular figures so columns line up
+00:00 +43: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Devanagari and Latin text both lay out without error
+00:00 +44: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
+00:00 +45: /home/runner/work/Byaj/Byaj/test/widget_test.dart: lend and borrow stay visually distinct
+00:00 +46: /home/runner/work/Byaj/Byaj/test/widget_test.dart: lend and borrow stay visually distinct
+00:00 +47: /home/runner/work/Byaj/Byaj/test/widget_test.dart: lend and borrow stay visually distinct
+00:00 +48: /home/runner/work/Byaj/Byaj/test/widget_test.dart: lend and borrow stay visually distinct
+00:00 +49: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact 10% p.a. / 12 stays 1/120, never a float
+00:00 +50: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact compound growth (1.24)^2 is exactly 1.5376
+00:00 +51: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact pow(0) is one and pow(1) is the value itself
+00:00 +52: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact rejects negative exponents
+00:00 +53: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact multiply and divide keep exactness
+00:00 +54: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact division by zero throws
+00:00 +55: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact comparison uses cross multiplication
+00:00 +56: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise rounds .5 up, below .5 down
+00:00 +57: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise ₹1,00,000 at 10% p.a. for one month is ₹833.33
+00:00 +58: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise negative ties round away from zero
+00:00 +59: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise whole rupees rounding
+00:01 +60: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month ₹5,00,000 at 2%/month, 01-Jan-2017 -> 16-Jan-2017 is ₹5,000
+00:01 +61: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month same-day accrual is exactly zero
+00:01 +62: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month zero principal accrues nothing
+00:01 +63: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test A/B baseline: simple interest over whole years ₹5,00,000 at 2%/month for 12 months is ₹1,20,000
+00:01 +64: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test A/B baseline: simple interest over whole years ₹4,70,000 at 2%/month for 12 months is ₹1,12,800
+00:01 +65: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest yearly compounding, 01-Jan-2020 -> 01-Jul-2021, exemption OFF
+00:01 +66: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest yearly compounding, 01-Jan-2020 -> 01-Jul-2021, exemption ON
+00:01 +67: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest half-yearly compounding over 18 months has no partial period
+00:01 +68: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest quarterly compounding over 18 months
+00:01 +69: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest monthly compounding for 12 months is exact to the paise
+00:01 +70: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest partial period with leftover days uses a 195/30 factor
+00:01 +71: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest exemption ON only changes the partial period
+00:01 +72: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision 10% p.a. for 12 months is exactly ₹10,000
+00:01 +73: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision 10% p.a. for one month is ₹833.33 (1/120, not a decimal)
+00:01 +74: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision 12% p.a. for 6 months is exactly ₹6,000
+00:01 +75: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision the monthly ratio of 10% p.a. is exactly 1/120
+00:01 +76: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: MONTHLY_RUPEES scale 2 rupees per hundred per month == 1/50
+00:01 +77: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: MONTHLY_RUPEES scale 1.25% per month (rateScaled 12500) is exactly 1/80
+00:01 +78: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 28 Feb accrues a full month
+00:01 +79: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 29 Feb (leap year) accrues a full month
+00:01 +80: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 31 Mar accrues exactly two months
+00:01 +81: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: daysInMonth handles leap years
+00:01 +82: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 1 month lands on the last day of February
+00:01 +83: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 2 months returns to the 31st of March
+00:01 +84: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 13 months crosses the year boundary
+00:01 +85: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) a normal day is unaffected by clamping
+00:01 +86: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) time components are ignored (date-only)
+00:01 +87: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) whole years
+00:01 +88: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) half a month is exactly 1/2, not 0.5-ish
+00:01 +89: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 28 Feb is exactly 1 month
+00:01 +90: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 29 Feb in a leap year is 1 month
+00:01 +91: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 31 Mar is exactly 2 months
+00:01 +92: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) leftover days are counted from the clamped anchor
+00:01 +93: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) leap year adds an extra day between 28 Feb and 1 Mar
+00:01 +94: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) years + months + days decompose correctly
+00:01 +95: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) same start and end date is a zero period
+00:01 +96: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) rejects an end date before the start date
+00:01 +97: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip formats as YYYY-MM-DD with zero padding
+00:01 +98: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip parses back to the same date-only value
+00:01 +99: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip strips local time when parsing to date-only
+00:01 +100: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip rejects impossible and malformed dates
+00:01 +101: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString formats whole rupees with two decimals
+00:02 +102: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString pads single-digit paise
+00:02 +103: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString keeps the sign for negative amounts
+00:02 +104: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: parseRupeesToPaise accepts whole rupees and up to two decimals
+00:02 +105: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: parseRupeesToPaise rejects anything else
+00:02 +106: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: parseRupeesToPaise round-trips through the input formatter
+00:02 +107: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToInputString omits the fraction when it is zero
+00:02 +108: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToInputString keeps the fraction otherwise
+00:02 +109: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers rateToInputString trims trailing zeros only
+00:02 +110: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers parseRateToScaled accepts at most four decimals
+00:02 +111: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers parseRateToScaled rejects malformed or over-precise input
+00:02 +112: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers round-trips a village rate exactly
+00:02 +113: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: roundHalfUpToStep half rounds up, below half rounds down
+00:02 +114: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip encode then decode reproduces every record exactly
+00:02 +115: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip money stays integer paise through the round-trip
+00:02 +116: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip Devanagari names survive the round-trip
+00:02 +117: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip null optionals are preserved as null, not dropped
+00:02 +118: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip a settled loan keeps its settled date
+00:02 +119: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip an empty ledger round-trips
+00:02 +120: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip the document declares its format and version
+00:02 +121: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip soft-deleted rows are preserved so history is not lost
+00:02 +122: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input non-JSON text
+00:02 +123: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a JSON array instead of an object
+00:02 +124: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a different app's backup
+00:02 +125: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a backup from a newer app version
+00:02 +126: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a loan pointing at a person that is not in the file
+00:02 +127: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a payment pointing at a loan that is not in the file
+00:02 +128: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a payment dated before its loan starts
+00:02 +129: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input an impossible calendar date
+00:02 +130: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a malformed date string
+00:02 +131: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input an unknown enum code
+00:02 +132: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a non-positive loan principal
+00:02 +133: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a non-positive payment amount
+00:02 +134: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a negative rate
+00:02 +135: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a blank person name
+00:02 +136: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a wrong field type names the offending field
+00:02 +137: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input an empty person name is rejected
+00:02 +138: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input all accepted enum codes decode cleanly
+00:02 +139: All tests passed!
+--> exit=0
 
 ===================================================================
 ### Build release APK
@@ -808,321 +545,56 @@ Loading local repository...
 [=====================                  ] 55% Unzipping... android-ndk-r28c/CHAN
 [=======================================] 100% Unzipping... android-ndk-r28c/CHA
 
-lib/ui/theme.dart:118:41: Error: Not a constant expression.
-  static const Color lend = ByajPalette.light.lend;
-                                        ^^^^^
-lib/ui/theme.dart:119:43: Error: Not a constant expression.
-  static const Color borrow = ByajPalette.light.borrow;
-                                          ^^^^^
-lib/ui/theme.dart:121:48: Error: Not a constant expression.
-  static const Color lendSurface = ByajPalette.light.lendSurface;
-                                               ^^^^^
-lib/ui/theme.dart:122:50: Error: Not a constant expression.
-  static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                                                 ^^^^^
-lib/ui/theme.dart:124:44: Error: Not a constant expression.
-  static const Color warning = ByajPalette.light.warning;
-                                           ^^^^^
-lib/ui/theme.dart:125:51: Error: Not a constant expression.
-  static const Color warningSurface = ByajPalette.light.warningSurface;
-                                                  ^^^^^
-lib/ui/theme.dart:127:44: Error: Not a constant expression.
-  static const Color neutral = ByajPalette.light.neutral;
-                                           ^^^^^
-lib/ui/theme.dart:128:51: Error: Not a constant expression.
-  static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                                                  ^^^^^
-lib/ui/theme.dart:240:33: Error: The getter 'inverseOnSurface' isn't defined for the type 'ColorScheme'.
- - 'ColorScheme' is from 'package:flutter/src/material/color_scheme.dart' ('/opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/packages/flutter/lib/src/material/color_scheme.dart').
-Try correcting the name to the name of an existing getter, or defining a getter or field named 'inverseOnSurface'.
-        color: base.colorScheme.inverseOnSurface,
-                                ^^^^^^^^^^^^^^^^
-lib/ui/theme.dart:118:47: Error: Constant evaluation error:
-  static const Color lend = ByajPalette.light.lend;
-                                              ^
-lib/ui/theme.dart:118:47: Context: The property 'lend' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color lend = ByajPalette.light.lend;
-                                              ^
-lib/ui/theme.dart:118:22: Context: While analyzing:
-  static const Color lend = ByajPalette.light.lend;
-                     ^
-lib/ui/theme.dart:119:49: Error: Constant evaluation error:
-  static const Color borrow = ByajPalette.light.borrow;
-                                                ^
-lib/ui/theme.dart:119:49: Context: The property 'borrow' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color borrow = ByajPalette.light.borrow;
-                                                ^
-lib/ui/theme.dart:119:22: Context: While analyzing:
-  static const Color borrow = ByajPalette.light.borrow;
-                     ^
-lib/ui/theme.dart:121:54: Error: Constant evaluation error:
-  static const Color lendSurface = ByajPalette.light.lendSurface;
-                                                     ^
-lib/ui/theme.dart:121:54: Context: The property 'lendSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color lendSurface = ByajPalette.light.lendSurface;
-                                                     ^
-lib/ui/theme.dart:121:22: Context: While analyzing:
-  static const Color lendSurface = ByajPalette.light.lendSurface;
-                     ^
-lib/ui/theme.dart:122:56: Error: Constant evaluation error:
-  static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                                                       ^
-lib/ui/theme.dart:122:56: Context: The property 'borrowSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                                                       ^
-lib/ui/theme.dart:122:22: Context: While analyzing:
-  static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                     ^
-lib/ui/theme.dart:124:50: Error: Constant evaluation error:
-  static const Color warning = ByajPalette.light.warning;
-                                                 ^
-lib/ui/theme.dart:124:50: Context: The property 'warning' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color warning = ByajPalette.light.warning;
-                                                 ^
-lib/ui/theme.dart:124:22: Context: While analyzing:
-  static const Color warning = ByajPalette.light.warning;
-                     ^
-lib/ui/theme.dart:125:57: Error: Constant evaluation error:
-  static const Color warningSurface = ByajPalette.light.warningSurface;
-                                                        ^
-lib/ui/theme.dart:125:57: Context: The property 'warningSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color warningSurface = ByajPalette.light.warningSurface;
-                                                        ^
-lib/ui/theme.dart:125:22: Context: While analyzing:
-  static const Color warningSurface = ByajPalette.light.warningSurface;
-                     ^
-lib/ui/theme.dart:127:50: Error: Constant evaluation error:
-  static const Color neutral = ByajPalette.light.neutral;
-                                                 ^
-lib/ui/theme.dart:127:50: Context: The property 'neutral' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color neutral = ByajPalette.light.neutral;
-                                                 ^
-lib/ui/theme.dart:127:22: Context: While analyzing:
-  static const Color neutral = ByajPalette.light.neutral;
-                     ^
-lib/ui/theme.dart:128:57: Error: Constant evaluation error:
-  static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                                                        ^
-lib/ui/theme.dart:128:57: Context: The property 'neutralSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                                                        ^
-lib/ui/theme.dart:128:22: Context: While analyzing:
-  static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                     ^
-Target kernel_snapshot_program failed: Exception
-
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:compileFlutterBuildRelease' (registered by plugin 'com.android.internal.application').
-> Process 'command '/opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/bin/flutter'' finished with non-zero exit value 1
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 2m 52s
-Running Gradle task 'assembleRelease'...                          172.8s
-Gradle task assembleRelease failed with exit code 1
---> exit=1
-FAILED: Build release APK (exit 1)
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 9196 bytes (99.4% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Caught exception: Already watching path: /home/runner/work/Byaj/Byaj/android
+Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
+License for package CMake 3.22.1 accepted.
+Preparing "Install CMake 3.22.1 v.3.22.1".
+"Install CMake 3.22.1 v.3.22.1" ready.
+Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+"Install CMake 3.22.1 v.3.22.1" complete.
+"Install CMake 3.22.1 v.3.22.1" finished.
+Running Gradle task 'assembleRelease'...                          340.4s
+✓ Built build/app/outputs/flutter-apk/app-release.apk (68.1MB)
+--> exit=0
 
 ===================================================================
 ### APK artifacts
 ===================================================================
+-rw-r--r-- 1 runner runner 68050058 Nov 30 11:38 build/app/outputs/apk/release/app-release.apk
+-rw-r--r-- 1 runner runner 68050058 Nov 30 11:38 build/app/outputs/flutter-apk/app-release.apk
 
 ===================================================================
 ### Verify the APK is a valid Android package
 ===================================================================
-APK not produced at build/app/outputs/flutter-apk/app-release.apk
+APK OK: 439 entries, ABIs ['arm64-v8a', 'armeabi-v7a', 'x86_64'], 9 flutter assets
+bundled Devanagari fonts: ['assets/flutter_assets/assets/fonts/NotoSansDevanagari-Bold.ttf', 'assets/flutter_assets/assets/fonts/NotoSansDevanagari-Regular.ttf']
+size_bytes=68050058
 
 ===================================================================
 ### Build split-per-ABI release APKs
 ===================================================================
 $ flutter build apk --release --split-per-abi
 Running Gradle task 'assembleRelease'...                        
-lib/ui/theme.dart:118:41: Error: Not a constant expression.
-  static const Color lend = ByajPalette.light.lend;
-                                        ^^^^^
-lib/ui/theme.dart:119:43: Error: Not a constant expression.
-  static const Color borrow = ByajPalette.light.borrow;
-                                          ^^^^^
-lib/ui/theme.dart:121:48: Error: Not a constant expression.
-  static const Color lendSurface = ByajPalette.light.lendSurface;
-                                               ^^^^^
-lib/ui/theme.dart:122:50: Error: Not a constant expression.
-  static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                                                 ^^^^^
-lib/ui/theme.dart:124:44: Error: Not a constant expression.
-  static const Color warning = ByajPalette.light.warning;
-                                           ^^^^^
-lib/ui/theme.dart:125:51: Error: Not a constant expression.
-  static const Color warningSurface = ByajPalette.light.warningSurface;
-                                                  ^^^^^
-lib/ui/theme.dart:127:44: Error: Not a constant expression.
-  static const Color neutral = ByajPalette.light.neutral;
-                                           ^^^^^
-lib/ui/theme.dart:128:51: Error: Not a constant expression.
-  static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                                                  ^^^^^
-lib/ui/theme.dart:240:33: Error: The getter 'inverseOnSurface' isn't defined for the type 'ColorScheme'.
- - 'ColorScheme' is from 'package:flutter/src/material/color_scheme.dart' ('/opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/packages/flutter/lib/src/material/color_scheme.dart').
-Try correcting the name to the name of an existing getter, or defining a getter or field named 'inverseOnSurface'.
-        color: base.colorScheme.inverseOnSurface,
-                                ^^^^^^^^^^^^^^^^
-lib/ui/theme.dart:118:47: Error: Constant evaluation error:
-  static const Color lend = ByajPalette.light.lend;
-                                              ^
-lib/ui/theme.dart:118:47: Context: The property 'lend' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color lend = ByajPalette.light.lend;
-                                              ^
-lib/ui/theme.dart:118:22: Context: While analyzing:
-  static const Color lend = ByajPalette.light.lend;
-                     ^
-lib/ui/theme.dart:119:49: Error: Constant evaluation error:
-  static const Color borrow = ByajPalette.light.borrow;
-                                                ^
-lib/ui/theme.dart:119:49: Context: The property 'borrow' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color borrow = ByajPalette.light.borrow;
-                                                ^
-lib/ui/theme.dart:119:22: Context: While analyzing:
-  static const Color borrow = ByajPalette.light.borrow;
-                     ^
-lib/ui/theme.dart:121:54: Error: Constant evaluation error:
-  static const Color lendSurface = ByajPalette.light.lendSurface;
-                                                     ^
-lib/ui/theme.dart:121:54: Context: The property 'lendSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color lendSurface = ByajPalette.light.lendSurface;
-                                                     ^
-lib/ui/theme.dart:121:22: Context: While analyzing:
-  static const Color lendSurface = ByajPalette.light.lendSurface;
-                     ^
-lib/ui/theme.dart:122:56: Error: Constant evaluation error:
-  static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                                                       ^
-lib/ui/theme.dart:122:56: Context: The property 'borrowSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                                                       ^
-lib/ui/theme.dart:122:22: Context: While analyzing:
-  static const Color borrowSurface = ByajPalette.light.borrowSurface;
-                     ^
-lib/ui/theme.dart:124:50: Error: Constant evaluation error:
-  static const Color warning = ByajPalette.light.warning;
-                                                 ^
-lib/ui/theme.dart:124:50: Context: The property 'warning' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color warning = ByajPalette.light.warning;
-                                                 ^
-lib/ui/theme.dart:124:22: Context: While analyzing:
-  static const Color warning = ByajPalette.light.warning;
-                     ^
-lib/ui/theme.dart:125:57: Error: Constant evaluation error:
-  static const Color warningSurface = ByajPalette.light.warningSurface;
-                                                        ^
-lib/ui/theme.dart:125:57: Context: The property 'warningSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color warningSurface = ByajPalette.light.warningSurface;
-                                                        ^
-lib/ui/theme.dart:125:22: Context: While analyzing:
-  static const Color warningSurface = ByajPalette.light.warningSurface;
-                     ^
-lib/ui/theme.dart:127:50: Error: Constant evaluation error:
-  static const Color neutral = ByajPalette.light.neutral;
-                                                 ^
-lib/ui/theme.dart:127:50: Context: The property 'neutral' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color neutral = ByajPalette.light.neutral;
-                                                 ^
-lib/ui/theme.dart:127:22: Context: While analyzing:
-  static const Color neutral = ByajPalette.light.neutral;
-                     ^
-lib/ui/theme.dart:128:57: Error: Constant evaluation error:
-  static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                                                        ^
-lib/ui/theme.dart:128:57: Context: The property 'neutralSurface' can't be accessed on 'ByajPalette {lend: Color {a: 1.0, r: 0.10588235294117647, g: 0.4980392156862745, b: 0.23137254901960785, colorSpace: ColorSpace {}}, borrow: Color {a: 1.0, r: 0.7019607843137254, g: 0.14901960784313725, b: 0.11764705882352941, colorSpace: ColorSpace {}}, lendSurface: Color {a: 1.0, r: 0.9019607843137255, g: 0.9568627450980393, b: 0.9176470588235294, colorSpace: ColorSpace {}}, borrowSurface: Color {a: 1.0, r: 0.9882352941176471, g: 0.9098039215686274, b: 0.9019607843137255, colorSpace: ColorSpace {}}, warning: Color {a: 1.0, r: 0.5411764705882353, g: 0.3254901960784314, b: 0.0, colorSpace: ColorSpace {}}, warningSurface: Color {a: 1.0, r: 1.0, g: 0.9568627450980393, b: 0.8784313725490196, colorSpace: ColorSpace {}}, neutral: Color {a: 1.0, r: 0.26666666666666666, g: 0.2784313725490196, b: 0.27450980392156865, colorSpace: ColorSpace {}}, neutralSurface: Color {a: 1.0, r: 0.9254901960784314, g: 0.9254901960784314, b: 0.9254901960784314, colorSpace: ColorSpace {}}, card: Color {a: 1.0, r: 1.0, g: 1.0, b: 1.0, colorSpace: ColorSpace {}}, muted: Color {a: 1.0, r: 0.37254901960784315, g: 0.38823529411764707, b: 0.3843137254901961, colorSpace: ColorSpace {}}, resultPanel: Color {a: 1.0, r: 0.058823529411764705, g: 0.23921568627450981, b: 0.1803921568627451, colorSpace: ColorSpace {}}, resultOnPanel: Color {a: 1.0, r: 0.9098039215686274, g: 0.9607843137254902, b: 0.9333333333333333, colorSpace: ColorSpace {}}}' in a constant expression.
- - 'ByajPalette' is from 'package:byaj_book/ui/theme.dart' ('lib/ui/theme.dart').
- - 'Color' is from 'dart:ui'.
- - 'ColorSpace' is from 'dart:ui'.
-  static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                                                        ^
-lib/ui/theme.dart:128:22: Context: While analyzing:
-  static const Color neutralSurface = ByajPalette.light.neutralSurface;
-                     ^
-Target kernel_snapshot_program failed: Exception
-
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:compileFlutterBuildRelease' (registered by plugin 'com.android.internal.application').
-> Process 'command '/opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/bin/flutter'' finished with non-zero exit value 1
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 15s
-Running Gradle task 'assembleRelease'...                           15.3s
-Gradle task assembleRelease failed with exit code 1
---> exit=1
-FAILED: Build split-per-ABI release APKs (exit 1)
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 9196 bytes (99.4% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Caught exception: Already watching path: /opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/packages/flutter_tools/gradle
+Running Gradle task 'assembleRelease'...                           35.4s
+✓ Built build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk (22.1MB)
+✓ Built build/app/outputs/flutter-apk/app-arm64-v8a-release.apk (23.7MB)
+✓ Built build/app/outputs/flutter-apk/app-x86_64-release.apk (25.0MB)
+--> exit=0
 
 ===================================================================
 ### Verify the arm64-v8a split APK
 ===================================================================
-split APK not produced at build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+APK OK: 431 entries, ABIs ['arm64-v8a'], 9 flutter assets
+bundled Devanagari fonts: ['assets/flutter_assets/assets/fonts/NotoSansDevanagari-Bold.ttf', 'assets/flutter_assets/assets/fonts/NotoSansDevanagari-Regular.ttf']
+size_bytes=23704842
 
 ===================================================================
 ### Assert the merged release manifest has no INTERNET permission
 ===================================================================
-manifest: build/app/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml
+manifest: build/app/intermediates/merged_manifests/release/processReleaseManifest/arm64-v8a/AndroidManifest.xml
 --- permissions declared ---
 android:name="android.permission.USE_BIOMETRIC"
 android:name="android.permission.USE_FINGERPRINT"
@@ -1131,5 +603,5 @@ PASS: no INTERNET permission in merged release manifest
 ===================================================================
 ### Summary
 ===================================================================
-FAILED=1
+FAILED=0
 ```
