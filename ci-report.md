@@ -1,6 +1,6 @@
 # CI build report
 
-run: 46425823702 - commit fa5ff1508314e749fcb486ce98259725269f1eeb - ref arena/650487fa-byaj
+run: 46427591359 - commit 4ac8c3c0813c0668da3911c9f5a3ebcddf7e4744 - ref arena/650487fa-byaj
 
 ```text
 
@@ -258,16 +258,16 @@ transitive dependencies:
 ===================================================================
 $ dart run build_runner build
   compiling builders/aot
-  38s compiling builders/aot
+  39s compiling builders/aot
   0s drift_dev on 216 inputs; lib/data/backup/backup_codec.dart
   2s drift_dev on 216 inputs: 1 output; spent 1s sdk; lib/data/backup/backup_service.dart
   4s drift_dev on 216 inputs: 5 output; spent 2s analyzing, 1s sdk; lib/data/mappers.dart
   11s drift_dev on 216 inputs: 16 output; spent 8s analyzing, 2s resolving, 1s sdk; lib/features/history/history_page.dart
-  12s drift_dev on 216 inputs: 20 skipped, 107 output, 22 no-op; spent 9s analyzing, 2s resolving, 1s sdk; lib/features/ledger/payment_form_page.dart.types.temp.dart
+  12s drift_dev on 216 inputs: 64 output, 1 no-op; spent 9s analyzing, 2s resolving, 1s sdk; lib/domain/models.dart
   12s drift_dev on 216 inputs: 54 skipped, 107 output, 55 no-op; spent 9s analyzing, 2s resolving, 1s sdk
   0s source_gen:combining_builder on 108 inputs; lib/data/backup/backup_codec.dart
   0s source_gen:combining_builder on 108 inputs: 54 skipped, 1 output, 53 no-op
-  Built with build_runner/aot in 51s; wrote 108 outputs.
+  Built with build_runner/aot in 52s; wrote 108 outputs.
 --> exit=0
 
 ===================================================================
@@ -284,20 +284,20 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 ### Generated localization file present
 ===================================================================
 total 108
-drwxr-xr-x 2 runner runner  4096 Nov 30 13:11 .
-drwxr-xr-x 9 runner runner  4096 Nov 30 13:11 ..
--rw-r--r-- 1 runner runner  9247 Nov 30 13:11 app_en.arb
--rw-r--r-- 1 runner runner 14015 Nov 30 13:11 app_hi.arb
--rw-r--r-- 1 runner runner 33771 Nov 30 13:12 app_localizations.dart
--rw-r--r-- 1 runner runner 12753 Nov 30 13:12 app_localizations_en.dart
--rw-r--r-- 1 runner runner 17507 Nov 30 13:12 app_localizations_hi.dart
+drwxr-xr-x 2 runner runner  4096 Nov 30 13:22 .
+drwxr-xr-x 9 runner runner  4096 Nov 30 13:21 ..
+-rw-r--r-- 1 runner runner  9247 Nov 30 13:21 app_en.arb
+-rw-r--r-- 1 runner runner 14015 Nov 30 13:21 app_hi.arb
+-rw-r--r-- 1 runner runner 33771 Nov 30 13:23 app_localizations.dart
+-rw-r--r-- 1 runner runner 12753 Nov 30 13:23 app_localizations_en.dart
+-rw-r--r-- 1 runner runner 17507 Nov 30 13:23 app_localizations_hi.dart
 
 ===================================================================
 ### Analyze
 ===================================================================
 $ flutter analyze --no-fatal-infos
 Analyzing Byaj...                                               
-No issues found! (ran in 11.7s)
+No issues found! (ran in 11.9s)
 --> exit=0
 
 ===================================================================
@@ -354,16 +354,16 @@ $ flutter test --reporter expanded
 00:01 +46: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps every period and payment appears with running balances
 00:01 +47: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps pending interest never compounds
 00:01 +48: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps a two year period with no payments accrues linearly
-00:01 +49: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps borrow loans carry their direction through the snapshot
-00:01 +50: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules rejects non-positive amounts
-00:01 +51: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules rejects a payment dated before the loan start
-00:01 +52: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks payments on a settled loan until it is reopened
-00:01 +53: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks moving the start date past an existing payment
-00:01 +54: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks a settled date before the loan start
-00:01 +55: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blank person names are rejected
-00:01 +56: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules the calculator refuses an inconsistent ledger
-00:01 +57: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: preview for the payment form reports the exact split and the balances after saving
-00:01 +58: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: preview for the payment form replaces the payment being edited instead of double counting
+00:01 +49: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
+00:01 +50: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
+00:01 +51: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
+00:01 +52: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
+00:01 +53: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
+00:01 +54: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
+00:01 +55: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
+00:01 +56: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
+00:01 +57: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
+00:01 +58: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
 00:01 +59: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
 00:01 +60: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization keeps the denominator positive
 00:01 +61: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization zero always normalizes to 0/1
@@ -446,7 +446,7 @@ $ flutter test --reporter expanded
 00:03 +138: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
 00:03 +139: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
 00:03 +140: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a backup from a newer app version
-00:03 +141: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a loan pointing at a person that is not in the file
+00:03 +141: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
 00:03 +142: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
 00:03 +143: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
 00:03 +144: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
@@ -454,13 +454,13 @@ $ flutter test --reporter expanded
 00:03 +146: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
 00:03 +147: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
 00:03 +148: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
-00:03 +149: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a non-positive payment amount
-00:03 +150: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting all history empties the table and leaves the ledger intact
-00:03 +151: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting all history empties the table and leaves the ledger intact
-00:03 +152: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting all history empties the table and leaves the ledger intact
+00:03 +149: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
+00:03 +150: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
+00:03 +151: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
+00:03 +152: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a wrong field type names the offending field
 00:03 +153: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting all history empties the table and leaves the ledger intact
 00:03 +154: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting all history empties the table and leaves the ledger intact
-00:03 +155: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input all accepted enum codes decode cleanly
+00:03 +155: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting all history empties the table and leaves the ledger intact
 00:03 +156: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: a loan stays usable after its history is gone
 00:04 +157: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing five digits reach 10,000 instead of stopping at four
 00:04 +158: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing 7, 10 and 12 digits all group the Indian way
@@ -479,42 +479,13 @@ $ flutter test --reporter expanded
 00:09 +171: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: PinField is wired as a four-digit obscured numeric field
 00:09 +172: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen unlocks on the fourth correct digit, with no submit button
 00:09 +173: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen a wrong PIN errors and clears the field for an instant retry
-══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
-The following TestFailure was thrown running a test:
-Expected: empty
-  Actual: '0000'
-the four digits are cleared, no backspacing needed
-
-When the exception was thrown, this was the stack:
-#4      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart:156:7)
-<asynchronous suspension>
-#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
-<asynchronous suspension>
-#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
-<asynchronous suspension>
-<asynchronous suspension>
-(elided one frame from package:stack_trace)
-
-This was caught by the test expectation on the following line:
-  file:///home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart line 156
-The test description was:
-  a wrong PIN errors and clears the field for an instant retry
-════════════════════════════════════════════════════════════════════════════════════════════════════
-00:09 +173 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen a wrong PIN errors and clears the field for an instant retry [E]
-  Test failed. See exception logs above.
-  The test description was: a wrong PIN errors and clears the field for an instant retry
-  
-00:09 +173 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates turning Biometric Unlock off needs the current PIN
-00:10 +174 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates cancelling the PIN prompt leaves Biometric Unlock on
-00:10 +175 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates changing the PIN asks for the old one first
-00:11 +176 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates with no PIN yet, setting one skips the old-PIN step
-00:11 +177 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates mismatched confirmation is refused
-00:11 +178 -1: Some tests failed.
-
-Failing tests:
-  /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen a wrong PIN errors and clears the field for an instant retry
---> exit=1
-FAILED: Test (exit 1)
+00:10 +174: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates turning Biometric Unlock off needs the current PIN
+00:10 +175: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates cancelling the PIN prompt leaves Biometric Unlock on
+00:10 +176: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates changing the PIN asks for the old one first
+00:11 +177: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates with no PIN yet, setting one skips the old-PIN step
+00:11 +178: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates mismatched confirmation is refused
+00:11 +179: All tests passed!
+--> exit=0
 
 ===================================================================
 ### Build release APK
@@ -623,15 +594,15 @@ Preparing "Install CMake 3.22.1 v.3.22.1".
 Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
 "Install CMake 3.22.1 v.3.22.1" complete.
 "Install CMake 3.22.1 v.3.22.1" finished.
-Running Gradle task 'assembleRelease'...                          327.3s
+Running Gradle task 'assembleRelease'...                          324.9s
 ✓ Built build/app/outputs/flutter-apk/app-release.apk (68.1MB)
 --> exit=0
 
 ===================================================================
 ### APK artifacts
 ===================================================================
--rw-r--r-- 1 runner runner 68066606 Nov 30 13:18 build/app/outputs/apk/release/app-release.apk
--rw-r--r-- 1 runner runner 68066606 Nov 30 13:18 build/app/outputs/flutter-apk/app-release.apk
+-rw-r--r-- 1 runner runner 68066606 Nov 30 13:29 build/app/outputs/apk/release/app-release.apk
+-rw-r--r-- 1 runner runner 68066606 Nov 30 13:29 build/app/outputs/flutter-apk/app-release.apk
 
 ===================================================================
 ### Verify the APK is a valid Android package
@@ -647,7 +618,7 @@ $ flutter build apk --release --split-per-abi
 Running Gradle task 'assembleRelease'...                        
 Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 9436 bytes (99.4% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
 Caught exception: Already watching path: /opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/packages/flutter_tools/gradle
-Running Gradle task 'assembleRelease'...                           34.2s
+Running Gradle task 'assembleRelease'...                           33.5s
 ✓ Built build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk (22.1MB)
 ✓ Built build/app/outputs/flutter-apk/app-arm64-v8a-release.apk (23.7MB)
 ✓ Built build/app/outputs/flutter-apk/app-x86_64-release.apk (25.0MB)
@@ -672,5 +643,5 @@ PASS: no INTERNET permission in merged release manifest
 ===================================================================
 ### Summary
 ===================================================================
-FAILED=1
+FAILED=0
 ```
