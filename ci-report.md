@@ -1,6 +1,6 @@
 # CI build report
 
-run: 46424293105 - commit f54e5f4687354911ce3957f445340e639e35bdcc - ref arena/650487fa-byaj
+run: 46425823702 - commit fa5ff1508314e749fcb486ce98259725269f1eeb - ref arena/650487fa-byaj
 
 ```text
 
@@ -258,16 +258,16 @@ transitive dependencies:
 ===================================================================
 $ dart run build_runner build
   compiling builders/aot
-  39s compiling builders/aot
+  38s compiling builders/aot
   0s drift_dev on 216 inputs; lib/data/backup/backup_codec.dart
   2s drift_dev on 216 inputs: 1 output; spent 1s sdk; lib/data/backup/backup_service.dart
   4s drift_dev on 216 inputs: 5 output; spent 2s analyzing, 1s sdk; lib/data/mappers.dart
-  12s drift_dev on 216 inputs: 16 output; spent 8s analyzing, 2s resolving, 1s sdk; lib/features/history/history_page.dart
-  13s drift_dev on 216 inputs: 57 output; spent 9s analyzing, 2s resolving, 1s sdk; lib/data/export/csv_export.dart
-  13s drift_dev on 216 inputs: 54 skipped, 107 output, 55 no-op; spent 9s analyzing, 2s resolving, 1s sdk
+  11s drift_dev on 216 inputs: 16 output; spent 8s analyzing, 2s resolving, 1s sdk; lib/features/history/history_page.dart
+  12s drift_dev on 216 inputs: 20 skipped, 107 output, 22 no-op; spent 9s analyzing, 2s resolving, 1s sdk; lib/features/ledger/payment_form_page.dart.types.temp.dart
+  12s drift_dev on 216 inputs: 54 skipped, 107 output, 55 no-op; spent 9s analyzing, 2s resolving, 1s sdk
   0s source_gen:combining_builder on 108 inputs; lib/data/backup/backup_codec.dart
   0s source_gen:combining_builder on 108 inputs: 54 skipped, 1 output, 53 no-op
-  Built with build_runner/aot in 53s; wrote 108 outputs.
+  Built with build_runner/aot in 51s; wrote 108 outputs.
 --> exit=0
 
 ===================================================================
@@ -284,30 +284,21 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 ### Generated localization file present
 ===================================================================
 total 108
-drwxr-xr-x 2 runner runner  4096 Nov 30 13:02 .
-drwxr-xr-x 9 runner runner  4096 Nov 30 13:01 ..
--rw-r--r-- 1 runner runner  9247 Nov 30 13:01 app_en.arb
--rw-r--r-- 1 runner runner 14015 Nov 30 13:01 app_hi.arb
--rw-r--r-- 1 runner runner 33771 Nov 30 13:03 app_localizations.dart
--rw-r--r-- 1 runner runner 12753 Nov 30 13:03 app_localizations_en.dart
--rw-r--r-- 1 runner runner 17507 Nov 30 13:03 app_localizations_hi.dart
+drwxr-xr-x 2 runner runner  4096 Nov 30 13:11 .
+drwxr-xr-x 9 runner runner  4096 Nov 30 13:11 ..
+-rw-r--r-- 1 runner runner  9247 Nov 30 13:11 app_en.arb
+-rw-r--r-- 1 runner runner 14015 Nov 30 13:11 app_hi.arb
+-rw-r--r-- 1 runner runner 33771 Nov 30 13:12 app_localizations.dart
+-rw-r--r-- 1 runner runner 12753 Nov 30 13:12 app_localizations_en.dart
+-rw-r--r-- 1 runner runner 17507 Nov 30 13:12 app_localizations_hi.dart
 
 ===================================================================
 ### Analyze
 ===================================================================
 $ flutter analyze --no-fatal-infos
 Analyzing Byaj...                                               
-
-  error • Undefined name 'db'. Try correcting the name to one that is defined, or defining the name • test/data/history_delete_test.dart:59:40 • undefined_identifier
-  error • Undefined name 'db'. Try correcting the name to one that is defined, or defining the name • test/data/history_delete_test.dart:60:38 • undefined_identifier
-  error • Undefined name 'db'. Try correcting the name to one that is defined, or defining the name • test/data/history_delete_test.dart:61:41 • undefined_identifier
-  error • Undefined name 'db'. Try correcting the name to one that is defined, or defining the name • test/data/history_delete_test.dart:62:37 • undefined_identifier
-  error • Undefined name 'db'. Try correcting the name to one that is defined, or defining the name • test/data/history_delete_test.dart:76:41 • undefined_identifier
-  error • Undefined name 'db'. Try correcting the name to one that is defined, or defining the name • test/data/history_delete_test.dart:89:46 • undefined_identifier
-
-6 issues found. (ran in 12.3s)
---> exit=1
-FAILED: Analyze (exit 1)
+No issues found! (ran in 11.7s)
+--> exit=0
 
 ===================================================================
 ### Test
@@ -408,7 +399,7 @@ $ flutter test --reporter expanded
 00:01 +91: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: MONTHLY_RUPEES scale 1.25% per month (rateScaled 12500) is exactly 1/80
 00:01 +92: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 28 Feb accrues a full month
 00:01 +93: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 29 Feb (leap year) accrues a full month
-00:02 +94: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 31 Mar accrues exactly two months
+00:01 +94: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 31 Mar accrues exactly two months
 00:02 +95: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: daysInMonth handles leap years
 00:02 +96: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 1 month lands on the last day of February
 00:02 +97: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 2 months returns to the 31st of March
@@ -429,24 +420,6 @@ $ flutter test --reporter expanded
 00:02 +112: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip parses back to the same date-only value
 00:02 +113: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip strips local time when parsing to date-only
 00:02 +114: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip rejects impossible and malformed dates
-test/data/history_delete_test.dart:59:40: Error: Undefined name 'db'.
-      persons: (await openedDb!.select(db.persons).get()).length,
-                                       ^^
-test/data/history_delete_test.dart:60:38: Error: Undefined name 'db'.
-      loans: (await openedDb!.select(db.loans).get()).length,
-                                     ^^
-test/data/history_delete_test.dart:61:41: Error: Undefined name 'db'.
-      payments: (await openedDb!.select(db.payments).get()).length,
-                                        ^^
-test/data/history_delete_test.dart:62:37: Error: Undefined name 'db'.
-      logs: (await openedDb!.select(db.transactionLogs).get()).length,
-                                    ^^
-test/data/history_delete_test.dart:76:41: Error: Undefined name 'db'.
-    final logs = await openedDb!.select(db.transactionLogs).get();
-                                        ^^
-test/data/history_delete_test.dart:89:46: Error: Undefined name 'db'.
-    final remaining = await openedDb!.select(db.transactionLogs).get();
-                                             ^^
 00:02 +115: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString formats whole rupees with two decimals
 00:02 +116: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString pads single-digit paise
 00:02 +117: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString keeps the sign for negative amounts
@@ -460,69 +433,52 @@ test/data/history_delete_test.dart:89:46: Error: Undefined name 'db'.
 00:02 +125: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers parseRateToScaled rejects malformed or over-precise input
 00:02 +126: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers round-trips a village rate exactly
 00:02 +127: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: roundHalfUpToStep half rounds up, below half rounds down
-00:02 +128 -1: loading /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart [E]
-  Failed to load "/home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart":
-  Compilation failed for testPath=/home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: test/data/history_delete_test.dart:59:40: Error: Undefined name 'db'.
-        persons: (await openedDb!.select(db.persons).get()).length,
-                                         ^^
-  test/data/history_delete_test.dart:60:38: Error: Undefined name 'db'.
-        loans: (await openedDb!.select(db.loans).get()).length,
-                                       ^^
-  test/data/history_delete_test.dart:61:41: Error: Undefined name 'db'.
-        payments: (await openedDb!.select(db.payments).get()).length,
-                                          ^^
-  test/data/history_delete_test.dart:62:37: Error: Undefined name 'db'.
-        logs: (await openedDb!.select(db.transactionLogs).get()).length,
-                                      ^^
-  test/data/history_delete_test.dart:76:41: Error: Undefined name 'db'.
-      final logs = await openedDb!.select(db.transactionLogs).get();
-                                          ^^
-  test/data/history_delete_test.dart:89:46: Error: Undefined name 'db'.
-      final remaining = await openedDb!.select(db.transactionLogs).get();
-                                               ^^
-  .
-00:04 +128 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip encode then decode reproduces every record exactly
-00:04 +129 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip money stays integer paise through the round-trip
-00:04 +130 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip Devanagari names survive the round-trip
-00:04 +131 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip null optionals are preserved as null, not dropped
-00:04 +132 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip a settled loan keeps its settled date
-00:04 +133 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip an empty ledger round-trips
-00:04 +134 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip the document declares its format and version
-00:04 +135 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip soft-deleted rows are preserved so history is not lost
-00:04 +136 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input non-JSON text
-00:04 +137 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a JSON array instead of an object
-00:04 +138 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a different app's backup
-00:04 +139 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a backup from a newer app version
-00:04 +140 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a loan pointing at a person that is not in the file
-00:04 +141 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a payment pointing at a loan that is not in the file
-00:04 +142 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a payment dated before its loan starts
-00:04 +143 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input an impossible calendar date
-00:04 +144 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a malformed date string
-00:04 +145 -1: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input an unknown enum code
-00:04 +146 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing five digits reach 10,000 instead of stopping at four
-00:04 +147 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing five digits reach 10,000 instead of stopping at four
-00:04 +148 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing five digits reach 10,000 instead of stopping at four
-00:04 +149 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing five digits reach 10,000 instead of stopping at four
-00:04 +150 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing five digits reach 10,000 instead of stopping at four
-00:04 +151 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing five digits reach 10,000 instead of stopping at four
-00:04 +152 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing five digits reach 10,000 instead of stopping at four
-00:04 +153 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing five digits reach 10,000 instead of stopping at four
-00:04 +154 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing 7, 10 and 12 digits all group the Indian way
-00:04 +155 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing every keystroke from 1 to 12 digits is accepted
-00:04 +156 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing the 13th digit is refused, not wrapped or truncated silently
-00:04 +157 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing leading zeroes collapse, so 007 reads as 7
-00:04 +158 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: caret handling pasting a long number lands the caret at the end
-00:04 +159 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: caret handling inserting in the middle keeps the caret after the new digit
-00:04 +160 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: caret handling backspacing the last digit re-groups without locking up
-00:04 +161 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: caret handling clearing the field is allowed
-00:04 +162 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: paise two decimals survive grouping
-00:04 +163 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: paise a third decimal is dropped
-00:04 +164 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: paise the parser strips commas before touching the money path
-00:04 +165 -1: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: paise grouping is idempotent, so re-formatting is a no-op
-00:09 +166 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: PinField reports the PIN on the fourth digit and not before
-00:10 +167 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: PinField is wired as a four-digit obscured numeric field
-00:10 +168 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen unlocks on the fourth correct digit, with no submit button
-00:10 +169 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen a wrong PIN errors and clears the field for an instant retry
+00:03 +128: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
+00:03 +129: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
+00:03 +130: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
+00:03 +131: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
+00:03 +132: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
+00:03 +133: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
+00:03 +134: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
+00:03 +135: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
+00:03 +136: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
+00:03 +137: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
+00:03 +138: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
+00:03 +139: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
+00:03 +140: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a backup from a newer app version
+00:03 +141: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a loan pointing at a person that is not in the file
+00:03 +142: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
+00:03 +143: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
+00:03 +144: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
+00:03 +145: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
+00:03 +146: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
+00:03 +147: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
+00:03 +148: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
+00:03 +149: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a non-positive payment amount
+00:03 +150: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting all history empties the table and leaves the ledger intact
+00:03 +151: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting all history empties the table and leaves the ledger intact
+00:03 +152: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting all history empties the table and leaves the ledger intact
+00:03 +153: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting all history empties the table and leaves the ledger intact
+00:03 +154: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting all history empties the table and leaves the ledger intact
+00:03 +155: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input all accepted enum codes decode cleanly
+00:03 +156: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: a loan stays usable after its history is gone
+00:04 +157: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing five digits reach 10,000 instead of stopping at four
+00:04 +158: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing 7, 10 and 12 digits all group the Indian way
+00:04 +159: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing every keystroke from 1 to 12 digits is accepted
+00:04 +160: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing the 13th digit is refused, not wrapped or truncated silently
+00:04 +161: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing leading zeroes collapse, so 007 reads as 7
+00:04 +162: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: caret handling pasting a long number lands the caret at the end
+00:04 +163: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: caret handling inserting in the middle keeps the caret after the new digit
+00:04 +164: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: caret handling backspacing the last digit re-groups without locking up
+00:04 +165: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: caret handling clearing the field is allowed
+00:04 +166: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: paise two decimals survive grouping
+00:04 +167: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: paise a third decimal is dropped
+00:04 +168: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: paise the parser strips commas before touching the money path
+00:04 +169: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: paise grouping is idempotent, so re-formatting is a no-op
+00:08 +170: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: PinField reports the PIN on the fourth digit and not before
+00:09 +171: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: PinField is wired as a four-digit obscured numeric field
+00:09 +172: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen unlocks on the fourth correct digit, with no submit button
+00:09 +173: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen a wrong PIN errors and clears the field for an instant retry
 ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
 The following TestFailure was thrown running a test:
 Expected: empty
@@ -544,19 +500,18 @@ This was caught by the test expectation on the following line:
 The test description was:
   a wrong PIN errors and clears the field for an instant retry
 ════════════════════════════════════════════════════════════════════════════════════════════════════
-00:11 +169 -2: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen a wrong PIN errors and clears the field for an instant retry [E]
+00:09 +173 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen a wrong PIN errors and clears the field for an instant retry [E]
   Test failed. See exception logs above.
   The test description was: a wrong PIN errors and clears the field for an instant retry
   
-00:11 +169 -2: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates turning Biometric Unlock off needs the current PIN
-00:11 +170 -2: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates cancelling the PIN prompt leaves Biometric Unlock on
-00:11 +171 -2: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates changing the PIN asks for the old one first
-00:12 +172 -2: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates with no PIN yet, setting one skips the old-PIN step
-00:12 +173 -2: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates mismatched confirmation is refused
-00:12 +174 -2: Some tests failed.
+00:09 +173 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates turning Biometric Unlock off needs the current PIN
+00:10 +174 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates cancelling the PIN prompt leaves Biometric Unlock on
+00:10 +175 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates changing the PIN asks for the old one first
+00:11 +176 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates with no PIN yet, setting one skips the old-PIN step
+00:11 +177 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates mismatched confirmation is refused
+00:11 +178 -1: Some tests failed.
 
 Failing tests:
-  /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: loading /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart
   /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen a wrong PIN errors and clears the field for an instant retry
 --> exit=1
 FAILED: Test (exit 1)
@@ -660,7 +615,7 @@ Loading local repository...
 [=======================================] 100% Unzipping... android-ndk-r28c/CHA
 
 Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 9436 bytes (99.4% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
-Caught exception: Already watching path: /home/runner/work/Byaj/Byaj/android
+Caught exception: Already watching path: /opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/packages/flutter_tools/gradle
 Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
 License for package CMake 3.22.1 accepted.
 Preparing "Install CMake 3.22.1 v.3.22.1".
@@ -668,15 +623,15 @@ Preparing "Install CMake 3.22.1 v.3.22.1".
 Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
 "Install CMake 3.22.1 v.3.22.1" complete.
 "Install CMake 3.22.1 v.3.22.1" finished.
-Running Gradle task 'assembleRelease'...                          333.8s
+Running Gradle task 'assembleRelease'...                          327.3s
 ✓ Built build/app/outputs/flutter-apk/app-release.apk (68.1MB)
 --> exit=0
 
 ===================================================================
 ### APK artifacts
 ===================================================================
--rw-r--r-- 1 runner runner 68066606 Nov 30 13:09 build/app/outputs/apk/release/app-release.apk
--rw-r--r-- 1 runner runner 68066606 Nov 30 13:09 build/app/outputs/flutter-apk/app-release.apk
+-rw-r--r-- 1 runner runner 68066606 Nov 30 13:18 build/app/outputs/apk/release/app-release.apk
+-rw-r--r-- 1 runner runner 68066606 Nov 30 13:18 build/app/outputs/flutter-apk/app-release.apk
 
 ===================================================================
 ### Verify the APK is a valid Android package
@@ -692,7 +647,7 @@ $ flutter build apk --release --split-per-abi
 Running Gradle task 'assembleRelease'...                        
 Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 9436 bytes (99.4% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
 Caught exception: Already watching path: /opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/packages/flutter_tools/gradle
-Running Gradle task 'assembleRelease'...                           35.5s
+Running Gradle task 'assembleRelease'...                           34.2s
 ✓ Built build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk (22.1MB)
 ✓ Built build/app/outputs/flutter-apk/app-arm64-v8a-release.apk (23.7MB)
 ✓ Built build/app/outputs/flutter-apk/app-x86_64-release.apk (25.0MB)
