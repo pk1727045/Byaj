@@ -44,8 +44,7 @@ run "Flutter version" flutter --version
 run "Install dependencies" flutter pub get
 run "Resolved dependency versions" flutter pub deps --style=compact
 
-run "Code generation (Drift)" \
-  dart run build_runner build --delete-conflicting-outputs
+run "Code generation (Drift)" dart run build_runner build
 
 run "Generate localizations" flutter gen-l10n
 

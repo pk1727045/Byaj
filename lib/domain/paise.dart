@@ -18,11 +18,7 @@ int rupeesToPaise(int rupees) => rupees * paisePerRupee;
 /// range (~₹9.2e16), which would corrupt the ledger rather than crash.
 int paiseToInt(BigInt valuePaise) {
   if (valuePaise.bitLength > 62) {
-    throw RangeError.value(
-      valuePaise.toString(),
-      'valuePaise',
-      'amount too large to store as int paise',
-    );
+    throw RangeError('amount too large to store as int paise: $valuePaise');
   }
   return valuePaise.toInt();
 }

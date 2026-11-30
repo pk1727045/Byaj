@@ -1,5 +1,6 @@
 import 'package:byaj_book/domain/date_utils.dart';
 import 'package:byaj_book/domain/enums.dart';
+import 'package:byaj_book/domain/interest.dart';
 import 'package:byaj_book/domain/loan_calculator.dart';
 import 'package:byaj_book/domain/models.dart';
 import 'package:byaj_book/domain/validation.dart';

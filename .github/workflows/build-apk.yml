@@ -45,8 +45,10 @@ jobs:
       - name: Generate Android platform scaffolding
         run: flutter create --org dev.byajbook --project-name byaj_book --platforms=android .
 
-      - name: Restore committed Android sources over the generated ones
-        run: git checkout -- android/ 2>/dev/null || true
+      # `flutter create` also drops a template test/widget_test.dart; restore
+      # every tracked file so only untracked generated output survives.
+      - name: Restore committed sources over the generated ones
+        run: git checkout -- .
 
       - name: Configure signing for release
         run: python3 tools/ci_configure_android.py

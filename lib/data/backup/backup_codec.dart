@@ -1,8 +1,3 @@
-import 'dart:convert';
-
-import 'package:byaj_book/domain/date_utils.dart';
-import 'package:byaj_book/domain/enums.dart';
-
 /// Versioned JSON backup format, plus strict validation of untrusted input.
 ///
 /// Pure Dart on purpose: restore replaces the entire local ledger, so a corrupt
@@ -14,6 +9,12 @@ import 'package:byaj_book/domain/enums.dart';
 /// money as integer paise, dates as `YYYY-MM-DD` and enums as their wire codes -
 /// identical to the on-disk representation, so no conversion can lose precision.
 library;
+
+import 'dart:convert';
+
+import 'package:byaj_book/domain/date_utils.dart';
+import 'package:byaj_book/domain/enums.dart';
+
 
 const String backupFormatName = 'byaj-book';
 
