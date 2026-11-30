@@ -15,11 +15,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final today = DateTime.utc(2024, 1, 1);
 
-  AppDatabase? _dbOrNull;
+  AppDatabase? openedDb;
   late LedgerRepository repository;
   late LoanRow loan;
-
-  AppDatabase get db => _dbOrNull!;
 
   setUp(() async {
     final opened = _tryOpen();
@@ -29,7 +27,7 @@ void main() {
       markTestSkipped('libsqlite3 is not available on this host');
       return;
     }
-    _dbOrNull = opened;
+    openedDb = opened;
     repository = LedgerRepository(opened);
     final person = await repository.createPerson(name: 'Ramesh Yadav');
     loan = await repository.createLoan(
@@ -50,7 +48,7 @@ void main() {
   });
 
   tearDown(() async {
-    await _dbOrNull?.close();
+    await openedDb?.close();
   });
 
   Future<LoanSnapshot> balances() =>
@@ -58,10 +56,10 @@ void main() {
 
   Future<({int persons, int loans, int payments, int logs})> counts() async {
     return (
-      persons: (await db.select(db.persons).get()).length,
-      loans: (await db.select(db.loans).get()).length,
-      payments: (await db.select(db.payments).get()).length,
-      logs: (await db.select(db.transactionLogs).get()).length,
+      persons: (await openedDb!.select(db.persons).get()).length,
+      loans: (await openedDb!.select(db.loans).get()).length,
+      payments: (await openedDb!.select(db.payments).get()).length,
+      logs: (await openedDb!.select(db.transactionLogs).get()).length,
     );
   }
 
@@ -75,7 +73,7 @@ void main() {
   });
 
   test('deleting one history entry removes only that log row', () async {
-    final logs = await db.select(db.transactionLogs).get();
+    final logs = await openedDb!.select(db.transactionLogs).get();
     final before = await counts();
     final beforeBalances = await balances();
     final victim = logs.first;
@@ -88,7 +86,7 @@ void main() {
     expect(after.loans, before.loans);
     expect(after.payments, before.payments);
 
-    final remaining = await db.select(db.transactionLogs).get();
+    final remaining = await openedDb!.select(db.transactionLogs).get();
     expect(remaining.map((row) => row.id), isNot(contains(victim.id)));
     expect(remaining.map((row) => row.id), contains(logs.last.id));
 

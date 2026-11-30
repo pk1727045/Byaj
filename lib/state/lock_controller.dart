@@ -14,7 +14,6 @@
 /// re-triggers the prompt the moment the sheet dismisses.
 library;
 
-import 'package:byaj_book/state/secure_store.dart';
 import 'package:byaj_book/state/settings_controller.dart';
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';

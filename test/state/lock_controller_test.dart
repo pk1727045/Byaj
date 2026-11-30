@@ -20,8 +20,17 @@ void main() {
     return built;
   }
 
-  /// Lets the controller's startup read of the keystore land.
-  Future<void> settle() => Future<void>.delayed(Duration.zero);
+  /// Lets the controller's start-up read of the keystore land.
+  ///
+  /// Reading the state first is what forces the notifier to build; the loop then
+  /// drains the microtask chain that `initialize()` runs behind
+  /// `Future.microtask`.
+  Future<void> settle() async {
+    container.read(lockControllerProvider);
+    for (var i = 0; i < 10; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
 
   LockController lockOf(ProviderContainer c) =>
       c.read(lockControllerProvider.notifier);

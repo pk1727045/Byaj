@@ -29,7 +29,9 @@ class PinField extends StatefulWidget {
   static const int length = 4;
 
   /// The input formatters every PIN field must use.
-  static List<TextInputFormatter> formatters() => const [
+  // Not `const`: `digitsOnly` is a static final and the length formatter's
+  // constructor is not const.
+  static List<TextInputFormatter> formatters() => [
         FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(length),
       ];

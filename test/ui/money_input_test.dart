@@ -38,7 +38,8 @@ void main() {
     test('7, 10 and 12 digits all group the Indian way', () {
       expect(typeThrough(formatter, '5000000').text, '50,00,000');
       expect(typeThrough(formatter, '1000000000').text, '1,00,00,00,000');
-      expect(typeThrough(formatter, '999999999999').text, '99,99,99,99,999');
+      // 12 digits: the last three, then pairs - 9,99,99,99,99,999.
+      expect(typeThrough(formatter, '999999999999').text, '9,99,99,99,99,999');
     });
 
     test('every keystroke from 1 to 12 digits is accepted', () {
@@ -144,7 +145,7 @@ void main() {
     test('the parser strips commas before touching the money path', () {
       expect(parseGroupedRupees('1,00,000'), 10000000);
       expect(parseGroupedRupees('50,00,000.25'), 500000025);
-      expect(parseGroupedRupees('99,99,99,99,999'), 99999999999900);
+      expect(parseGroupedRupees('9,99,99,99,99,999'), 99999999999900);
       expect(parseGroupedRupees(''), isNull);
       expect(parseGroupedRupees('abc'), isNull);
     });

@@ -47,6 +47,13 @@ void _useTallScreen(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+Finder biometricSwitch() => find.byType(Switch);
+
+Finder pinTile() => find.ancestor(
+      of: find.byIcon(Icons.pin_outlined),
+      matching: find.byType(ListTile),
+    );
+
 MemorySecureStore _storeWithPin(String pin) =>
     MemorySecureStore({LockController.pinKey: pin});
 
@@ -158,13 +165,6 @@ void main() {
   });
 
   group('settings security gates', () {
-    Finder get biometricSwitch => find.byType(Switch);
-
-    Finder get pinTile => find.ancestor(
-          of: find.byIcon(Icons.pin_outlined),
-          matching: find.byType(ListTile),
-        );
-
     testWidgets('turning Biometric Unlock off needs the current PIN',
         (tester) async {
       _useTallScreen(tester);
@@ -180,29 +180,29 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(biometricSwitch, findsOneWidget);
-      expect(tester.widget<Switch>(biometricSwitch).value, isTrue);
+      expect(biometricSwitch(), findsOneWidget);
+      expect(tester.widget<Switch>(biometricSwitch()).value, isTrue);
 
-      await tester.tap(biometricSwitch);
+      await tester.tap(biometricSwitch());
       await tester.pumpAndSettle();
 
       // A PIN prompt stands between the tap and the switch flipping.
       expect(find.byType(AlertDialog), findsOneWidget);
-      expect(tester.widget<Switch>(biometricSwitch).value, isTrue);
+      expect(tester.widget<Switch>(biometricSwitch()).value, isTrue);
 
       await tester.enterText(find.byType(TextField).last, '0000');
       await tester.pumpAndSettle();
 
       expect(find.byType(AlertDialog), findsNothing);
-      expect(tester.widget<Switch>(biometricSwitch).value, isTrue,
+      expect(tester.widget<Switch>(biometricSwitch()).value, isTrue,
           reason: 'a wrong PIN leaves Biometric Unlock on');
 
-      await tester.tap(biometricSwitch);
+      await tester.tap(biometricSwitch());
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, '1234');
       await tester.pumpAndSettle();
 
-      expect(tester.widget<Switch>(biometricSwitch).value, isFalse);
+      expect(tester.widget<Switch>(biometricSwitch()).value, isFalse);
     });
 
     testWidgets('cancelling the PIN prompt leaves Biometric Unlock on',
@@ -220,12 +220,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(biometricSwitch);
+      await tester.tap(biometricSwitch());
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
-      expect(tester.widget<Switch>(biometricSwitch).value, isTrue);
+      expect(tester.widget<Switch>(biometricSwitch()).value, isTrue);
     });
 
     testWidgets('changing the PIN asks for the old one first',
@@ -239,8 +239,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(pinTile, findsOneWidget);
-      await tester.tap(pinTile);
+      expect(pinTile(), findsOneWidget);
+      await tester.tap(pinTile());
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget,
           reason: 'the old-PIN prompt comes first');
@@ -254,7 +254,7 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
 
       // Right old PIN -> the New PIN / Confirm step.
-      await tester.tap(pinTile);
+      await tester.tap(pinTile());
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, '1234');
       await tester.pumpAndSettle();
@@ -283,7 +283,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(pinTile);
+      await tester.tap(pinTile());
       await tester.pumpAndSettle();
 
       // Straight to New PIN + Confirm, no verification step.
@@ -307,7 +307,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(pinTile);
+      await tester.tap(pinTile());
       await tester.pumpAndSettle();
       final fields = find.byType(TextField);
       await tester.enterText(fields.at(0), '2468');
