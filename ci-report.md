@@ -1,6 +1,6 @@
 # CI build report
 
-run: 46378125805 - commit dd81107827a48d52f487f9fce5a8848eaa33a03a - ref arena/650487fa-byaj
+run: 46379266954 - commit fa2b22feb2683eca0ad936409104422570ef8839 - ref arena/650487fa-byaj
 
 ```text
 
@@ -46,6 +46,7 @@ Downloading packages...
 Got dependencies!
 23 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
+Upgrading analysis_options.yaml to exclude build and platform directories.
 --> exit=0
 
 ===================================================================
@@ -201,23 +202,16 @@ transitive dependencies:
 ===================================================================
 ### Code generation (Drift)
 ===================================================================
-$ dart run build_runner build --delete-conflicting-outputs
+$ dart run build_runner build
   compiling builders/aot
-  30s compiling builders/aot
-W These options have been removed and were ignored: --delete-conflicting-outputs
-  0s drift_dev on 116 inputs; lib/data/backup/backup_codec.dart
-W drift_dev on lib/data/backup/backup_codec.dart:
-  Could not resolve Dart library package:byaj_book/data/backup/backup_codec.dart
-  16:1: The library directive must appear before all other directives.
-  1s drift_dev on 116 inputs: 1 output; spent 1s sdk; lib/data/db/app_database.dart
-  6s drift_dev on 116 inputs: 13 output; spent 4s analyzing, 1s sdk; lib/features/history/history_page.dart
-W drift_dev on lib/data/backup/backup_codec.dart:
-  Could not resolve Dart library package:byaj_book/data/backup/backup_codec.dart
-  16:1: The library directive must appear before all other directives.
-  6s drift_dev on 116 inputs: 29 skipped, 56 output, 31 no-op; spent 4s analyzing, 1s sdk
-  0s source_gen:combining_builder on 58 inputs; lib/data/backup/backup_codec.dart
-  0s source_gen:combining_builder on 58 inputs: 29 skipped, 1 output, 28 no-op
-  Built with build_runner/aot in 37s; wrote 57 outputs.
+  39s compiling builders/aot
+  0s drift_dev on 124 inputs; lib/data/backup/backup_codec.dart
+  2s drift_dev on 124 inputs: 1 output; spent 1s sdk; lib/data/backup/backup_service.dart
+  7s drift_dev on 124 inputs: 14 output; spent 5s analyzing, 1s sdk, 1s resolving; lib/features/history/history_page.dart
+  8s drift_dev on 124 inputs: 31 skipped, 61 output, 32 no-op; spent 5s analyzing, 1s sdk, 1s resolving
+  0s source_gen:combining_builder on 62 inputs; lib/data/backup/backup_codec.dart
+  0s source_gen:combining_builder on 62 inputs: 31 skipped, 1 output, 30 no-op
+  Built with build_runner/aot in 47s; wrote 62 outputs.
 --> exit=0
 
 ===================================================================
@@ -234,161 +228,95 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 ### Generated localization file present
 ===================================================================
 total 40
-drwxr-xr-x 2 runner runner  4096 Nov 30 08:01 .
-drwxr-xr-x 8 runner runner  4096 Nov 30 08:00 ..
--rw-r--r-- 1 runner runner  2796 Nov 30 08:00 app_en.arb
--rw-r--r-- 1 runner runner  2714 Nov 30 08:00 app_hi.arb
--rw-r--r-- 1 runner runner 11097 Nov 30 08:02 app_localizations.dart
--rw-r--r-- 1 runner runner  3115 Nov 30 08:02 app_localizations_en.dart
--rw-r--r-- 1 runner runner  4123 Nov 30 08:02 app_localizations_hi.dart
+drwxr-xr-x 2 runner runner  4096 Nov 30 08:10 .
+drwxr-xr-x 8 runner runner  4096 Nov 30 08:09 ..
+-rw-r--r-- 1 runner runner  2796 Nov 30 08:09 app_en.arb
+-rw-r--r-- 1 runner runner  2714 Nov 30 08:09 app_hi.arb
+-rw-r--r-- 1 runner runner 11097 Nov 30 08:11 app_localizations.dart
+-rw-r--r-- 1 runner runner  3115 Nov 30 08:11 app_localizations_en.dart
+-rw-r--r-- 1 runner runner  4123 Nov 30 08:11 app_localizations_hi.dart
 
 ===================================================================
 ### Analyze
 ===================================================================
 $ flutter analyze --no-fatal-infos
 Analyzing Byaj...                                               
-
-  error • The library directive must appear before all other directives. Try moving the library directive before any other directives • lib/data/backup/backup_codec.dart:16:1 • library_directive_not_first
-  error • The function 'Value' isn't defined. Try importing the library that defines 'Value', correcting the name to the name of an existing function, or defining a function named 'Value' • lib/data/mappers.dart:66:24 • undefined_function
-  error • The function 'Value' isn't defined. Try importing the library that defines 'Value', correcting the name to the name of an existing function, or defining a function named 'Value' • lib/data/mappers.dart:69:12 • undefined_function
-  error • The function 'Value' isn't defined. Try importing the library that defines 'Value', correcting the name to the name of an existing function, or defining a function named 'Value' • lib/data/mappers.dart:87:11 • undefined_function
-  error • The function 'Value' isn't defined. Try importing the library that defines 'Value', correcting the name to the name of an existing function, or defining a function named 'Value' • lib/data/mappers.dart:118:11 • undefined_function
-  error • Undefined class 'InterestSpec'. Try changing the name to the name of an existing class, or creating a class with the name 'InterestSpec' • lib/data/repositories/ledger_repository.dart:144:14 • undefined_class
-  error • Undefined class 'InterestSpec'. Try changing the name to the name of an existing class, or creating a class with the name 'InterestSpec' • lib/data/repositories/ledger_repository.dart:190:14 • undefined_class
-  error • The argument type 'String' can't be assigned to the parameter type 'num'.  • lib/domain/paise.dart:22:7 • argument_type_not_assignable
-   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/calculator/calculator_page.dart:1:1 • deprecated_member_use
-   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/history/history_page.dart:1:1 • deprecated_member_use
-   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/ledger/ledger_page.dart:1:1 • deprecated_member_use
-   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/settings/settings_page.dart:1:1 • deprecated_member_use
-   info • 'GlobalMaterialLocalizations' is deprecated and shouldn't be used. Use GlobalMaterialLocalizations from package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/l10n/app_localizations.dart:90:5 • deprecated_member_use
-   info • 'GlobalCupertinoLocalizations' is deprecated and shouldn't be used. Use GlobalCupertinoLocalizations from package:cupertino_ui/cupertino_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/l10n/app_localizations.dart:91:5 • deprecated_member_use
-   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/main.dart:1:1 • deprecated_member_use
-  error • Undefined name 'appLocaleProvider'. Try correcting the name to one that is defined, or defining the name • lib/main.dart:23:25 • undefined_identifier
-   info • 'GlobalMaterialLocalizations' is deprecated and shouldn't be used. Use GlobalMaterialLocalizations from package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/main.dart:27:9 • deprecated_member_use
-   info • 'GlobalCupertinoLocalizations' is deprecated and shouldn't be used. Use GlobalCupertinoLocalizations from package:cupertino_ui/cupertino_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/main.dart:29:9 • deprecated_member_use
-   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/state/app_settings.dart:10:1 • deprecated_member_use
-   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/app_shell.dart:1:1 • deprecated_member_use
-   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/theme.dart:11:1 • deprecated_member_use
-   info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart'. Try removing the import directive • lib/ui/theme.dart:12:8 • unnecessary_import
-   info • The imported package 'material_ui' isn't a dependency of the importing package. Try adding a dependency for 'material_ui' in the 'pubspec.yaml' file • test/widget_test.dart:9:8 • depend_on_referenced_packages
-  error • Target of URI doesn't exist: 'package:material_ui/material_ui.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist • test/widget_test.dart:9:8 • uri_does_not_exist
-  error • The name 'MyApp' isn't a class. Try correcting the name to match an existing class • test/widget_test.dart:16:35 • creation_with_non_type
-  error • Undefined name 'Icons'. Try correcting the name to one that is defined, or defining the name • test/widget_test.dart:23:34 • undefined_identifier
-
-26 issues found. (ran in 5.4s)
---> exit=1
-FAILED: Analyze (exit 1)
+No issues found! (ran in 6.9s)
+--> exit=0
 
 ===================================================================
 ### Test
 ===================================================================
 $ flutter test --reporter expanded
 00:00 +0: loading /home/runner/work/Byaj/Byaj/test/widget_test.dart
-Error: Couldn't resolve the package 'material_ui' in 'package:material_ui/material_ui.dart'.
-test/widget_test.dart:9:8: Error: Not found: 'package:material_ui/material_ui.dart'
-import 'package:material_ui/material_ui.dart';
-       ^
-test/widget_test.dart:16:35: Error: Couldn't find constructor 'MyApp'.
-    await tester.pumpWidget(const MyApp());
-                                  ^^^^^
-test/widget_test.dart:23:34: Error: Undefined name 'Icons'.
-    await tester.tap(find.byIcon(Icons.add));
-                                 ^^^^^
-lib/main.dart:23:25: Error: The getter 'appLocaleProvider' isn't defined for the type 'ByajBookApp'.
- - 'ByajBookApp' is from 'package:byaj_book/main.dart' ('lib/main.dart').
-Try correcting the name to the name of an existing getter, or defining a getter or field named 'appLocaleProvider'.
-      locale: ref.watch(appLocaleProvider),
-                        ^^^^^^^^^^^^^^^^^
-00:00 +0 -1: loading /home/runner/work/Byaj/Byaj/test/widget_test.dart [E]
-  Failed to load "/home/runner/work/Byaj/Byaj/test/widget_test.dart":
-  Compilation failed for testPath=/home/runner/work/Byaj/Byaj/test/widget_test.dart: Error: Couldn't resolve the package 'material_ui' in 'package:material_ui/material_ui.dart'.
-  test/widget_test.dart:9:8: Error: Not found: 'package:material_ui/material_ui.dart'
-  import 'package:material_ui/material_ui.dart';
-         ^
-  test/widget_test.dart:16:35: Error: Couldn't find constructor 'MyApp'.
-      await tester.pumpWidget(const MyApp());
-                                    ^^^^^
-  test/widget_test.dart:23:34: Error: Undefined name 'Icons'.
-      await tester.tap(find.byIcon(Icons.add));
-                                   ^^^^^
-  lib/main.dart:23:25: Error: The getter 'appLocaleProvider' isn't defined for the type 'ByajBookApp'.
-   - 'ByajBookApp' is from 'package:byaj_book/main.dart' ('lib/main.dart').
-  Try correcting the name to the name of an existing getter, or defining a getter or field named 'appLocaleProvider'.
-        locale: ref.watch(appLocaleProvider),
-                          ^^^^^^^^^^^^^^^^^
-  .
-  Error: The Dart compiler exited unexpectedly.
-  package:flutter_tools/src/base/common.dart 36:3  throwToolExit
-  package:flutter_tools/src/compile.dart 1029:11   DefaultResidentCompiler._compile.<fn>
-  dart:async/future_impl.dart 961:45               Future._propagateToListeners.handleValueCallback
-  dart:async/future_impl.dart 990:13               Future._propagateToListeners
-  dart:async/future_impl.dart 874:9                Future._propagateToListeners
-  dart:async/future_impl.dart 732:5                Future._completeWithValue
-  dart:async/future_impl.dart 816:7                Future._asyncCompleteWithValue.<fn>
-  dart:async/zone.dart 474:14                      Zone.runGuarded
-  dart:async/zone.dart 604:18                      Zone.bindCallbackGuarded.<fn>
-  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
-  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
-  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
-  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+00:00 +0: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test A: ₹5,00,000 at 2%/month from 01-Jan-2017, simple accrued interest at 01-Jan-2018 is ₹1,20,000
+00:00 +1: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +2: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +3: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +4: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +5: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +6: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +7: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +8: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +9: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +10: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +11: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +12: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +13: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +14: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +15: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +16: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +16 -1: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +16 -1: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: edit and delete recalculate from scratch deleting a payment restores the full pending interest [E]
+  Expected: <12000000>
+    Actual: <0>
   
-lib/domain/paise.dart:22:18: Error: The argument type 'String' can't be assigned to the parameter type 'num'.
-      valuePaise.toString(),
-                 ^
-00:00 +0 -2: loading /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart [E]
-  Failed to load "/home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart":
-  Compilation failed for testPath=/home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: lib/domain/paise.dart:22:18: Error: The argument type 'String' can't be assigned to the parameter type 'num'.
-        valuePaise.toString(),
-                   ^
-  .
-00:00 +0 -2: loading /home/runner/work/Byaj/Byaj/test/widget_test.dart [E]
-  Error: The Dart compiler exited unexpectedly.
-  package:flutter_tools/src/base/common.dart 36:3  throwToolExit
-  package:flutter_tools/src/compile.dart 1029:11   DefaultResidentCompiler._compile.<fn>
-  dart:async/future_impl.dart 961:45               Future._propagateToListeners.handleValueCallback
-  dart:async/future_impl.dart 990:13               Future._propagateToListeners
-  dart:async/future_impl.dart 874:9                Future._propagateToListeners
-  dart:async/future_impl.dart 732:5                Future._completeWithValue
-  dart:async/future_impl.dart 816:7                Future._asyncCompleteWithValue.<fn>
-  dart:async/zone.dart 474:14                      Zone.runGuarded
-  dart:async/zone.dart 604:18                      Zone.bindCallbackGuarded.<fn>
-  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
-  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
-  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
-  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/domain/loan_calculator_test.dart 403:7         main.<fn>.<fn>
   
-lib/domain/paise.dart:22:18: Error: The argument type 'String' can't be assigned to the parameter type 'num'.
-      valuePaise.toString(),
-                 ^
-00:00 +0 -3: loading /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart [E]
-  Failed to load "/home/runner/work/Byaj/Byaj/test/domain/interest_test.dart":
-  Compilation failed for testPath=/home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: lib/domain/paise.dart:22:18: Error: The argument type 'String' can't be assigned to the parameter type 'num'.
-        valuePaise.toString(),
-                   ^
-  .
-00:00 +0 -3: loading /home/runner/work/Byaj/Byaj/test/widget_test.dart [E]
-  Error: The Dart compiler exited unexpectedly.
-  package:flutter_tools/src/base/common.dart 36:3  throwToolExit
-  package:flutter_tools/src/compile.dart 1029:11   DefaultResidentCompiler._compile.<fn>
-  dart:async/future_impl.dart 961:45               Future._propagateToListeners.handleValueCallback
-  dart:async/future_impl.dart 990:13               Future._propagateToListeners
-  dart:async/future_impl.dart 874:9                Future._propagateToListeners
-  dart:async/future_impl.dart 732:5                Future._completeWithValue
-  dart:async/future_impl.dart 816:7                Future._asyncCompleteWithValue.<fn>
-  dart:async/zone.dart 474:14                      Zone.runGuarded
-  dart:async/zone.dart 604:18                      Zone.bindCallbackGuarded.<fn>
-  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
-  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
-  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
-  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+00:00 +17 -1: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +18 -1: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +19 -1: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +20 -1: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +21 -1: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +22 -1: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +23 -1: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +24 -1: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +25 -1: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +26 -1: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
+00:00 +26 -2: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps every period and payment appears with running balances
+00:00 +27 -2: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps pending interest never compounds
+00:00 +28 -2: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps a two year period with no payments accrues linearly
+00:00 +29 -2: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps borrow loans carry their direction through the snapshot
+00:00 +30 -2: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules rejects non-positive amounts
+00:00 +31 -2: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules rejects a payment dated before the loan start
+00:00 +32 -2: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks payments on a settled loan until it is reopened
+00:00 +33 -2: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks moving the start date past an existing payment
+00:00 +34 -2: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks a settled date before the loan start
+00:00 +35 -2: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blank person names are rejected
+00:00 +36 -2: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules the calculator refuses an inconsistent ledger
+00:00 +37 -2: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: preview for the payment form reports the exact split and the balances after saving
+00:00 +38 -2: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font [E]
+  Expected: null
+    Actual: 'Roboto'
   
-00:00 +0 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
-00:00 +1 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization keeps the denominator positive
-00:00 +2 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization zero always normalizes to 0/1
-00:00 +3 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization rejects a zero denominator
-00:00 +4 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact 10% p.a. / 12 stays 1/120, never a float
-00:00 +5 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact compound growth (1.24)^2 is exactly 1.5376
-00:00 +5 -4: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact compound growth (1.24)^2 is exactly 1.5376 [E]
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/widget_test.dart 21:5                          main.<fn>
+  
+00:00 +38 -2: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: preview for the payment form replaces the payment being edited instead of double counting
+00:00 +39 -2: /home/runner/work/Byaj/Byaj/test/widget_test.dart: money text uses tabular figures so columns line up
+00:00 +40 -2: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Devanagari and Latin text both lay out without error
+00:00 +41 -2: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Devanagari and Latin text both lay out without error
+00:00 +42 -2: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Devanagari and Latin text both lay out without error
+00:00 +43 -2: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Devanagari and Latin text both lay out without error
+00:00 +44 -2: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization rejects a zero denominator
+00:00 +45 -2: /home/runner/work/Byaj/Byaj/test/widget_test.dart: lend and borrow stay visually distinct
+00:00 +46 -2: /home/runner/work/Byaj/Byaj/test/widget_test.dart: lend and borrow stay visually distinct
+00:00 +46 -3: /home/runner/work/Byaj/Byaj/test/widget_test.dart: lend and borrow stay visually distinct
+00:00 +47 -3: loading /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart
+00:00 +47 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact compound growth (1.24)^2 is exactly 1.5376 [E]
   Expected: BigInt:<3844>
     Actual: BigInt:<961>
   
@@ -396,42 +324,87 @@ lib/domain/paise.dart:22:18: Error: The argument type 'String' can't be assigned
   package:flutter_test/src/widget_tester.dart 473:18  expect
   test/domain/rational_test.dart 47:7                 main.<fn>.<fn>
   
-00:00 +5 -4: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact pow(0) is one and pow(1) is the value itself
-00:00 +6 -4: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact rejects negative exponents
-00:00 +7 -4: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact multiply and divide keep exactness
-00:00 +8 -4: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact division by zero throws
-00:00 +9 -4: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact comparison uses cross multiplication
-00:00 +10 -4: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise rounds .5 up, below .5 down
-00:00 +11 -4: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise ₹1,00,000 at 10% p.a. for one month is ₹833.33
-00:00 +12 -4: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise negative ties round away from zero
-00:00 +13 -4: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise whole rupees rounding
-00:00 +14 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: daysInMonth handles leap years
-00:00 +15 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 1 month lands on the last day of February
-00:00 +16 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 2 months returns to the 31st of March
-00:00 +17 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 13 months crosses the year boundary
-00:00 +18 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) a normal day is unaffected by clamping
-00:00 +19 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) time components are ignored (date-only)
-00:00 +20 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) whole years
-00:00 +21 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) half a month is exactly 1/2, not 0.5-ish
-00:00 +22 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 28 Feb is exactly 1 month
-00:00 +23 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 29 Feb in a leap year is 1 month
-00:00 +24 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 31 Mar is exactly 2 months
-00:00 +25 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) leftover days are counted from the clamped anchor
-00:00 +26 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) leap year adds an extra day between 28 Feb and 1 Mar
-00:00 +27 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) years + months + days decompose correctly
-00:00 +28 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) same start and end date is a zero period
-00:00 +29 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) rejects an end date before the start date
-00:00 +30 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip formats as YYYY-MM-DD with zero padding
-00:00 +31 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip parses back to the same date-only value
-00:00 +32 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip strips local time when parsing to date-only
-00:00 +33 -4: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip rejects impossible and malformed dates
-00:00 +34 -4: Some tests failed.
+00:00 +47 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact pow(0) is one and pow(1) is the value itself
+00:00 +48 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact rejects negative exponents
+00:00 +49 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact multiply and divide keep exactness
+00:00 +50 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact division by zero throws
+00:00 +51 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact comparison uses cross multiplication
+00:00 +52 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise rounds .5 up, below .5 down
+00:00 +53 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise ₹1,00,000 at 10% p.a. for one month is ₹833.33
+00:00 +54 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise negative ties round away from zero
+00:00 +55 -3: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise whole rupees rounding
+00:01 +56 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month ₹5,00,000 at 2%/month, 01-Jan-2017 -> 16-Jan-2017 is ₹5,000
+00:01 +57 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month same-day accrual is exactly zero
+00:01 +58 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month zero principal accrues nothing
+00:01 +59 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test A/B baseline: simple interest over whole years ₹5,00,000 at 2%/month for 12 months is ₹1,20,000
+00:01 +60 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test A/B baseline: simple interest over whole years ₹4,70,000 at 2%/month for 12 months is ₹1,12,800
+00:01 +61 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest yearly compounding, 01-Jan-2020 -> 01-Jul-2021, exemption OFF
+00:01 +62 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest yearly compounding, 01-Jan-2020 -> 01-Jul-2021, exemption ON
+00:01 +63 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest half-yearly compounding over 18 months has no partial period
+00:01 +64 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest quarterly compounding over 18 months
+00:01 +65 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest monthly compounding for 12 months is exact to the paise
+00:01 +66 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest partial period with leftover days uses a 195/30 factor
+00:01 +67 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest exemption ON only changes the partial period
+00:01 +68 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision 10% p.a. for 12 months is exactly ₹10,000
+00:01 +69 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision 10% p.a. for one month is ₹833.33 (1/120, not a decimal)
+00:01 +70 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision 12% p.a. for 6 months is exactly ₹6,000
+00:01 +71 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision the monthly ratio of 10% p.a. is exactly 1/120
+00:01 +72 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: MONTHLY_RUPEES scale 2 rupees per hundred per month == 1/50
+00:01 +73 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: MONTHLY_RUPEES scale 1.25% per month (rateScaled 12500) is exactly 1/80
+00:01 +74 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 28 Feb accrues a full month
+00:01 +75 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 29 Feb (leap year) accrues a full month
+00:01 +76 -3: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 31 Mar accrues exactly two months
+00:01 +77 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: daysInMonth handles leap years
+00:01 +78 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 1 month lands on the last day of February
+00:01 +79 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 2 months returns to the 31st of March
+00:01 +80 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 13 months crosses the year boundary
+00:01 +81 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) a normal day is unaffected by clamping
+00:01 +82 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) time components are ignored (date-only)
+00:01 +83 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) whole years
+00:01 +84 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) half a month is exactly 1/2, not 0.5-ish
+00:01 +85 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 28 Feb is exactly 1 month
+00:01 +86 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 29 Feb in a leap year is 1 month
+00:01 +87 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 31 Mar is exactly 2 months
+00:01 +88 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) leftover days are counted from the clamped anchor
+00:01 +89 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) leap year adds an extra day between 28 Feb and 1 Mar
+00:01 +90 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) years + months + days decompose correctly
+00:01 +91 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) same start and end date is a zero period
+00:01 +92 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) rejects an end date before the start date
+00:01 +93 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip formats as YYYY-MM-DD with zero padding
+00:01 +94 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip parses back to the same date-only value
+00:01 +95 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip strips local time when parsing to date-only
+00:01 +96 -3: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip rejects impossible and malformed dates
+00:01 +97 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip encode then decode reproduces every record exactly
+00:01 +98 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip money stays integer paise through the round-trip
+00:01 +99 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip Devanagari names survive the round-trip
+00:01 +100 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip null optionals are preserved as null, not dropped
+00:01 +101 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip a settled loan keeps its settled date
+00:01 +102 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip an empty ledger round-trips
+00:01 +103 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip the document declares its format and version
+00:01 +104 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip soft-deleted rows are preserved so history is not lost
+00:01 +105 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input non-JSON text
+00:01 +106 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a JSON array instead of an object
+00:01 +107 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a different app's backup
+00:01 +108 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a backup from a newer app version
+00:01 +109 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a loan pointing at a person that is not in the file
+00:01 +110 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a payment pointing at a loan that is not in the file
+00:01 +111 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a payment dated before its loan starts
+00:01 +112 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input an impossible calendar date
+00:01 +113 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a malformed date string
+00:01 +114 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input an unknown enum code
+00:01 +115 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a non-positive loan principal
+00:01 +116 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a non-positive payment amount
+00:01 +117 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a negative rate
+00:01 +118 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a blank person name
+00:01 +119 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a wrong field type names the offending field
+00:01 +120 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input an empty person name is rejected
+00:01 +121 -3: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input all accepted enum codes decode cleanly
+00:01 +122 -3: Some tests failed.
 
 Failing tests:
-  /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: loading /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart
-  /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: loading /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart
+  /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: edit and delete recalculate from scratch deleting a payment restores the full pending interest
   /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact compound growth (1.24)^2 is exactly 1.5376
-  /home/runner/work/Byaj/Byaj/test/widget_test.dart: loading /home/runner/work/Byaj/Byaj/test/widget_test.dart
+  /home/runner/work/Byaj/Byaj/test/widget_test.dart: Noto Sans Devanagari is registered as a fallback, not the primary font
 --> exit=1
 FAILED: Test (exit 1)
 
@@ -541,19 +514,30 @@ If no such version exists, report the issue to the plugin. If necessary, here is
 an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
 
 If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
-lib/main.dart:23:25: Error: The getter 'appLocaleProvider' isn't defined for the type 'ByajBookApp'.
- - 'ByajBookApp' is from 'package:byaj_book/main.dart' ('lib/main.dart').
-Try correcting the name to the name of an existing getter, or defining a getter or field named 'appLocaleProvider'.
-      locale: ref.watch(appLocaleProvider),
-                        ^^^^^^^^^^^^^^^^^
-Target kernel_snapshot_program failed: Exception
-
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 2972 bytes (99.8% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Caught exception: Already watching path: /home/runner/work/Byaj/Byaj/android
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:compileFlutterBuildRelease' (registered by plugin 'com.android.internal.application').
-> Process 'command '/opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/bin/flutter'' finished with non-zero exit value 1
+Execution failed for task ':file_picker:checkReleaseAarMetadata' (registered by plugin 'com.android.internal.library').
+> A failure occurred while executing com.android.build.gradle.internal.tasks.CheckAarMetadataWorkAction
+   > An issue was found when checking AAR metadata:
+
+       1.  Dependency ':flutter_plugin_android_lifecycle' requires libraries and applications that
+           depend on it to compile against version 36 or later of the
+           Android APIs.
+
+           :file_picker is currently compiled against android-34.
+
+           Recommended action: Update this project to use a newer compileSdk
+           of at least 36, for example 37.1.
+
+           Note that updating a library or application's compileSdk (which
+           allows newer APIs to be used) can be done separately from updating
+           targetSdk (which opts the app in to new runtime behavior) and
+           minSdk (which determines which devices the app can be installed
+           on).
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
@@ -561,8 +545,8 @@ Execution failed for task ':app:compileFlutterBuildRelease' (registered by plugi
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 3m 18s
-Running Gradle task 'assembleRelease'...                          198.7s
+BUILD FAILED in 4m 48s
+Running Gradle task 'assembleRelease'...                          288.8s
 Gradle task assembleRelease failed with exit code 1
 --> exit=1
 FAILED: Build release APK (exit 1)
