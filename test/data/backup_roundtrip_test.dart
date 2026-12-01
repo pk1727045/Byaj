@@ -119,8 +119,8 @@ void main() {
     final json = await BackupService(sourceDb!).createBackupJson();
 
     // ₹5,00,000 principal and ₹20,000 payment, stored as plain integer paise.
-    expect(json, contains('"originalPrincipalPaise": 5000000'));
-    expect(json, contains('"amountPaise": 2000000'));
+    expect(json, contains('"originalPrincipalPaise": 50000000,'));
+    expect(json, contains('"amountPaise": 2000000,'));
     expect(json, isNot(contains('50,00,000')));
     expect(json, isNot(contains('20,000')));
   });
@@ -275,7 +275,7 @@ Future<void> _seed(
   final loan = await repository.createLoan(
     personId: person.id,
     direction: LoanDirection.lend,
-    originalPrincipalPaise: 5000000 * scale, // ₹50,000 x scale
+    originalPrincipalPaise: 50000000 * scale, // ₹5,00,000 x scale
     startDate: DateTime.utc(2023, 1, 1),
     interest: const InterestSpec(rateScaled: 20000),
     rounding: RoundingMode.none,
@@ -284,7 +284,7 @@ Future<void> _seed(
   await repository.addPayment(
     loanId: loan.id,
     date: DateTime.utc(2023, 6, 1),
-    amountPaise: 200000 * scale,
+    amountPaise: 2000000 * scale, // ₹20,000 x scale
     today: _today,
   );
   await repository.saveCalculation(

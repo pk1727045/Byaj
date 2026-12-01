@@ -127,7 +127,7 @@ void main() {
     });
 
     test('a different calculation is kept alongside the first', () async {
-      await save(now: DateTime.utc(2024, 1, 2));
+      final first = await save(now: DateTime.utc(2024, 1, 2));
       final other = await save(
         principalPaise: 50000000,
         interestPaise: 12000000,
@@ -137,19 +137,33 @@ void main() {
 
       final rows = await openedDb!.select(openedDb!.calculatorHistory).get();
       expect(rows, hasLength(2));
-      expect(other, isNot(rows.last.id));
+      expect(other, isNot(first));
     });
 
-    test('the list is newest first', () async {
+    test('the list the screen shows is newest first', () async {
       await save(principalPaise: 1000000, now: DateTime.utc(2024, 1, 2));
       await save(principalPaise: 2000000, now: DateTime.utc(2024, 1, 5));
       await save(principalPaise: 3000000, now: DateTime.utc(2024, 1, 9));
 
-      final rows = await openedDb!.select(openedDb!.calculatorHistory).get();
+      // Ask the repository, not the table: the newest-first ordering is a
+      // property of `watchCalculatorHistory`, which is what the history screen
+      // renders. A bare `select()` comes back in rowid order and would have
+      // passed for the wrong reason.
+      final rows = await repository.watchCalculatorHistory().first;
       expect(
         rows.map((row) => row.principalPaise),
         [3000000, 2000000, 1000000],
       );
+    });
+
+    test('two calculations saved in the same millisecond still order by id',
+        () async {
+      final moment = DateTime.utc(2024, 1, 2, 8);
+      await save(principalPaise: 1000000, now: moment);
+      await save(principalPaise: 2000000, now: moment);
+
+      final rows = await repository.watchCalculatorHistory().first;
+      expect(rows.map((row) => row.principalPaise), [2000000, 1000000]);
     });
 
     test('recording writes no audit row', () async {
