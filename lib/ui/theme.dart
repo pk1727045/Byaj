@@ -203,9 +203,35 @@ ThemeData _decorate(ThemeData base, ByajPalette palette) {
       ),
     ),
     chipTheme: base.chipTheme.copyWith(
-      labelStyle: const TextStyle(
+      // `ChipThemeData.labelStyle` *replaces* the Material 3 default rather
+      // than merging with it - chip.dart resolves
+      // `chipTheme.labelStyle ?? chipDefaults.labelStyle!` - so a style with no
+      // colour throws away `onSurfaceVariant`/`onSecondaryContainer` too. The
+      // label then inherits the ambient `DefaultTextStyle`, which is white
+      // inside an AppBar: that is exactly how the Ledger filter labels turned
+      // white-on-white. The colour is a `WidgetStateColor` because chip.dart
+      // runs the label colour through `WidgetStateProperty.resolveAs`.
+      labelStyle: TextStyle(
         fontSize: 13,
+        fontWeight: FontWeight.w600,
         fontFamilyFallback: kFontFallback,
+        color: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? base.colorScheme.onSecondaryContainer
+              : base.colorScheme.onSurface,
+        ),
+      ),
+      backgroundColor: base.colorScheme.surface,
+      selectedColor: base.colorScheme.secondaryContainer,
+      // The checkmark is only drawn when selected, so one colour is correct and
+      // it always matches the selected label.
+      checkmarkColor: base.colorScheme.onSecondaryContainer,
+      side: WidgetStateBorderSide.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            // A selected chip is a filled tint; a hairline outline on top of it
+            // only muddies the edge.
+            ? const BorderSide(color: Colors.transparent, width: 0)
+            : BorderSide(color: base.colorScheme.outlineVariant),
       ),
     ),
     navigationBarTheme: base.navigationBarTheme.copyWith(

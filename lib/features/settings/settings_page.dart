@@ -301,10 +301,20 @@ class SettingsPage extends ConsumerWidget {
   }
 
   /// Removes the PIN. Requires the current one, verified on the fourth digit.
+  ///
+  /// With no PIN configured there is nothing to prove, so the "enter your
+  /// current PIN" dialog is never opened - it would be a prompt the user cannot
+  /// answer. The row explains the state instead and leaves them in Settings.
   Future<void> _removePin(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final controller = ref.read(lockControllerProvider.notifier);
+
+    if (!controller.hasPin) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.noPinSet)));
+      return;
+    }
+
     final current = await showPinPrompt(
       context,
       title: l10n.removePin,
@@ -317,7 +327,9 @@ class SettingsPage extends ConsumerWidget {
       }
       return;
     }
+    final settingsController = ref.read(settingsControllerProvider.notifier);
     await controller.clearPin(currentPin: current!);
+    await settingsController.setBiometricEnabled(false);
     messenger.showSnackBar(SnackBar(content: Text(l10n.pinRemoved)));
   }
 
@@ -336,6 +348,12 @@ class SettingsPage extends ConsumerWidget {
     final lockController = ref.read(lockControllerProvider.notifier);
 
     if (value) {
+      // Biometrics skip the PIN prompt, so with no PIN there is nothing left to
+      // fall back on: turning this on would silently mean "no lock at all".
+      if (!lockController.hasPin) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.setPinFirst)));
+        return;
+      }
       if (!await lockController.biometricsAvailable()) {
         messenger.showSnackBar(
           SnackBar(content: Text(l10n.biometricUnavailable)),
@@ -458,7 +476,7 @@ class SettingsPage extends ConsumerWidget {
                   leading: const Icon(Icons.fingerprint),
                   title: Text(l10n.biometricUnlock),
                   trailing: Switch(
-                    value: settings.biometricEnabled,
+                    value: settings.biometricEnabled && lockController.hasPin,
                     onChanged: (value) => _toggleBiometric(context, ref, value),
                   ),
                 ),

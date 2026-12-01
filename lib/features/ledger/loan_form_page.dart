@@ -14,7 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../ui/format.dart';
 import '../../ui/money_input.dart';
 import '../../ui/phone_input.dart';
-import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 
 /// Add or edit a loan. A new person can be created inline.
@@ -255,7 +254,6 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final palette = ByajPalette.of(context);
     final persons = ref.watch(personsStreamProvider).valueOrNull ?? const [];
 
     return Scaffold(
@@ -356,12 +354,6 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
                     selected: {_direction},
                     onSelectionChanged: (selection) =>
                         setState(() => _direction = selection.first),
-                    style: SegmentedButton.styleFrom(
-                      selectedForegroundColor:
-                          _direction == LoanDirection.lend
-                              ? palette.lend
-                              : palette.borrow,
-                    ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(

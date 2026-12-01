@@ -166,6 +166,46 @@ void main() {
   });
 
   group('settings security gates', () {
+    testWidgets('remove without a PIN shows a message, not a prompt', (tester) async {
+      _useTallScreen(tester);
+      await tester.pumpWidget(_app(const SettingsPage(), [
+        secureStorageProvider.overrideWithValue(MemorySecureStore()),
+      ]));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove PIN'));
+      await tester.pump();
+      expect(find.text('No PIN is set'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Current PIN'), findsNothing);
+      await tester.tap(biometricSwitch());
+      await tester.pump();
+      expect(tester.widget<Switch>(biometricSwitch()).value, isFalse);
+    });
+
+    testWidgets('removal verifies the PIN and disables biometrics', (tester) async {
+      _useTallScreen(tester);
+      final store = MemorySecureStore({
+        LockController.pinKey: '1234',
+        settingsStorageKey: jsonEncode(const AppSettings(biometricEnabled: true).toJson()),
+      });
+      await tester.pumpWidget(_app(const SettingsPage(), [
+        secureStorageProvider.overrideWithValue(store),
+      ]));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove PIN'));
+      await tester.pumpAndSettle();
+      expect(find.text('Current PIN'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, '0000');
+      await tester.pumpAndSettle();
+      expect(store.values[LockController.pinKey], '1234');
+      await tester.tap(find.text('Remove PIN'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, '1234');
+      await tester.pumpAndSettle();
+      expect(store.values.containsKey(LockController.pinKey), isFalse);
+      expect(tester.widget<Switch>(biometricSwitch()).value, isFalse);
+    });
+
     testWidgets('turning Biometric Unlock off needs the current PIN',
         (tester) async {
       _useTallScreen(tester);

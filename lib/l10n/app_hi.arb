@@ -380,5 +380,7 @@
   "calculationDeleted": "गणना हटाई गई",
   "calculationsCleared": "गणना इतिहास साफ़ हो गया",
   "phoneHint": "10 अंकों का मोबाइल नंबर",
-  "errorPhoneLength": "10 अंकों का मोबाइल नंबर दर्ज करें"
+  "errorPhoneLength": "10 अंकों का मोबाइल नंबर दर्ज करें",
+  "noPinSet": "कोई पिन सेट नहीं है",
+  "setPinFirst": "बायोमेट्रिक अनलॉक की अनुमति देने से पहले पिन सेट करें"
 }
