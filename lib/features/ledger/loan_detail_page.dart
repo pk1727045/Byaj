@@ -486,6 +486,8 @@ class _PaymentTile extends ConsumerWidget {
               },
       child: Row(
         children: [
+          Icon(Icons.payments_outlined, color: eventColor, size: 20),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -499,7 +501,7 @@ class _PaymentTile extends ConsumerWidget {
                 Text(
                   '${formatDate(payment.date, locale: locale)} - '
                   '${payment.allocationRule.wireName}',
-                  style: ByajTypography.caption,
+                  style: ByajTypography.caption.copyWith(color: eventColor),
                 ),
                 if (payment.note != null)
                   Text(payment.note!, style: ByajTypography.caption),
