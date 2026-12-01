@@ -1,6 +1,6 @@
 # CI build report
 
-run: 46707642814 - commit 9e0f7789033ce0f6836bac848702f2389f2b78b2 - ref arena/650487fa-byaj
+run: 46711357729 - commit 755d4da53262c16d0ec90a889b96ef8f77970140 - ref arena/650487fa-byaj
 
 ```text
 
@@ -253,17 +253,17 @@ transitive dependencies:
 ===================================================================
 $ dart run build_runner build
   compiling builders/aot
-  39s compiling builders/aot
+  40s compiling builders/aot
   0s drift_dev on 288 inputs; lib/app_info.dart
   2s drift_dev on 288 inputs: 1 output; spent 1s sdk; lib/data/backup/backup_codec.dart
   4s drift_dev on 288 inputs: 6 output; spent 2s analyzing, 1s sdk; lib/data/mappers.dart
   9s drift_dev on 288 inputs: 18 output; spent 6s analyzing, 1s resolving, 1s sdk; lib/features/calculator/calculator_page.dart
   12s drift_dev on 288 inputs: 19 output; spent 8s analyzing, 2s resolving, 1s sdk; lib/features/history/history_page.dart
   13s drift_dev on 288 inputs: 75 output, 1 no-op; spent 9s analyzing, 2s resolving, 1s sdk; lib/data/export/csv_export.dart
-  13s drift_dev on 288 inputs: 72 skipped, 140 output, 76 no-op; spent 9s analyzing, 2s resolving, 1s sdk
+  13s drift_dev on 288 inputs: 72 skipped, 140 output, 76 no-op; spent 10s analyzing, 2s resolving, 1s sdk
   0s source_gen:combining_builder on 144 inputs; lib/app_info.dart
   0s source_gen:combining_builder on 144 inputs: 72 skipped, 1 output, 71 no-op
-  Built with build_runner/aot in 53s; wrote 141 outputs.
+  Built with build_runner/aot in 54s; wrote 141 outputs.
 --> exit=0
 
 ===================================================================
@@ -280,20 +280,20 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 ### Generated localization file present
 ===================================================================
 total 132
-drwxr-xr-x 2 runner runner  4096 Dec  1 17:50 .
-drwxr-xr-x 9 runner runner  4096 Dec  1 17:49 ..
--rw-r--r-- 1 runner runner 12796 Dec  1 17:49 app_en.arb
--rw-r--r-- 1 runner runner 19437 Dec  1 17:49 app_hi.arb
--rw-r--r-- 1 runner runner 41382 Dec  1 17:51 app_localizations.dart
--rw-r--r-- 1 runner runner 16531 Dec  1 17:51 app_localizations_en.dart
--rw-r--r-- 1 runner runner 23170 Dec  1 17:51 app_localizations_hi.dart
+drwxr-xr-x 2 runner runner  4096 Dec  1 18:09 .
+drwxr-xr-x 9 runner runner  4096 Dec  1 18:09 ..
+-rw-r--r-- 1 runner runner 12796 Dec  1 18:09 app_en.arb
+-rw-r--r-- 1 runner runner 19437 Dec  1 18:09 app_hi.arb
+-rw-r--r-- 1 runner runner 41382 Dec  1 18:10 app_localizations.dart
+-rw-r--r-- 1 runner runner 16531 Dec  1 18:10 app_localizations_en.dart
+-rw-r--r-- 1 runner runner 23170 Dec  1 18:10 app_localizations_hi.dart
 
 ===================================================================
 ### Analyze
 ===================================================================
 $ flutter analyze --no-fatal-infos
 Analyzing Byaj...                                               
-No issues found! (ran in 12.5s)
+No issues found! (ran in 12.3s)
 --> exit=0
 
 ===================================================================
@@ -309,11 +309,11 @@ $ flutter test --reporter expanded
 00:01 +5: /home/runner/work/Byaj/Byaj/test/state/lending_visibility_test.dart: legacy borrowing stays in SQLite but is excluded from the lending stream
 00:01 +6: /home/runner/work/Byaj/Byaj/test/state/person_sort_test.dart: all person sort orders, active dates and missing dates
 00:01 +7: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: a fresh install has no PIN and is not locked
-00:01 +8: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: a stored PIN locks the app on start-up
-00:01 +9: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: setPin stores exactly four digits and disarms the current session
-00:01 +10: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: a PIN that is not exactly four digits is refused
-00:01 +11: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: checkPin verifies without unlocking
-00:01 +12: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: verifyPin unlocks on a match and refuses a wrong PIN
+00:02 +8: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: a stored PIN locks the app on start-up
+00:02 +9: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: setPin stores exactly four digits and disarms the current session
+00:02 +10: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: a PIN that is not exactly four digits is refused
+00:02 +11: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: checkPin verifies without unlocking
+00:02 +12: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: verifyPin unlocks on a match and refuses a wrong PIN
 00:02 +13: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: clearPin refuses a wrong PIN and keeps the stored one
 00:02 +14: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the re-arm and loop guards biometric unlock is a no-op while the app is not locked
 00:02 +15: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the re-arm and loop guards a short background trip stays inside the 30 second grace period
@@ -377,19 +377,19 @@ $ flutter test --reporter expanded
 00:02 +73: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise ₹1,00,000 at 10% p.a. for one month is ₹833.33
 00:02 +74: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise negative ties round away from zero
 00:02 +75: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise whole rupees rounding
-00:02 +76: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month ₹5,00,000 at 2%/month, 01-Jan-2017 -> 16-Jan-2017 is ₹5,000
-00:02 +77: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month same-day accrual is exactly zero
-00:02 +78: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month zero principal accrues nothing
-00:02 +79: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test A/B baseline: simple interest over whole years ₹5,00,000 at 2%/month for 12 months is ₹1,20,000
-00:02 +80: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test A/B baseline: simple interest over whole years ₹4,70,000 at 2%/month for 12 months is ₹1,12,800
-00:02 +81: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest yearly compounding, 01-Jan-2020 -> 01-Jul-2021, exemption OFF
-00:02 +82: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest yearly compounding, 01-Jan-2020 -> 01-Jul-2021, exemption ON
-00:02 +83: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest half-yearly compounding over 18 months has no partial period
-00:02 +84: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest quarterly compounding over 18 months
-00:02 +85: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest monthly compounding for 12 months is exact to the paise
-00:02 +86: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest partial period with leftover days uses a 195/30 factor
-00:02 +87: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest exemption ON only changes the partial period
-00:02 +88: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision 10% p.a. for 12 months is exactly ₹10,000
+00:03 +76: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month ₹5,00,000 at 2%/month, 01-Jan-2017 -> 16-Jan-2017 is ₹5,000
+00:03 +77: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month same-day accrual is exactly zero
+00:03 +78: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month zero principal accrues nothing
+00:03 +79: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test A/B baseline: simple interest over whole years ₹5,00,000 at 2%/month for 12 months is ₹1,20,000
+00:03 +80: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test A/B baseline: simple interest over whole years ₹4,70,000 at 2%/month for 12 months is ₹1,12,800
+00:03 +81: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest yearly compounding, 01-Jan-2020 -> 01-Jul-2021, exemption OFF
+00:03 +82: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest yearly compounding, 01-Jan-2020 -> 01-Jul-2021, exemption ON
+00:03 +83: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest half-yearly compounding over 18 months has no partial period
+00:03 +84: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest quarterly compounding over 18 months
+00:03 +85: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest monthly compounding for 12 months is exact to the paise
+00:03 +86: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest partial period with leftover days uses a 195/30 factor
+00:03 +87: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test D: compound interest exemption ON only changes the partial period
+00:03 +88: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision 10% p.a. for 12 months is exactly ₹10,000
 00:03 +89: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision 10% p.a. for one month is ₹833.33 (1/120, not a decimal)
 00:03 +90: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision 12% p.a. for 6 months is exactly ₹6,000
 00:03 +91: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: ANNUAL_PERCENT keeps full precision the monthly ratio of 10% p.a. is exactly 1/120
@@ -431,7 +431,7 @@ $ flutter test --reporter expanded
 00:03 +127: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers parseRateToScaled rejects malformed or over-precise input
 00:03 +128: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers round-trips a village rate exactly
 00:03 +129: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: roundHalfUpToStep half rounds up, below half rounds down
-00:03 +130: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
+00:04 +130: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
 00:04 +131: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting one history entry removes only that log row
 00:04 +132: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting all history empties the table and leaves the ledger intact
 00:04 +133: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: a loan stays usable after its history is gone
@@ -831,10 +831,10 @@ Here is the stacktrace from when the database was opened a second time:
 <asynchronous suspension>
 This warning will only appear on debug builds.
 00:08 +170: /home/runner/work/Byaj/Byaj/test/data/pdf_statement_test.dart: bundled regular and bold font chains cover Latin, rupee and Hindi
-00:08 +171: /home/runner/work/Byaj/Byaj/test/data/pdf_statement_test.dart: generates a PDF for a Devanagari person with a loan and payment
+00:08 +171: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording a calculation is stored exactly as it was computed
 00:08 +172: /home/runner/work/Byaj/Byaj/test/data/pdf_statement_test.dart: generates a PDF for a Devanagari person with a loan and payment
-00:08 +173: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording a double-tapped CALCULATE does not write a second row
-00:08 +174: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording a different calculation is kept alongside the first
+00:08 +173: /home/runner/work/Byaj/Byaj/test/data/pdf_statement_test.dart: generates a PDF for a Devanagari person with a loan and payment
+00:08 +174: /home/runner/work/Byaj/Byaj/test/data/pdf_statement_test.dart: generates a PDF for a Devanagari person with a loan and payment
 00:08 +175: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording the list the screen shows is newest first
 00:08 +176: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording two calculations saved in the same millisecond still order by id
 00:08 +177: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording recording writes no audit row
@@ -858,248 +858,59 @@ This warning will only appear on debug builds.
 00:14 +195: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
 00:14 +196: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
 00:14 +197: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
-00:15 +198: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
-00:15 +199: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
-00:15 +200: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
-00:15 +201: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
-00:15 +202: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
-00:15 +203: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
-00:15 +204: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
-00:15 +205: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
-00:15 +206: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
-00:15 +207: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
-00:15 +208: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
-00:15 +209: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
+00:14 +198: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
+00:14 +199: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
+00:14 +200: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
+00:14 +201: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
+00:14 +202: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
+00:14 +203: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
+00:14 +204: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
+00:14 +205: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
+00:14 +206: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
+00:14 +207: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
+00:14 +208: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
+00:14 +209: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
 00:15 +210: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.dark
 00:15 +211: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.dark
 00:15 +212: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.dark
 00:16 +213: /home/runner/work/Byaj/Byaj/test/ui/history_compact_test.dart: three history controls fit at 360dp in en Brightness.light
 00:17 +214: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: PinField reports the PIN on the fourth digit and not before
-00:17 +215: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: PinField reports the PIN on the fourth digit and not before
-00:17 +216: /home/runner/work/Byaj/Byaj/test/ui/history_compact_test.dart: three history controls fit at 360dp in hi Brightness.light
-00:18 +217: /home/runner/work/Byaj/Byaj/test/ui/history_compact_test.dart: three history controls fit at 360dp in hi Brightness.light
-00:18 +218: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen unlocks on the fourth correct digit, with no submit button
-00:18 +219: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen unlocks on the fourth correct digit, with no submit button
-00:18 +220: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen a wrong PIN errors and clears the field for an instant retry
+00:17 +215: /home/runner/work/Byaj/Byaj/test/ui/history_compact_test.dart: three history controls fit at 360dp in en Brightness.dark
+00:17 +216: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: PinField is wired as a four-digit obscured numeric field
+00:17 +217: /home/runner/work/Byaj/Byaj/test/ui/history_compact_test.dart: three history controls fit at 360dp in hi Brightness.light
+00:17 +218: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen unlocks on the fourth correct digit, with no submit button
+00:17 +219: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen unlocks on the fourth correct digit, with no submit button
+00:17 +220: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen a wrong PIN errors and clears the field for an instant retry
 00:18 +221: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates remove without a PIN shows a message, not a prompt
 00:18 +222: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates removal verifies the PIN and disables biometrics
-00:19 +223: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options
+00:18 +223: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates turning Biometric Unlock off needs the current PIN
 00:19 +224: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options
 00:19 +225: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options
-00:20 +226: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options
-00:20 +227: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options
+00:19 +226: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options
+00:19 +227: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options
 00:20 +228: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options
-Pending timers:
-Timer (duration: 0:00:00.000000, periodic: false), created:
-#0      new FakeTimer._ (package:fake_async/fake_async.dart:342:62)
-#1      FakeAsync._createTimer (package:fake_async/fake_async.dart:260:29)
-#2      FakeAsync.run.<anonymous closure> (package:fake_async/fake_async.dart:185:15)
-#6      StreamQueryStore.markAsClosed (package:drift/src/runtime/executor/stream_queries.dart:156:11)
-#7      QueryStream._onCancelOrPause (package:drift/src/runtime/executor/stream_queries.dart:305:14)
-#8      QueryStream._stream.<anonymous closure>.<anonymous closure> (package:drift/src/runtime/executor/stream_queries.dart:238:9)
-#17     FutureHandlerProviderElementMixin.runOnDispose (package:riverpod/src/async_notifier/base.dart:430:26)
-#18     ProviderElementBase.dispose (package:riverpod/src/framework/element.dart:861:5)
-#19     FutureHandlerProviderElementMixin.dispose (package:riverpod/src/async_notifier/base.dart:471:11)
-#20     StreamProviderElement.dispose (package:riverpod/src/stream_provider/base.dart:180:11)
-#21     ProviderContainer.dispose (package:riverpod/src/framework/container.dart:634:15)
-#22     ProviderScopeState.dispose (package:flutter_riverpod/src/framework.dart:264:15)
-#23     StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6048:11)
-#24     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2124:13)
-#25     ListIterable.forEach (dart:_internal/iterable.dart:49:13)
-#26     _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2133:25)
-#27     BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3038:15)
-#28     BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3362:7)
-#29     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2562:19)
-#30     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
-#31     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
-#32     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
-#33     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2369:9)
-#35     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
-#36     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2358:27)
-#37     WidgetTester.pumpWidget.<anonymous closure> (package:flutter_test/src/widget_tester.dart:598:22)
-#39     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
-#40     WidgetTester.pumpWidget (package:flutter_test/src/widget_tester.dart:595:27)
-#41     main.<anonymous closure> (file:///home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart:51:18)
-<asynchronous suspension>
-#42     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
-<asynchronous suspension>
-#43     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
-<asynchronous suspension>
-<asynchronous suspension>
-(elided 14 frames from dart:async and package:stack_trace)
-
-Timer (duration: 0:00:00.000000, periodic: false), created:
-#0      new FakeTimer._ (package:fake_async/fake_async.dart:342:62)
-#1      FakeAsync._createTimer (package:fake_async/fake_async.dart:260:29)
-#2      FakeAsync.run.<anonymous closure> (package:fake_async/fake_async.dart:185:15)
-#6      StreamQueryStore.markAsClosed (package:drift/src/runtime/executor/stream_queries.dart:156:11)
-#7      QueryStream._onCancelOrPause (package:drift/src/runtime/executor/stream_queries.dart:305:14)
-#8      QueryStream._stream.<anonymous closure>.<anonymous closure> (package:drift/src/runtime/executor/stream_queries.dart:238:9)
-#17     FutureHandlerProviderElementMixin.runOnDispose (package:riverpod/src/async_notifier/base.dart:430:26)
-#18     ProviderElementBase.dispose (package:riverpod/src/framework/element.dart:861:5)
-#19     FutureHandlerProviderElementMixin.dispose (package:riverpod/src/async_notifier/base.dart:471:11)
-#20     StreamProviderElement.dispose (package:riverpod/src/stream_provider/base.dart:180:11)
-#21     ProviderContainer.dispose (package:riverpod/src/framework/container.dart:634:15)
-#22     ProviderScopeState.dispose (package:flutter_riverpod/src/framework.dart:264:15)
-#23     StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6048:11)
-#24     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2124:13)
-#25     ListIterable.forEach (dart:_internal/iterable.dart:49:13)
-#26     _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2133:25)
-#27     BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3038:15)
-#28     BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3362:7)
-#29     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2562:19)
-#30     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
-#31     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
-#32     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
-#33     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2369:9)
-#35     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
-#36     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2358:27)
-#37     WidgetTester.pumpWidget.<anonymous closure> (package:flutter_test/src/widget_tester.dart:598:22)
-#39     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
-#40     WidgetTester.pumpWidget (package:flutter_test/src/widget_tester.dart:595:27)
-#41     main.<anonymous closure> (file:///home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart:51:18)
-<asynchronous suspension>
-#42     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
-<asynchronous suspension>
-#43     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
-<asynchronous suspension>
-<asynchronous suspension>
-(elided 14 frames from dart:async and package:stack_trace)
-
-Timer (duration: 0:00:00.000000, periodic: false), created:
-#0      new FakeTimer._ (package:fake_async/fake_async.dart:342:62)
-#1      FakeAsync._createTimer (package:fake_async/fake_async.dart:260:29)
-#2      FakeAsync.run.<anonymous closure> (package:fake_async/fake_async.dart:185:15)
-#6      StreamQueryStore.markAsClosed (package:drift/src/runtime/executor/stream_queries.dart:156:11)
-#7      QueryStream._onCancelOrPause (package:drift/src/runtime/executor/stream_queries.dart:305:14)
-#8      QueryStream._stream.<anonymous closure>.<anonymous closure> (package:drift/src/runtime/executor/stream_queries.dart:238:9)
-#20     FutureHandlerProviderElementMixin.runOnDispose (package:riverpod/src/async_notifier/base.dart:430:26)
-#21     ProviderElementBase.dispose (package:riverpod/src/framework/element.dart:861:5)
-#22     FutureHandlerProviderElementMixin.dispose (package:riverpod/src/async_notifier/base.dart:471:11)
-#23     StreamProviderElement.dispose (package:riverpod/src/stream_provider/base.dart:180:11)
-#24     ProviderContainer.dispose (package:riverpod/src/framework/container.dart:634:15)
-#25     ProviderScopeState.dispose (package:flutter_riverpod/src/framework.dart:264:15)
-#26     StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6048:11)
-#27     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2124:13)
-#28     ListIterable.forEach (dart:_internal/iterable.dart:49:13)
-#29     _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2133:25)
-#30     BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3038:15)
-#31     BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3362:7)
-#32     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2562:19)
-#33     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
-#34     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
-#35     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
-#36     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2369:9)
-#38     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
-#39     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2358:27)
-#40     WidgetTester.pumpWidget.<anonymous closure> (package:flutter_test/src/widget_tester.dart:598:22)
-#42     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
-#43     WidgetTester.pumpWidget (package:flutter_test/src/widget_tester.dart:595:27)
-#44     main.<anonymous closure> (file:///home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart:51:18)
-<asynchronous suspension>
-#45     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
-<asynchronous suspension>
-#46     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
-<asynchronous suspension>
-<asynchronous suspension>
-(elided 17 frames from dart:async and package:stack_trace)
-
-Timer (duration: 0:00:00.000000, periodic: false), created:
-#0      new FakeTimer._ (package:fake_async/fake_async.dart:342:62)
-#1      FakeAsync._createTimer (package:fake_async/fake_async.dart:260:29)
-#2      FakeAsync.run.<anonymous closure> (package:fake_async/fake_async.dart:185:15)
-#6      StreamQueryStore.markAsClosed (package:drift/src/runtime/executor/stream_queries.dart:156:11)
-#7      QueryStream._onCancelOrPause (package:drift/src/runtime/executor/stream_queries.dart:305:14)
-#8      QueryStream._stream.<anonymous closure>.<anonymous closure> (package:drift/src/runtime/executor/stream_queries.dart:238:9)
-#17     FutureHandlerProviderElementMixin.runOnDispose (package:riverpod/src/async_notifier/base.dart:430:26)
-#18     ProviderElementBase.dispose (package:riverpod/src/framework/element.dart:861:5)
-#19     FutureHandlerProviderElementMixin.dispose (package:riverpod/src/async_notifier/base.dart:471:11)
-#20     StreamProviderElement.dispose (package:riverpod/src/stream_provider/base.dart:180:11)
-#21     ProviderContainer.dispose (package:riverpod/src/framework/container.dart:634:15)
-#22     ProviderScopeState.dispose (package:flutter_riverpod/src/framework.dart:264:15)
-#23     StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6048:11)
-#24     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2124:13)
-#25     ListIterable.forEach (dart:_internal/iterable.dart:49:13)
-#26     _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2133:25)
-#27     BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3038:15)
-#28     BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3362:7)
-#29     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2562:19)
-#30     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
-#31     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
-#32     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
-#33     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2369:9)
-#35     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
-#36     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2358:27)
-#37     WidgetTester.pumpWidget.<anonymous closure> (package:flutter_test/src/widget_tester.dart:598:22)
-#39     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
-#40     WidgetTester.pumpWidget (package:flutter_test/src/widget_tester.dart:595:27)
-#41     main.<anonymous closure> (file:///home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart:51:18)
-<asynchronous suspension>
-#42     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
-<asynchronous suspension>
-#43     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
-<asynchronous suspension>
-<asynchronous suspension>
-(elided 14 frames from dart:async and package:stack_trace)
-
-══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
-The following assertion was thrown running invariant verifications after a test:
-A Timer is still pending even after the widget tree was disposed.
-'package:flutter_test/src/binding.dart':
-Failed assertion: line 2657 pos 12: '!timersPending'
-
-When the exception was thrown, this was the stack:
-#2      AutomatedTestWidgetsFlutterBinding._verifyInvariants (package:flutter_test/src/binding.dart:2657:12)
-#3      TestWidgetsFlutterBinding.postTest (package:flutter_test/src/binding.dart:2207:9)
-#4      AutomatedTestWidgetsFlutterBinding.postTest (package:flutter_test/src/binding.dart:2662:11)
-#6      Invoker.runTearDowns.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/invoker.dart:296:18)
-#7      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:17)
-#10     Invoker._waitForOutstandingCallbacks (package:test_api/src/backend/invoker.dart:314:5)
-#11     Invoker.runTearDowns.<anonymous closure> (package:test_api/src/backend/invoker.dart:295:9)
-#14     Invoker.runTearDowns (package:test_api/src/backend/invoker.dart:290:12)
-#15     Invoker._onRun.<anonymous closure>.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/invoker.dart:459:23)
-#16     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:17)
-#19     Invoker._waitForOutstandingCallbacks (package:test_api/src/backend/invoker.dart:314:5)
-#20     Invoker._onRun.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/invoker.dart:458:21)
-<asynchronous suspension>
-(elided 9 frames from class _AssertionError and dart:async)
-════════════════════════════════════════════════════════════════════════════════════════════════════
-00:20 +228 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options [E]
-  Test failed. See exception logs above.
-  The test description was: person menu and action chooser have the requested options
-  
-00:21 +228 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits keeps a clean ten-digit number as it is
-00:21 +229 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits strips spaces, dashes, brackets and a leading plus
-00:21 +230 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits drops a country code only when ten digits are left
-00:21 +231 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits a number that genuinely starts with 91 is not truncated
-00:21 +232 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits empty and null both mean "no number"
-00:21 +233 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation blank is valid - the number is optional
-00:21 +234 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation exactly ten digits is valid
-00:21 +235 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation one to nine digits are rejected with the supplied message
-00:21 +236 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation eleven or more digits are rejected
-00:21 +237 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation non-digits are rejected
-00:21 +238 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: the field itself typing stops at ten digits
-00:21 +239 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: the field itself letters, spaces and a plus never reach the field
-00:21 +240 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: the field itself the list is digitsOnly followed by a ten-character cap
-00:21 +241 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: in a real form a ten-digit number validates
-00:22 +242 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: in a real form a blank field validates
-00:22 +243 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: in a real form nine digits are refused and the field still holds them
-00:22 +244 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: in a real form pasting a long number is capped, not rejected
-00:22 +245 -1: loading /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart
-00:23 +245 -1: /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart: filter chips use contrasting colors in Brightness.light
-00:23 +246 -1: /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart: filter chips use contrasting colors in Brightness.dark
-00:23 +247 -1: loading /home/runner/work/Byaj/Byaj/test/services/statement_filename_test.dart
-00:24 +247 -1: /home/runner/work/Byaj/Byaj/test/services/statement_filename_test.dart: preserves Latin and Devanagari names in dated file names
-10:20 +248 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options [E]
-  TimeoutException after 0:10:00.000000: Test timed out after 10 minutes.
-  dart:isolate  _RawReceivePort._handleMessage
-  
-10:20 +248 -1: Some tests failed.
-
-Failing tests:
-  /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options
---> exit=1
-FAILED: Test (exit 1)
+00:20 +229: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits keeps a clean ten-digit number as it is
+00:20 +230: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits strips spaces, dashes, brackets and a leading plus
+00:20 +231: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits drops a country code only when ten digits are left
+00:20 +232: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits a number that genuinely starts with 91 is not truncated
+00:20 +233: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits empty and null both mean "no number"
+00:20 +234: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation blank is valid - the number is optional
+00:20 +235: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation exactly ten digits is valid
+00:20 +236: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation one to nine digits are rejected with the supplied message
+00:20 +237: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation eleven or more digits are rejected
+00:20 +238: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation non-digits are rejected
+00:20 +239: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: the field itself typing stops at ten digits
+00:20 +240: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: the field itself letters, spaces and a plus never reach the field
+00:20 +241: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: the field itself the list is digitsOnly followed by a ten-character cap
+00:20 +242: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: in a real form a ten-digit number validates
+00:21 +243: /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart: filter chips use contrasting colors in Brightness.light
+00:21 +244: /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart: filter chips use contrasting colors in Brightness.light
+00:21 +245: /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart: filter chips use contrasting colors in Brightness.light
+00:22 +246: /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart: filter chips use contrasting colors in Brightness.light
+00:22 +247: /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart: filter chips use contrasting colors in Brightness.dark
+00:22 +248: /home/runner/work/Byaj/Byaj/test/services/statement_filename_test.dart: preserves Latin and Devanagari names in dated file names
+00:22 +249: All tests passed!
+--> exit=0
 
 ===================================================================
 ### Build release APK
@@ -1199,51 +1010,123 @@ Loading local repository...
 [=====================                  ] 55% Unzipping... android-ndk-r28c/CHAN
 [=======================================] 100% Unzipping... android-ndk-r28c/CHA
 
-Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 9560 bytes (99.4% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
-Caught exception: Already watching path: /opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/packages/flutter_tools/gradle
-Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
-License for package CMake 3.22.1 accepted.
-Preparing "Install CMake 3.22.1 v.3.22.1".
-"Install CMake 3.22.1 v.3.22.1" ready.
-Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
-"Install CMake 3.22.1 v.3.22.1" complete.
-"Install CMake 3.22.1 v.3.22.1" finished.
-Running Gradle task 'assembleRelease'...                          349.9s
-✓ Built build/app/outputs/flutter-apk/app-release.apk (69.6MB)
---> exit=0
+Unhandled exception:
+By default, this package downloads a pre-compiled SQLite library.
+This failed (attepted to download https:/
+/github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.9.2/libsqlite3.arm.android.so).
+For alternatives to downloading SQLite, see https://pub.dev/documentation/sqlite3/latest/topics/hook-topic.html
+Original cause: Unexpected response code: 618 jwt:expired
+#0      PrecompiledFromGithubAssets._fetchFromSource (package:sqlite3/src/hook/compile/description.dart:334:9)
+<asynchronous suspension>
+#1      PrecompiledBinary.fetch.<anonymous closure>.<anonymous closure> (package:sqlite3/src/hook/compile/description.dart:215:9)
+<asynchronous suspension>
+
+  Building assets for package:sqlite3 failed.
+  build.dart returned with exit code: 255.
+  To reproduce run:
+  (cd /home/runner/.pub-cache/hosted/pub.dev/sqlite3-3.9.2/; /opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/bin/cache/dart-sdk/bin/dart --packages=/home/runner/work/Byaj/Byaj/.dart_tool/package_config.json /home/runner/work/Byaj/Byaj/.dart_tool/hooks_runner/sqlite3/8964f36ed8/hook.dill --config=/home/runner/work/Byaj/Byaj/.dart_tool/hooks_runner/sqlite3/8964f36ed8/input.json )
+  stderr:
+  Unhandled exception:
+By default, this package downloads a pre-compiled SQLite library.
+This failed (attepted to download https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.9.2/libsqlite3.arm.android.so).
+For alternatives to downloading SQLite, see https://pub.dev/documentation/sqlite3/latest/topics/hook-topic.html
+Original cause: Unexpected response code: 618 jwt:expired
+#0      PrecompiledFromGithubAssets._fetchFromSource (package:sqlite3/src/hook/compile/description.dart:334:9)
+<asynchronous suspension>
+#1      PrecompiledBinary.fetch.<anonymous closure>.<anonymous closure> (package:sqlite3/src/hook/compile/description.dart:215:9)
+<asynchronous suspension>
+
+  stdout:
+
+
+Target build_hooks failed: Error: Building native assets failed. See the logs for more details.
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileFlutterBuildRelease' (registered by plugin 'com.android.internal.application').
+> Process 'command '/opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/bin/flutter'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 4m 15s
+Running Gradle task 'assembleRelease'...                          256.3s
+Gradle task assembleRelease failed with exit code 1
+--> exit=1
+FAILED: Build release APK (exit 1)
 
 ===================================================================
 ### APK artifacts
 ===================================================================
--rw-r--r-- 1 runner runner 69598465 Dec  1 18:07 build/app/outputs/apk/release/app-release.apk
--rw-r--r-- 1 runner runner 69598465 Dec  1 18:07 build/app/outputs/flutter-apk/app-release.apk
 
 ===================================================================
 ### Verify the APK is a valid Android package
 ===================================================================
-APK OK: 453 entries, ABIs ['arm64-v8a', 'armeabi-v7a', 'x86_64'], 12 flutter assets
-bundled Devanagari fonts: ['assets/flutter_assets/assets/fonts/NotoSansDevanagari-Bold.ttf', 'assets/flutter_assets/assets/fonts/NotoSansDevanagari-Regular.ttf']
-size_bytes=69598465
+APK not produced at build/app/outputs/flutter-apk/app-release.apk
 
 ===================================================================
 ### Build split-per-ABI release APKs
 ===================================================================
 $ flutter build apk --release --split-per-abi
 Running Gradle task 'assembleRelease'...                        
-Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 9560 bytes (99.4% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
-Caught exception: Already watching path: /opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/packages/flutter_tools/gradle
-Running Gradle task 'assembleRelease'...                           35.8s
-✓ Built build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk (23.1MB)
-✓ Built build/app/outputs/flutter-apk/app-arm64-v8a-release.apk (24.7MB)
-✓ Built build/app/outputs/flutter-apk/app-x86_64-release.apk (26.1MB)
---> exit=0
+Unhandled exception:
+By default, this package downloads a pre-compiled SQLite library.
+This failed (attepted to download https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.9.2/libsqlite3.arm64.android.so).
+For alternatives to downloading SQLite, see https://pub.dev/documentation/sqlite3/latest/topics/hook-topic.html
+Original cause: Unexpected response code: 618 jwt:expired
+#0      PrecompiledFromGithubAssets._fetchFromSource (package:sqlite3/src/hook/compile/description.dart:334:9)
+<asynchronous suspension>
+#1      PrecompiledBinary.fetch.<anonymous closure>.<anonymous closure> (package:sqlite3/src/hook/compile/description.dart:215:9)
+<asynchronous suspension>
+
+  Building assets for package:sqlite3 failed.
+  build.dart returned with exit code: 255.
+  To reproduce run:
+  (cd /home/runner/.pub-cache/hosted/pub.dev/sqlite3-3.9.2/; /opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/bin/cache/dart-sdk/bin/dart --packages=/home/runner/work/Byaj/Byaj/.dart_tool/package_config.json /home/runner/work/Byaj/Byaj/.dart_tool/hooks_runner/sqlite3/9ac5757ca9/hook.dill --config=/home/runner/work/Byaj/Byaj/.dart_tool/hooks_runner/sqlite3/9ac5757ca9/input.json )
+  stderr:
+  Unhandled exception:
+By default, this package downloads a pre-compiled SQLite library.
+This failed (attepted to download https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.9.2/libsqlite3.arm64.android.so).
+For alternatives to downloading SQLite, see https://pub.dev/documentation/sqlite3/latest/topics/hook-topic.html
+Original cause: Unexpected response code: 618 jwt:expired
+#0      PrecompiledFromGithubAssets._fetchFromSource (package:sqlite3/src/hook/compile/description.dart:334:9)
+<asynchronous suspension>
+#1      PrecompiledBinary.fetch.<anonymous closure>.<anonymous closure> (package:sqlite3/src/hook/compile/description.dart:215:9)
+<asynchronous suspension>
+
+  stdout:
+
+
+Target build_hooks failed: Error: Building native assets failed. See the logs for more details.
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileFlutterBuildRelease' (registered by plugin 'com.android.internal.application').
+> Process 'command '/opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/bin/flutter'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 10s
+Running Gradle task 'assembleRelease'...                           10.4s
+Gradle task assembleRelease failed with exit code 1
+--> exit=1
+FAILED: Build split-per-ABI release APKs (exit 1)
 
 ===================================================================
 ### Verify the arm64-v8a split APK
 ===================================================================
-APK OK: 445 entries, ABIs ['arm64-v8a'], 12 flutter assets
-bundled Devanagari fonts: ['assets/flutter_assets/assets/fonts/NotoSansDevanagari-Bold.ttf', 'assets/flutter_assets/assets/fonts/NotoSansDevanagari-Regular.ttf']
-size_bytes=24728961
+split APK not produced at build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 
 ===================================================================
 ### Assert the merged release manifest has no INTERNET permission
