@@ -37,7 +37,9 @@ final personsStreamProvider = StreamProvider<List<PersonRow>>(
 );
 
 final loansStreamProvider = StreamProvider<List<LoanRow>>(
-  (ref) => ref.watch(repositoryProvider).watchLoans(),
+  (ref) => ref.watch(repositoryProvider).watchLoans().map(
+        (rows) => rows.where((row) => row.direction == LoanDirection.lend.wireName).toList(),
+      ),
 );
 
 final paymentsStreamProvider = StreamProvider<List<PaymentRow>>(
@@ -275,7 +277,7 @@ void refreshAfterRestore(WidgetRef ref) {
 
 // ------------------------------------------------------------- list filters
 
-enum LedgerFilter { all, lend, borrow, settled }
+enum LedgerFilter { all, active, settled }
 
 class LedgerQuery {
   const LedgerQuery({this.search = '', this.filter = LedgerFilter.all});
@@ -300,12 +302,8 @@ final visiblePersonSummariesProvider = Provider<List<PersonSummary>>((ref) {
 
   return summaries.where((summary) {
     switch (query.filter) {
-      case LedgerFilter.lend:
-        if (summary.lend.loanCount == 0) {
-          return false;
-        }
-      case LedgerFilter.borrow:
-        if (summary.borrow.loanCount == 0) {
+      case LedgerFilter.active:
+        if (summary.activeLoanCount == 0) {
           return false;
         }
       case LedgerFilter.settled:

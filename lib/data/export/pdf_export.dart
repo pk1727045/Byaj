@@ -1,12 +1,4 @@
-/// PDF statements.
-///
-/// The `pdf` package's built-in fonts (Helvetica, standard PDF-14) are
-/// WinAnsi-encoded: they contain neither the rupee sign nor any Devanagari
-/// glyph, so without an embedded fallback every name and every amount would come
-/// out as blank boxes. Both bundled Noto faces are embedded and registered as
-/// `fontFallback`, which lets Helvetica keep handling Latin while Devanagari and
-/// `U+20B9` fall through to Noto. Noto is deliberately *not* the primary font -
-/// it has no Latin letters at all.
+/// Offline PDF statements with bundled Latin and Devanagari typefaces.
 library;
 
 import 'dart:typed_data';
@@ -19,15 +11,19 @@ import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+const String _latinRegularAsset = 'assets/fonts/NotoSans-Regular.ttf';
+const String _latinBoldAsset = 'assets/fonts/NotoSans-Bold.ttf';
+
 const String _notoRegularAsset = 'assets/fonts/NotoSansDevanagari-Regular.ttf';
 const String _notoBoldAsset = 'assets/fonts/NotoSansDevanagari-Bold.ttf';
 
 /// One row of a person or loan statement.
 class StatementPerson {
-  const StatementPerson({required this.name, this.phone});
+  const StatementPerson({required this.name, this.phone, this.notes});
 
   final String name;
   final String? phone;
+  final String? notes;
 }
 
 class StatementLoan {
@@ -93,17 +89,16 @@ class PdfExporter {
     final regular = await _notoRegular();
     final bold = await _notoBold();
 
+    final latinRegular = pw.Font.ttf(await rootBundle.load(_latinRegularAsset));
+    final latinBold = pw.Font.ttf(await rootBundle.load(_latinBoldAsset));
     final document = pw.Document(
       theme: pw.ThemeData.withFont(
-        base: regular,
-        bold: bold,
-        fontFallback: [regular, bold],
+        base: latinRegular,
+        bold: latinBold,
+        fontFallback: [regular, bold, latinRegular, latinBold],
       ),
     );
 
-    final directionLabel = loan.direction == LoanDirection.lend
-        ? (locale.startsWith('hi') ? 'दिया गया' : 'LENT')
-        : (locale.startsWith('hi') ? 'लिया गया' : 'BORROWED');
     final rateLabel = loan.rateMode == RateMode.annualPercent
         ? '${_rate(loan.rateScaled)} per year'
         : '${_rate(loan.rateScaled)} per month';
@@ -170,10 +165,6 @@ class PdfExporter {
                   locale.startsWith('hi') ? 'फ़ोन' : 'Phone',
                   person.phone!,
                 ],
-              [
-                locale.startsWith('hi') ? 'दिशा' : 'Direction',
-                directionLabel,
-              ],
               [
                 locale.startsWith('hi') ? 'मूलधन' : 'Original principal',
                 _amount(loan.originalPrincipalPaise, locale),
@@ -253,18 +244,19 @@ class PdfExporter {
   static Future<Uint8List> personStatement({
     required StatementPerson person,
     required List<({StatementLoan loan, LoanSnapshot snapshot})> entries,
-    required int netPaise,
     required String locale,
     required String appTitle,
   }) async {
     final regular = await _notoRegular();
     final bold = await _notoBold();
 
+    final latinRegular = pw.Font.ttf(await rootBundle.load(_latinRegularAsset));
+    final latinBold = pw.Font.ttf(await rootBundle.load(_latinBoldAsset));
     final document = pw.Document(
       theme: pw.ThemeData.withFont(
-          base: regular,
-          bold: bold,
-          fontFallback: [regular, bold],
+          base: latinRegular,
+          bold: latinBold,
+          fontFallback: [regular, bold, latinRegular, latinBold],
         ),
     );
 
@@ -284,15 +276,12 @@ class PdfExporter {
                     const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
           pw.Divider(thickness: 1.2),
           pw.SizedBox(height: 8),
-          _totalsBox(
-            locale: locale,
-            rows: [
-              [
-                locale.startsWith('hi') ? 'शुद्ध स्थिति' : 'Net position',
-                '${netPaise < 0 ? '-' : ''}${_amount(netPaise.abs(), locale)}',
-              ],
-            ],
+          pw.Text(
+            '${locale.startsWith('hi') ? 'दिनांक' : 'Statement date'}: ${_date(DateTime.now(), locale)}',
+            style: const pw.TextStyle(fontSize: 10),
           ),
+          if (person.notes != null && person.notes!.isNotEmpty)
+            pw.Text(person.notes!, style: const pw.TextStyle(fontSize: 10)),
           pw.SizedBox(height: 14),
           for (final entry in entries) ...[
             pw.Container(
@@ -305,7 +294,7 @@ class PdfExporter {
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
                   pw.Text(
-                    '${entry.loan.direction == LoanDirection.lend ? 'LEND' : 'BORROW'} - '
+                    '#${entry.snapshot.loanId} - ${entry.loan.isSettled ? 'SETTLED' : 'ACTIVE'} - '
                     '${_date(entry.loan.startDate, locale)} - '
                     '${_rate(entry.loan.rateScaled)} '
                     '${entry.loan.rateMode == RateMode.annualPercent ? 'p.a.' : 'p.m.'}',
@@ -319,10 +308,31 @@ class PdfExporter {
                 ],
               ),
             ),
+            _kvTable(rows: [
+              ['Original principal', '₹ ${_amount(entry.loan.originalPrincipalPaise, locale)}'],
+              if (entry.loan.settledDate != null)
+                ['Settled on', _date(entry.loan.settledDate!, locale)],
+              ['Duration', '${entry.snapshot.elapsed.years} yrs ${entry.snapshot.elapsed.months} mths ${entry.snapshot.elapsed.days} days'],
+              if (entry.loan.notes != null && entry.loan.notes!.isNotEmpty)
+                ['Notes', entry.loan.notes!],
+            ]),
             pw.SizedBox(height: 6),
             _ledgerTable(snapshot: entry.snapshot, locale: locale),
             pw.SizedBox(height: 16),
           ],
+          pw.Text(locale.startsWith('hi') ? 'अब तक का कुल' : 'Total till now',
+              style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
+          pw.SizedBox(height: 6),
+          _totalsBox(locale: locale, rows: [
+            ['Date', _date(DateTime.now(), locale)],
+            ['Active loans', '${entries.where((e) => !e.loan.isSettled).length}'],
+            ['Settled loans', '${entries.where((e) => e.loan.isSettled).length}'],
+            ['Original principal given', '₹ ${_amount(entries.fold<int>(0, (a, e) => a + e.loan.originalPrincipalPaise), locale)}'],
+            ['Payments received', '₹ ${_amount(entries.fold<int>(0, (a, e) => a + e.snapshot.totalPaidPaise), locale)}'],
+            ['Active principal remaining', '₹ ${_amount(entries.where((e) => !e.loan.isSettled).fold<int>(0, (a, e) => a + e.snapshot.principalPaise), locale)}'],
+            ['Interest till now', '₹ ${_amount(entries.where((e) => !e.loan.isSettled).fold<int>(0, (a, e) => a + e.snapshot.totalInterestOwedPaise), locale)}'],
+            ['Total payable', '₹ ${_amount(entries.where((e) => !e.loan.isSettled).fold<int>(0, (a, e) => a + e.snapshot.totalPayablePaise), locale)}'],
+          ]),
         ],
       ),
     );
@@ -439,7 +449,7 @@ class PdfExporter {
       cellStyle: const pw.TextStyle(fontSize: 8.5),
       cellPadding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
       columnWidths: const {
-        0: pw.FixedColumnWidth(52),
+        0: pw.FixedColumnWidth(70),
         1: pw.FlexColumnWidth(2.2),
         2: pw.FlexColumnWidth(1),
         3: pw.FlexColumnWidth(1),

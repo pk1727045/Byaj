@@ -141,7 +141,7 @@ class LoanDetailPage extends ConsumerWidget {
     );
     await FileSharer.shareBytes(
       bytes: bytes,
-      fileName: 'byaj-loan-$loanId.pdf',
+      fileName: statementFileName(person?.name ?? '', DateTime.now()),
       mimeType: 'application/pdf',
       subject: appTitle,
     );
@@ -244,7 +244,6 @@ class LoanDetailPage extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    DirectionBadge(direction: LoanDirection.fromWire(row.direction)),
                     const SizedBox(width: 8),
                     Text(
                       rateLabel(row.rateScaled, row.rateMode),
@@ -467,6 +466,7 @@ class _PaymentTile extends ConsumerWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final repository = ref.read(repositoryProvider);
     final today = ref.read(todayProvider);
+    final eventColor = ByajPalette.of(context).eventColor(LogType.paymentAdded);
 
     return LedgerCard(
       onTap: isSettled
@@ -495,6 +495,7 @@ class _PaymentTile extends ConsumerWidget {
                 MoneyText(
                   payment.amountPaise,
                   locale: locale,
+                  color: eventColor,
                   style: ByajTypography.amountSmall,
                 ),
                 Text(

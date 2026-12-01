@@ -6,6 +6,18 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+/// A safe, Unicode-preserving file name shared by all statement exports.
+String statementFileName(String name, DateTime createdAt) {
+  final cleaned = name
+      .replaceAll(RegExp(r'[^\p{L}\p{M}\p{N}\s_-]', unicode: true), '')
+      .replaceAll(RegExp(r'[\s_-]+', unicode: true), '_')
+      .replaceAll(RegExp(r'^_+|_+$'), '');
+  final day = createdAt.day.toString().padLeft(2, '0');
+  final month = createdAt.month.toString().padLeft(2, '0');
+  final year = createdAt.year.toString().padLeft(4, '0');
+  return 'byaj_${cleaned.isEmpty ? 'statement' : cleaned}_${day}-${month}-$year.pdf';
+}
+
 /// Shares generated files (PDF statement, CSV, JSON backup) through the Android
 /// share sheet, which is what makes "send to WhatsApp" work without any network
 /// permission in this app - WhatsApp itself does the sending.

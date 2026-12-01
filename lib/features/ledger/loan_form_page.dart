@@ -56,7 +56,6 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
   bool _loaded = false;
   bool _creatingNewPerson = true;
   int? _selectedPersonId;
-  LoanDirection _direction = LoanDirection.lend;
   DateTime _startDate = dateOnlyFrom(DateTime.now());
   RateMode _rateMode = RateMode.monthlyRupees;
   RoundingMode _rounding = RoundingMode.none;
@@ -99,7 +98,6 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
         _amountController.text =
             formatRupeeInput(paiseToInputString(loan.originalPrincipalPaise));
         _rateController.text = rateToInputString(spec.interest.rateScaled);
-        _direction = spec.direction;
         _startDate = spec.startDate;
         _rateMode = spec.interest.rateMode;
         _rounding = spec.rounding;
@@ -198,7 +196,7 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
       if (widget.loanId == null) {
         await repository.createLoan(
           personId: personId,
-          direction: _direction,
+          direction: LoanDirection.lend,
           originalPrincipalPaise: amountPaise,
           startDate: _startDate,
           interest: interest,
@@ -209,7 +207,7 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
       } else {
         await repository.editLoan(
           loanId: widget.loanId!,
-          direction: _direction,
+          direction: LoanDirection.lend,
           originalPrincipalPaise: amountPaise,
           startDate: _startDate,
           interest: interest,
@@ -337,24 +335,6 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
                           setState(() => _selectedPersonId = value),
                     ),
                   ],
-                  const SizedBox(height: 12),
-                  SegmentedButton<LoanDirection>(
-                    segments: [
-                      ButtonSegment(
-                        value: LoanDirection.lend,
-                        label: Text(l10n.lend),
-                        icon: const Icon(Icons.arrow_upward),
-                      ),
-                      ButtonSegment(
-                        value: LoanDirection.borrow,
-                        label: Text(l10n.borrow),
-                        icon: const Icon(Icons.arrow_downward),
-                      ),
-                    ],
-                    selected: {_direction},
-                    onSelectionChanged: (selection) =>
-                        setState(() => _direction = selection.first),
-                  ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _amountController,

@@ -34,7 +34,6 @@ String historyCsv(List<TransactionLogRow> logs) {
       'Person',
       'Person ID',
       'Loan ID',
-      'Direction',
       'Event',
       'Amount (rupees)',
       'Principal before (rupees)',
@@ -44,14 +43,13 @@ String historyCsv(List<TransactionLogRow> logs) {
       'Note',
     ]),
   );
-  for (final log in logs) {
+  for (final log in logs.where((row) => row.direction == 'LEND')) {
     buffer.writeln(
       _row([
         log.timestampMs,
         log.personNameSnapshot,
         log.personId,
         log.loanId,
-        log.direction,
         log.type,
         paiseToPlainString(log.amountPaise),
         paiseToPlainString(log.beforePrincipalPaise),

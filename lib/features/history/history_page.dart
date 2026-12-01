@@ -266,9 +266,8 @@ class LogTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final direction = LoanDirection.fromWire(log.direction);
     final palette = ByajPalette.of(context);
-    final color = direction == LoanDirection.lend ? palette.lend : palette.borrow;
+    final color = palette.eventColor(LogType.fromWire(log.type));
 
     return LedgerCard(
       child: Row(
@@ -305,7 +304,7 @@ class LogTile extends StatelessWidget {
                 Text(
                   '${typeLabel(LogType.fromWire(log.type), l10n)} \u00b7 '
                   '${formatTimestamp(DateTime.fromMillisecondsSinceEpoch(log.timestampMs, isUtc: true), locale: locale)}',
-                  style: ByajTypography.caption,
+                  style: ByajTypography.caption.copyWith(color: color),
                 ),
                 const SizedBox(height: 2),
                 Text(

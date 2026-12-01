@@ -12,6 +12,7 @@
 //    so Light and Dark are equally legible by construction.
 
 import 'package:flutter/material.dart';
+import 'package:byaj_book/domain/enums.dart';
 
 /// The semantic colour set, resolved per brightness.
 ///
@@ -94,6 +95,20 @@ class ByajPalette {
 
   static ByajPalette of(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? dark : light;
+
+  /// Semantic transaction colors shared by every history view.
+  Color eventColor(LogType type) => switch (type) {
+        LogType.loanCreated => borrow,
+        LogType.paymentAdded => lend,
+        LogType.loanSettled => neutral,
+        LogType.loanEdited || LogType.paymentEdited => warning,
+        LogType.loanReopened => identical(this, dark)
+            ? const Color(0xFF80D4F1)
+            : const Color(0xFF006784),
+        LogType.loanDeleted || LogType.paymentDeleted => identical(this, dark)
+            ? const Color(0xFFFFA392)
+            : const Color(0xFF9C3029),
+      };
 
   /// Green when the user is owed money, red when they owe, neutral at zero.
   Color net(int netPaise) {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../ui/theme.dart';
+import '../../ui/format.dart';
 import '../../ui/widgets.dart';
 import 'loan_form_page.dart';
 import 'payment_form_page.dart';
@@ -105,8 +106,7 @@ class LedgerPage extends ConsumerWidget {
                           child: FilterChip(
                             label: Text(switch (filter) {
                               LedgerFilter.all => l10n.filterAll,
-                              LedgerFilter.lend => l10n.filterLend,
-                              LedgerFilter.borrow => l10n.filterBorrow,
+                              LedgerFilter.active => l10n.active,
                               LedgerFilter.settled => l10n.filterSettled,
                             }),
                             selected: query.filter == filter,
@@ -131,46 +131,16 @@ class LedgerPage extends ConsumerWidget {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: SummaryCard(
-                    title: l10n.totalLent,
-                    amountPaise: home.lent.finalPaise,
-                    locale: locale,
-                    accent: palette.lend,
-                    icon: Icons.arrow_upward,
-                    subtitle: l10n.loansCount(home.lent.loanCount),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: SummaryCard(
-                    title: l10n.totalBorrowed,
-                    amountPaise: home.borrowed.finalPaise,
-                    locale: locale,
-                    accent: palette.borrow,
-                    icon: Icons.arrow_downward,
-                    subtitle: l10n.loansCount(home.borrowed.loanCount),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             child: SummaryCard(
-              title: l10n.netPosition,
-              amountPaise: home.netPaise.abs(),
+              title: l10n.totalLent,
+              amountPaise: home.lent.finalPaise,
               locale: locale,
-              accent: palette.net(home.netPaise),
-              icon: home.isNetBorrowed
-                  ? Icons.arrow_downward
-                  : Icons.arrow_upward,
-              subtitle: home.netPaise == 0
-                  ? l10n.netClear
-                  : (home.isNetBorrowed ? l10n.netYouOwe : l10n.netToYou),
+              accent: palette.lend,
+              icon: Icons.arrow_upward,
+              subtitle: '${l10n.loansCount(home.lent.loanCount)} · '
+                  '${l10n.principal}: ${formatMoney(home.lent.principalPaise, locale: locale)} · '
+                  '${l10n.totalInterest}: ${formatMoney(home.lent.interestPaise, locale: locale)}',
             ),
           ),
           if (computation.invalid.isNotEmpty)
@@ -231,7 +201,7 @@ class _PersonTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final palette = ByajPalette.of(context);
-    final accent = palette.net(summary.netPaise);
+    final accent = palette.lend;
 
     return LedgerCard(
       onTap: () => Navigator.push(
@@ -267,7 +237,7 @@ class _PersonTile extends ConsumerWidget {
                       summary.settledLoanCount > 0 && summary.activeLoanCount == 0
                           ? l10n.settled
                           : l10n.loansCount(
-                              summary.activeLoanCount + summary.settledLoanCount,
+                              summary.activeLoanCount,
                             ),
                       style: ByajTypography.caption,
                     ),
@@ -278,86 +248,13 @@ class _PersonTile extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   MoneyText(
-                    summary.netPaise.abs(),
+                    summary.lend.finalPaise,
                     locale: locale,
                     color: accent,
-                  ),
-                  Text(
-                    summary.netPaise == 0
-                        ? l10n.netClear
-                        : (summary.isNetBorrowed
-                            ? l10n.netYouOwe
-                            : l10n.netToYou),
-                    style: ByajTypography.caption,
                   ),
                 ],
               ),
             ],
-          ),
-          if (summary.lend.loanCount > 0 || summary.borrow.loanCount > 0) ...[
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                if (summary.lend.loanCount > 0)
-                  Expanded(
-                    child: _MiniStat(
-                      label: l10n.lend,
-                      paise: summary.lend.finalPaise,
-                      locale: locale,
-                      color: palette.lend,
-                    ),
-                  ),
-                if (summary.borrow.loanCount > 0)
-                  Expanded(
-                    child: _MiniStat(
-                      label: l10n.borrow,
-                      paise: summary.borrow.finalPaise,
-                      locale: locale,
-                      color: palette.borrow,
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _MiniStat extends StatelessWidget {
-  const _MiniStat({
-    required this.label,
-    required this.paise,
-    required this.locale,
-    required this.color,
-  });
-
-  final String label;
-  final int paise;
-  final String locale;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(right: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label,
-              style: ByajTypography.caption.copyWith(color: color)),
-          const SizedBox(width: 6),
-          MoneyText(
-            paise,
-            locale: locale,
-            decimals: false,
-            style: ByajTypography.amountSmall.copyWith(color: color),
           ),
         ],
       ),

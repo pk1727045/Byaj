@@ -80,7 +80,6 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
     required PersonRow person,
     required List<LoanRow> loans,
     required Map<int, LoanSnapshot> snapshots,
-    required int netPaise,
     required String locale,
     required String appTitle,
   }) async {
@@ -99,15 +98,14 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
     }
     try {
       final bytes = await PdfExporter.personStatement(
-        person: StatementPerson(name: person.name, phone: person.phone),
+        person: StatementPerson(name: person.name, phone: person.phone, notes: person.notes),
         entries: entries,
-        netPaise: netPaise,
         locale: locale,
         appTitle: appTitle,
       );
       await FileSharer.shareBytes(
         bytes: bytes,
-        fileName: 'byaj-${person.name.replaceAll(RegExp(r'[^A-Za-z0-9]'), '-')}.pdf',
+        fileName: statementFileName(person.name, DateTime.now()),
         mimeType: 'application/pdf',
         subject: appTitle,
       );
@@ -144,7 +142,6 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
     final phone = person.phone;
     final canCall = ContactHandoff.telUri(phone) != null;
     final canWhatsApp = ContactHandoff.whatsappUri(phone) != null;
-    final net = summary?.netPaise ?? 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -157,7 +154,6 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
               person: person,
               loans: loans,
               snapshots: computation.snapshots,
-              netPaise: net,
               locale: locale,
               appTitle: l10n.appTitle,
             ),
@@ -226,7 +222,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
                     child: Text(l10n.noPhone, style: ByajTypography.caption),
                   ),
                 _DirectionBlock(
-                  title: l10n.lend,
+                  title: l10n.totalPayable,
                   total: summary?.lend ?? DirectionTotal.zero,
                   locale: locale,
                   color: palette.lend,
@@ -234,25 +230,6 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
                   principalLabel: l10n.principal,
                   interestLabel: l10n.totalInterest,
                   finalLabel: l10n.totalPayable,
-                ),
-                _DirectionBlock(
-                  title: l10n.borrow,
-                  total: summary?.borrow ?? DirectionTotal.zero,
-                  locale: locale,
-                  color: palette.borrow,
-                  isLend: false,
-                  principalLabel: l10n.principal,
-                  interestLabel: l10n.totalInterest,
-                  finalLabel: l10n.totalPayable,
-                ),
-                SummaryCard(
-                  title: l10n.netPosition,
-                  amountPaise: net.abs(),
-                  locale: locale,
-                  accent: palette.net(net),
-                  subtitle: net == 0
-                      ? l10n.netClear
-                      : (net < 0 ? l10n.netYouOwe : l10n.netToYou),
                 ),
               ],
             ),
@@ -434,9 +411,7 @@ class LoanTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final palette = ByajPalette.of(context);
-    final direction = LoanDirection.fromWire(row.direction);
-    final color =
-        direction == LoanDirection.lend ? palette.lend : palette.borrow;
+    final color = palette.lend;
     final isActive = row.status != LoanStatus.settled.wireName;
 
     return LedgerCard(
@@ -449,8 +424,6 @@ class LoanTile extends ConsumerWidget {
         children: [
           Row(
             children: [
-              DirectionBadge(direction: direction, compact: true),
-              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   rateLabel(row.rateScaled, row.rateMode),

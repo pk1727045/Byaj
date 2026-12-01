@@ -71,8 +71,8 @@ flutter:
   # Bundled locally (never google_fonts - the app must work in airplane mode).
   # NotoSansDevanagari carries Devanagari (U+0900..U+097F) AND the Indian Rupee
   # sign (U+20B9); ASCII digits are included but Latin letters are NOT, so this
-  # family is used as a *fallback* behind Roboto for UI text and as `fontFallback`
-  # behind Helvetica in generated PDFs. See lib/ui/theme.dart and lib/data/export/.
+  # family is used as a fallback behind Roboto for UI text. PDFs embed the
+  # Latin Noto Sans assets alongside these Devanagari faces.
   fonts:
     - family: NotoSansDevanagari
       fonts:
