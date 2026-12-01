@@ -48,6 +48,17 @@ class StatementLoan {
   final String? notes;
 }
 
+/// A human-readable, dated history event for a person statement.
+class StatementEvent {
+  const StatementEvent({required this.date, required this.type,
+    required this.label, required this.amountPaise, this.note});
+  final DateTime date;
+  final LogType type;
+  final String label;
+  final int amountPaise;
+  final String? note;
+}
+
 class PdfExporter {
   const PdfExporter._();
 
@@ -65,7 +76,7 @@ class PdfExporter {
       formatMoneyBare(paise, locale: locale);
 
   static String _date(DateTime date, String locale) =>
-      DateFormat('dd/MM/yyyy', locale).format(date);
+      DateFormat('dd/MM/yyyy', 'en').format(date);
 
   /// `2%` / `1.25%` from the 4-decimal scaled rate, using integer arithmetic.
   static String _rate(int rateScaled) {
@@ -244,6 +255,7 @@ class PdfExporter {
   static Future<Uint8List> personStatement({
     required StatementPerson person,
     required List<({StatementLoan loan, LoanSnapshot snapshot})> entries,
+    List<StatementEvent> events = const [],
     required String locale,
     required String appTitle,
   }) async {
@@ -265,9 +277,18 @@ class PdfExporter {
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.fromLTRB(28, 28, 28, 32),
         build: (context) => [
-          pw.Text(appTitle,
-              style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
-          pw.SizedBox(height: 4),
+          pw.Container(
+            width: double.infinity,
+            padding: const pw.EdgeInsets.all(12),
+            decoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFF0B6E4F)),
+            child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              pw.Text(appTitle, style: pw.TextStyle(fontSize: 20,
+                  color: PdfColors.white, fontWeight: pw.FontWeight.bold)),
+              pw.Text(locale.startsWith('hi') ? 'खाता विवरण' : 'Person statement',
+                  style: const pw.TextStyle(color: PdfColors.white, fontSize: 10)),
+            ]),
+          ),
+          pw.SizedBox(height: 8),
           pw.Text(person.name,
               style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
           if (person.phone != null)
@@ -320,6 +341,26 @@ class PdfExporter {
             _ledgerTable(snapshot: entry.snapshot, locale: locale),
             pw.SizedBox(height: 16),
           ],
+          if (events.isNotEmpty) ...[
+            pw.Text(locale.startsWith('hi') ? 'लेनदेन इतिहास' : 'Transaction history',
+                style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(height: 6),
+            for (final event in events)
+              pw.Container(
+                padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: const pw.BoxDecoration(color: PdfColors.grey100),
+                child: pw.Row(children: [
+                  pw.SizedBox(width: 80, child: pw.Text(_date(event.date, locale),
+                      style: const pw.TextStyle(fontSize: 9))),
+                  pw.Expanded(child: pw.Text(
+                      event.note == null || event.note!.isEmpty ? event.label : '${event.label} — ${event.note}',
+                      style: pw.TextStyle(fontSize: 9, color: _eventColor(event.type)))),
+                  pw.Text('₹ ${_amount(event.amountPaise, locale)}',
+                      style: pw.TextStyle(fontSize: 9, color: _eventColor(event.type))),
+                ]),
+              ),
+            pw.SizedBox(height: 12),
+          ],
           pw.Text(locale.startsWith('hi') ? 'अब तक का कुल' : 'Total till now',
               style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 6),
@@ -339,6 +380,15 @@ class PdfExporter {
 
     return document.save();
   }
+
+  static PdfColor _eventColor(LogType type) => switch (type) {
+        LogType.loanCreated => PdfColors.red900,
+        LogType.paymentAdded => PdfColors.green900,
+        LogType.loanSettled => PdfColors.grey700,
+        LogType.loanEdited || LogType.paymentEdited => PdfColors.orange900,
+        LogType.loanReopened => PdfColors.blue900,
+        LogType.loanDeleted || LogType.paymentDeleted => PdfColors.red800,
+      };
 
   // ------------------------------------------------------------- fragments
 

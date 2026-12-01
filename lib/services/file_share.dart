@@ -15,7 +15,7 @@ String statementFileName(String name, DateTime createdAt) {
   final day = createdAt.day.toString().padLeft(2, '0');
   final month = createdAt.month.toString().padLeft(2, '0');
   final year = createdAt.year.toString().padLeft(4, '0');
-  return 'byaj_${cleaned.isEmpty ? 'statement' : cleaned}_${day}-${month}-$year.pdf';
+  return 'byaj_${cleaned.isEmpty ? 'statement' : cleaned}_$day-$month-$year.pdf';
 }
 
 /// Shares generated files (PDF statement, CSV, JSON backup) through the Android

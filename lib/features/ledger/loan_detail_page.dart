@@ -302,9 +302,7 @@ class LoanDetailPage extends ConsumerWidget {
                   label: l10n.totalPayable,
                   value: formatMoney(snapshot.totalPayablePaise, locale: locale),
                   emphasize: true,
-                  valueColor: row.direction == LoanDirection.lend.wireName
-                      ? palette.lend
-                      : palette.borrow,
+                  valueColor: palette.lend,
                 ),
                 if (snapshot.hasOverpayment) ...[
                   const SizedBox(height: 8),

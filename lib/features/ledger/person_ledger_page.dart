@@ -80,6 +80,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
     required PersonRow person,
     required List<LoanRow> loans,
     required Map<int, LoanSnapshot> snapshots,
+    required List<TransactionLogRow> logs,
     required String locale,
     required String appTitle,
   }) async {
@@ -100,6 +101,17 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
       final bytes = await PdfExporter.personStatement(
         person: StatementPerson(name: person.name, phone: person.phone, notes: person.notes),
         entries: entries,
+        events: [
+          for (final log in logs.reversed)
+            if (log.direction == LoanDirection.lend.wireName)
+              StatementEvent(
+                date: DateTime.fromMillisecondsSinceEpoch(log.timestampMs, isUtc: true).toLocal(),
+                type: LogType.fromWire(log.type),
+                label: LogTile.typeLabel(LogType.fromWire(log.type), l10n),
+                amountPaise: log.amountPaise,
+                note: log.note,
+              ),
+        ],
         locale: locale,
         appTitle: appTitle,
       );
@@ -154,6 +166,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
               person: person,
               loans: loans,
               snapshots: computation.snapshots,
+              logs: logs.where((log) => log.personId == widget.personId).toList(),
               locale: locale,
               appTitle: l10n.appTitle,
             ),

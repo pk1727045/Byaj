@@ -436,10 +436,6 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
 
 /// Loan label used only in the second selector, after a person is chosen.
 String loanOptionLabel(LoanRow row, String locale) {
-  final direction = row.direction == LoanDirection.lend.wireName
-      ? LoanDirection.lend
-      : LoanDirection.borrow;
-  return '${direction == LoanDirection.lend ? 'LEND' : 'BORROW'} - '
-      '${formatDate(parseDateKey(row.startDate), locale: locale)} - '
+  return '${formatDate(parseDateKey(row.startDate), locale: locale)} - '
       '${formatMoney(row.originalPrincipalPaise, locale: locale, decimals: false)}';
 }

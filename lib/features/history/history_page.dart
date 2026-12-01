@@ -23,6 +23,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   String _search = '';
   int? _personId;
   LogType? _type;
+  DateTimeRange? _dateRange;
 
   /// Deletes one audit row.
   ///
@@ -123,6 +124,13 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       if (_type != null && log.type != _type!.wireName) {
         return false;
       }
+      if (_dateRange != null) {
+        final date = DateTime.fromMillisecondsSinceEpoch(log.timestampMs, isUtc: true).toLocal();
+        final day = DateTime(date.year, date.month, date.day);
+        if (day.isBefore(_dateRange!.start) || day.isAfter(_dateRange!.end)) {
+          return false;
+        }
+      }
       if (needle.isEmpty) {
         return true;
       }
@@ -209,11 +217,30 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                           for (final type in LogType.values)
                             DropdownMenuItem<LogType?>(
                               value: type,
-                              child: Text(type.wireName),
+                              child: Text(LogTile.typeLabel(type, l10n)),
                             ),
                         ],
                         onChanged: (value) => setState(() => _type = value),
                       ),
+                      const SizedBox(width: 8),
+                      TextButton.icon(
+                        icon: const Icon(Icons.date_range),
+                        label: Text(_dateRange == null ? l10n.historyDateRange :
+                            '${formatDate(_dateRange!.start, locale: locale)} – ${formatDate(_dateRange!.end, locale: locale)}'),
+                        onPressed: () async {
+                          final range = await showDateRangePicker(
+                            context: context,
+                            firstDate: DateTime(1900),
+                            lastDate: DateTime(2200),
+                            initialDateRange: _dateRange,
+                          );
+                          if (range != null && mounted) setState(() => _dateRange = range);
+                        },
+                      ),
+                      if (_dateRange != null)
+                        IconButton(tooltip: l10n.clearDateRange,
+                            onPressed: () => setState(() => _dateRange = null),
+                            icon: const Icon(Icons.close)),
                     ],
                   ),
                 ),

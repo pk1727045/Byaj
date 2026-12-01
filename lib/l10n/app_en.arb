@@ -382,5 +382,8 @@
   "phoneHint": "10-digit mobile number",
   "errorPhoneLength": "Enter a 10-digit mobile number",
   "noPinSet": "No PIN is set",
-  "setPinFirst": "Set a PIN before allowing biometric unlock"
+  "setPinFirst": "Set a PIN before allowing biometric unlock",
+  "historyDateRange": "Date range",
+  "clearDateRange": "Clear date range",
+  "totalTillNow": "Total till now"
 }
