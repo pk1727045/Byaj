@@ -8,6 +8,8 @@ import 'package:byaj_book/l10n/app_localizations.dart';
 import 'package:byaj_book/services/contact_handoff.dart';
 import 'package:byaj_book/services/file_share.dart';
 import 'package:byaj_book/state/providers.dart';
+import 'package:byaj_book/state/lock_controller.dart';
+import 'package:byaj_book/ui/phone_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -76,6 +78,73 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
     }
   }
 
+  Future<void> _editProfile(PersonRow person) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final repository = ref.read(repositoryProvider);
+    final name = TextEditingController(text: person.name);
+    final phone = TextEditingController(text: normalizePhoneDigits(person.phone));
+    final notes = TextEditingController(text: person.notes ?? '');
+    final formKey = GlobalKey<FormState>();
+    try {
+      final saved = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.editProfile),
+          content: Form(
+            key: formKey,
+            child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextFormField(controller: name, decoration: InputDecoration(labelText: l10n.personName),
+                  validator: (value) => (value ?? '').trim().isEmpty ? l10n.errorPersonNameEmpty : null),
+              TextFormField(controller: phone, decoration: InputDecoration(labelText: l10n.phone),
+                  keyboardType: TextInputType.phone, inputFormatters: phoneFormatters(),
+                  validator: (value) => phoneValidationError(value, errorMessage: l10n.errorPhoneLength)),
+              TextFormField(controller: notes, decoration: InputDecoration(labelText: l10n.notes), maxLines: 2),
+            ])),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.cancel)),
+            FilledButton(onPressed: () {
+              if (formKey.currentState!.validate()) Navigator.pop(dialogContext, true);
+            }, child: Text(l10n.save)),
+          ],
+        ),
+      );
+      if (saved == true) {
+        await repository.updatePerson(personId: person.id, name: name.text, phone: phone.text, notes: notes.text);
+      }
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorUnknown)));
+    } finally {
+      name.dispose();
+      phone.dispose();
+      notes.dispose();
+    }
+  }
+
+  void _chooseAction(List<LoanRow> active) {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet<void>(context: context, builder: (sheetContext) => SafeArea(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ListTile(leading: const Icon(Icons.account_balance_wallet_outlined), title: Text(l10n.addLoan),
+          onTap: () {
+            Navigator.pop(sheetContext);
+            Navigator.push(context, MaterialPageRoute<void>(
+              builder: (_) => LoanFormPage(personId: widget.personId)));
+          }),
+        ListTile(leading: const Icon(Icons.payments_outlined), title: Text(l10n.addPayment),
+          onTap: () {
+            Navigator.pop(sheetContext);
+            if (active.isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.noActivePersonLoans)));
+            } else {
+              _addPayment(active.first.id);
+            }
+          }),
+      ]),
+    ));
+  }
+
   Future<void> _shareStatement({
     required PersonRow person,
     required List<LoanRow> loans,
@@ -86,6 +155,19 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
   }) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
+    final lock = ref.read(lockControllerProvider.notifier);
+    final normalized = normalizePhoneDigits(person.phone);
+    final number = normalized.length == 10 ? '91$normalized' : null;
+    final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+      title: Text(l10n.shareWhatsapp),
+      content: Text('${l10n.shareStatementConfirm(person.name)}\n\n${number == null ? l10n.sharePickContact : normalized}'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.cancel)),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(l10n.shareWhatsapp)),
+      ],
+    ));
+    if (confirmed != true) return;
+    lock.beginHandoff();
     final entries = <({StatementLoan loan, LoanSnapshot snapshot})>[];
     for (final row in loans) {
       final snapshot = snapshots[row.id];
@@ -115,14 +197,16 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
         locale: locale,
         appTitle: appTitle,
       );
-      await FileSharer.shareBytes(
+      await FileSharer.shareWhatsAppPdf(
         bytes: bytes,
         fileName: statementFileName(person.name, DateTime.now()),
-        mimeType: 'application/pdf',
+        number: number,
         subject: appTitle,
       );
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.errorUnknown)));
+    } finally {
+      lock.endHandoff();
     }
   }
 
@@ -153,39 +237,21 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
         logs.where((log) => log.personId == widget.personId).take(30).toList();
     final phone = person.phone;
     final canCall = ContactHandoff.telUri(phone) != null;
-    final canWhatsApp = ContactHandoff.whatsappUri(phone) != null;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(person.name),
         actions: [
-          IconButton(
-            tooltip: l10n.sharePersonStatement,
-            icon: const Icon(Icons.picture_as_pdf_outlined),
-            onPressed: () => _shareStatement(
-              person: person,
-              loans: loans,
-              snapshots: computation.snapshots,
-              logs: logs.where((log) => log.personId == widget.personId).toList(),
-              locale: locale,
-              appTitle: l10n.appTitle,
-            ),
-          ),
           PopupMenuButton<String>(
             onSelected: (value) {
               if (value == 'delete') {
                 _confirmDelete(person);
-              } else if (value == 'addLoan') {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => LoanFormPage(personId: widget.personId),
-                  ),
-                );
+              } else if (value == 'edit') {
+                _editProfile(person);
               }
             },
             itemBuilder: (menuContext) => [
-              PopupMenuItem(value: 'addLoan', child: Text(l10n.addLoan)),
+              PopupMenuItem(value: 'edit', child: Text(l10n.editProfile)),
               PopupMenuItem(value: 'delete', child: Text(l10n.deletePerson)),
             ],
           ),
@@ -193,7 +259,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'person-${widget.personId}',
-        onPressed: () => _addPayment(active.isNotEmpty ? active.first.id : null),
+        onPressed: () => _chooseAction(active),
         child: const Icon(Icons.add),
       ),
       body: ListView(
@@ -203,37 +269,21 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
             padding: const EdgeInsets.all(12),
             child: Column(
               children: [
-                if (phone != null && phone.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed:
-                                canCall ? () => ContactHandoff.call(phone) : null,
-                            icon: const Icon(Icons.call, size: 18),
-                            label: Text(l10n.call),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: canWhatsApp
-                                ? () => ContactHandoff.openWhatsApp(phone)
-                                : null,
-                            icon: const Icon(Icons.chat_outlined, size: 18),
-                            label: Text(l10n.whatsapp),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                else
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(l10n.noPhone, style: ByajTypography.caption),
-                  ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(children: [
+                    Expanded(child: OutlinedButton.icon(
+                      onPressed: canCall ? () => ContactHandoff.call(phone) : null,
+                      icon: const Icon(Icons.call, size: 18), label: Text(l10n.call))),
+                    const SizedBox(width: 8),
+                    Expanded(child: OutlinedButton.icon(
+                      onPressed: () => _shareStatement(
+                        person: person, loans: loans, snapshots: computation.snapshots,
+                        logs: logs.where((log) => log.personId == widget.personId).toList(),
+                        locale: locale, appTitle: l10n.appTitle),
+                      icon: const Icon(Icons.chat_outlined, size: 18), label: Text(l10n.whatsapp))),
+                  ]),
+                ),
                 _DirectionBlock(
                   title: l10n.totalPayable,
                   total: summary?.lend ?? DirectionTotal.zero,

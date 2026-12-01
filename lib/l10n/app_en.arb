@@ -160,7 +160,7 @@
   "allPeople": "All people",
   "allTypes": "All events",
   "noHistory": "No activity yet",
-  "postBalances": "Principal ₹{principal} · Pending ₹{pending}",
+  "postBalances": "Principal {principal} · Pending {pending}",
   "@postBalances": {
     "placeholders": {
       "principal": {
@@ -385,5 +385,26 @@
   "setPinFirst": "Set a PIN before allowing biometric unlock",
   "historyDateRange": "Date range",
   "clearDateRange": "Clear date range",
-  "totalTillNow": "Total till now"
+  "totalTillNow": "Total till now",
+  "editProfile": "Edit profile",
+  "shareStatementConfirm": "Share full PDF statement for {name} on WhatsApp?",
+  "@shareStatementConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareWhatsapp": "Share on WhatsApp",
+  "sharePickContact": "Choose a contact in the share sheet.",
+  "noActivePersonLoans": "No active loans for this person",
+  "sortPeople": "Sort people",
+  "sortNameAsc": "Name (A–Z)",
+  "sortNameDesc": "Name (Z–A)",
+  "sortDateNewest": "Date given (newest first)",
+  "sortDateOldest": "Date given (oldest first)",
+  "sortPayableHigh": "Payable (high to low)",
+  "sortPayableLow": "Payable (low to high)",
+  "sortPrincipalHigh": "Principal (high to low)",
+  "sortPrincipalLow": "Principal (low to high)"
 }

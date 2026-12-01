@@ -180,69 +180,57 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                 const SizedBox(height: 8),
                 SizedBox(
                   height: 36,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      DropdownButton<int?>(
-                        value: _personId,
-                        hint: Text(l10n.allPeople),
-                        underline: const SizedBox.shrink(),
-                        items: [
-                          DropdownMenuItem<int?>(
-                            value: null,
-                            child: Text(l10n.allPeople),
-                          ),
-                          for (final person in persons.values)
-                            DropdownMenuItem<int?>(
-                              value: person.id,
-                              child: Text(
-                                person.name,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                        ],
-                        onChanged: (value) =>
-                            setState(() => _personId = value),
-                      ),
-                      const SizedBox(width: 8),
-                      DropdownButton<LogType?>(
-                        value: _type,
-                        hint: Text(l10n.allTypes),
-                        underline: const SizedBox.shrink(),
-                        items: [
-                          DropdownMenuItem<LogType?>(
-                            value: null,
-                            child: Text(l10n.allTypes),
-                          ),
-                          for (final type in LogType.values)
-                            DropdownMenuItem<LogType?>(
-                              value: type,
-                              child: Text(LogTile.typeLabel(type, l10n)),
-                            ),
-                        ],
-                        onChanged: (value) => setState(() => _type = value),
-                      ),
-                      const SizedBox(width: 8),
-                      TextButton.icon(
-                        icon: const Icon(Icons.date_range),
-                        label: Text(_dateRange == null ? l10n.historyDateRange :
-                            '${formatDate(_dateRange!.start, locale: locale)} – ${formatDate(_dateRange!.end, locale: locale)}'),
+                  child: Row(children: [
+                    Expanded(child: DropdownButton<int?>(
+                      isExpanded: true,
+                      value: _personId,
+                      hint: Text(l10n.allPeople, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      underline: const SizedBox.shrink(),
+                      items: [
+                        DropdownMenuItem<int?>(value: null, child: Text(l10n.allPeople, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        for (final person in persons.values)
+                          DropdownMenuItem<int?>(value: person.id, child: Text(person.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      ],
+                      onChanged: (value) => setState(() => _personId = value),
+                    )),
+                    const SizedBox(width: 6),
+                    Expanded(child: DropdownButton<LogType?>(
+                      isExpanded: true,
+                      value: _type,
+                      hint: Text(l10n.allTypes, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      underline: const SizedBox.shrink(),
+                      items: [
+                        DropdownMenuItem<LogType?>(value: null, child: Text(l10n.allTypes, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        for (final type in LogType.values)
+                          DropdownMenuItem<LogType?>(value: type, child: Text(LogTile.typeLabel(type, l10n), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      ],
+                      onChanged: (value) => setState(() => _type = value),
+                    )),
+                    const SizedBox(width: 6),
+                    Expanded(child: Row(children: [
+                      Expanded(child: TextButton(
+                        style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: Size.zero),
                         onPressed: () async {
                           final range = await showDateRangePicker(
-                            context: context,
-                            firstDate: DateTime(1900),
-                            lastDate: DateTime(2200),
-                            initialDateRange: _dateRange,
-                          );
+                            context: context, firstDate: DateTime(1900), lastDate: DateTime(2200), initialDateRange: _dateRange);
                           if (range != null && mounted) setState(() => _dateRange = range);
                         },
-                      ),
+                        child: Row(children: [
+                          const Icon(Icons.date_range, size: 16),
+                          const SizedBox(width: 3),
+                          Expanded(child: Text(_dateRange == null ? l10n.historyDateRange :
+                              '${_dateRange!.start.day.toString().padLeft(2, '0')}/${_dateRange!.start.month.toString().padLeft(2, '0')}–${_dateRange!.end.day.toString().padLeft(2, '0')}/${_dateRange!.end.month.toString().padLeft(2, '0')}',
+                              maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        ]),
+                      )),
                       if (_dateRange != null)
-                        IconButton(tooltip: l10n.clearDateRange,
-                            onPressed: () => setState(() => _dateRange = null),
-                            icon: const Icon(Icons.close)),
-                    ],
-                  ),
+                        SizedBox(width: 26, child: IconButton(
+                          padding: EdgeInsets.zero, constraints: const BoxConstraints(),
+                          tooltip: l10n.clearDateRange,
+                          onPressed: () => setState(() => _dateRange = null),
+                          icon: const Icon(Icons.close, size: 16))),
+                    ])),
+                  ]),
                 ),
               ],
             ),

@@ -295,12 +295,63 @@ final ledgerQueryProvider = StateProvider<LedgerQuery>(
   (ref) => const LedgerQuery(),
 );
 
+enum PersonSort { nameAsc, nameDesc, dateNewest, dateOldest, payableHigh, payableLow, principalHigh, principalLow }
+
+final personSortProvider = StateProvider<PersonSort>((ref) => PersonSort.nameAsc);
+
+/// Sort a copy, with missing loan dates last in either direction and stable ties.
+List<PersonSummary> sortPersonSummaries(
+  Iterable<PersonSummary> source,
+  Map<int, List<LoanRow>> loansByPerson,
+  PersonSort sort,
+) {
+  String? dateFor(PersonSummary person) {
+    final loans = loansByPerson[person.person.id] ?? const <LoanRow>[];
+    final active = loans.where((loan) => loan.status == LoanStatus.active.wireName).toList();
+    final selected = active.isNotEmpty ? active : loans;
+    if (selected.isEmpty) return null;
+    return selected.map((loan) => loan.startDate).reduce((a, b) => a.compareTo(b) > 0 ? a : b);
+  }
+  final result = source.toList();
+  result.sort((a, b) {
+    var comparison = 0;
+    switch (sort) {
+      case PersonSort.nameAsc:
+      case PersonSort.nameDesc:
+        comparison = a.person.name.toLowerCase().compareTo(b.person.name.toLowerCase());
+        if (sort == PersonSort.nameDesc) comparison = -comparison;
+      case PersonSort.dateNewest:
+      case PersonSort.dateOldest:
+        final left = dateFor(a);
+        final right = dateFor(b);
+        if (left == null && right != null) return 1;
+        if (right == null && left != null) return -1;
+        if (left != null && right != null) {
+          comparison = left.compareTo(right);
+          if (sort == PersonSort.dateNewest) comparison = -comparison;
+        }
+      case PersonSort.payableHigh:
+      case PersonSort.payableLow:
+        comparison = a.lend.finalPaise.compareTo(b.lend.finalPaise);
+        if (sort == PersonSort.payableHigh) comparison = -comparison;
+      case PersonSort.principalHigh:
+      case PersonSort.principalLow:
+        comparison = a.lend.principalPaise.compareTo(b.lend.principalPaise);
+        if (sort == PersonSort.principalHigh) comparison = -comparison;
+    }
+    if (comparison != 0) return comparison;
+    final name = a.person.name.toLowerCase().compareTo(b.person.name.toLowerCase());
+    return name != 0 ? name : a.person.id.compareTo(b.person.id);
+  });
+  return result;
+}
+
 final visiblePersonSummariesProvider = Provider<List<PersonSummary>>((ref) {
   final query = ref.watch(ledgerQueryProvider);
   final summaries = ref.watch(personSummariesProvider);
   final needle = query.search.trim().toLowerCase();
 
-  return summaries.where((summary) {
+  final filtered = summaries.where((summary) {
     switch (query.filter) {
       case LedgerFilter.active:
         if (summary.activeLoanCount == 0) {
@@ -320,6 +371,7 @@ final visiblePersonSummariesProvider = Provider<List<PersonSummary>>((ref) {
     final phone = (summary.person.phone ?? '').toLowerCase();
     return name.contains(needle) || phone.contains(needle);
   }).toList();
+  return sortPersonSummaries(filtered, ref.watch(loansByPersonProvider), ref.watch(personSortProvider));
 });
 
 /// Payments of one loan in the deterministic order the engine replays them in.

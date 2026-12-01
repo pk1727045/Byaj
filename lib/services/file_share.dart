@@ -2,6 +2,7 @@ import 'dart:convert' show utf8;
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -59,6 +60,34 @@ class FileSharer {
       ),
     );
     return true;
+  }
+
+  /// Attempts a direct WhatsApp attachment; falls back to the system share sheet.
+  static Future<void> shareWhatsAppPdf({
+    required Uint8List bytes,
+    required String fileName,
+    String? number,
+    String? subject,
+  }) async {
+    final file = await _writeTemp(fileName: fileName, bytes: bytes);
+    var launched = false;
+    if (number != null && RegExp(r'^91[0-9]{10}$').hasMatch(number)) {
+      try {
+        launched = await const MethodChannel('byaj/whatsapp_pdf')
+                .invokeMethod<bool>('share', {'path': file.path, 'number': number}) ??
+            false;
+      } on PlatformException {
+        launched = false;
+      } on MissingPluginException {
+        launched = false;
+      }
+    }
+    if (!launched) {
+      await SharePlus.instance.share(ShareParams(
+        files: [XFile(file.path, mimeType: 'application/pdf', name: fileName)],
+        subject: subject,
+      ));
+    }
   }
 
   /// Shares text content (CSV, JSON) as a UTF-8 file.

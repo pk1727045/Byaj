@@ -71,6 +71,31 @@ class LedgerPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.appTitle),
+        actions: [
+          PopupMenuButton<PersonSort>(
+            tooltip: l10n.sortPeople,
+            icon: const Icon(Icons.sort),
+            initialValue: ref.watch(personSortProvider),
+            onSelected: (sort) => ref.read(personSortProvider.notifier).state = sort,
+            itemBuilder: (context) => [
+              for (final option in PersonSort.values)
+                CheckedPopupMenuItem<PersonSort>(
+                  value: option,
+                  checked: option == ref.watch(personSortProvider),
+                  child: Text(switch (option) {
+                    PersonSort.nameAsc => l10n.sortNameAsc,
+                    PersonSort.nameDesc => l10n.sortNameDesc,
+                    PersonSort.dateNewest => l10n.sortDateNewest,
+                    PersonSort.dateOldest => l10n.sortDateOldest,
+                    PersonSort.payableHigh => l10n.sortPayableHigh,
+                    PersonSort.payableLow => l10n.sortPayableLow,
+                    PersonSort.principalHigh => l10n.sortPrincipalHigh,
+                    PersonSort.principalLow => l10n.sortPrincipalLow,
+                  }),
+                ),
+            ],
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(92),
           child: Padding(

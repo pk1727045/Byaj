@@ -160,7 +160,7 @@
   "allPeople": "सभी लोग",
   "allTypes": "सभी घटनाएँ",
   "noHistory": "अभी कोई गतिविधि नहीं",
-  "postBalances": "मूलधन ₹{principal} · बकाया ₹{pending}",
+  "postBalances": "मूलधन {principal} · बकाया {pending}",
   "@postBalances": {
     "placeholders": {
       "principal": {
@@ -385,5 +385,26 @@
   "setPinFirst": "बायोमेट्रिक अनलॉक की अनुमति देने से पहले पिन सेट करें",
   "historyDateRange": "तारीख की सीमा",
   "clearDateRange": "तारीख की सीमा हटाएं",
-  "totalTillNow": "अब तक का कुल"
+  "totalTillNow": "अब तक का कुल",
+  "editProfile": "प्रोफ़ाइल बदलें",
+  "shareStatementConfirm": "{name} का पूरा PDF विवरण व्हाट्सऐप पर साझा करें?",
+  "@shareStatementConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareWhatsapp": "व्हाट्सऐप पर साझा करें",
+  "sharePickContact": "साझा करने के लिए संपर्क चुनें।",
+  "noActivePersonLoans": "इस व्यक्ति का कोई चालू ऋण नहीं है",
+  "sortPeople": "लोगों को क्रमबद्ध करें",
+  "sortNameAsc": "नाम (अ–ज्ञ)",
+  "sortNameDesc": "नाम (ज्ञ–अ)",
+  "sortDateNewest": "दिए जाने की तारीख (नई पहले)",
+  "sortDateOldest": "दिए जाने की तारीख (पुरानी पहले)",
+  "sortPayableHigh": "देय राशि (अधिक से कम)",
+  "sortPayableLow": "देय राशि (कम से अधिक)",
+  "sortPrincipalHigh": "मूलधन (अधिक से कम)",
+  "sortPrincipalLow": "मूलधन (कम से अधिक)"
 }
