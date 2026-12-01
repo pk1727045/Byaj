@@ -21,7 +21,14 @@ void main() {
   tearDown(() async => db.close());
   testWidgets('person menu and action chooser have the requested options', (tester) async {
     await tester.pumpWidget(ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(db), secureStorageProvider.overrideWithValue(MemorySecureStore())],
+      overrides: [
+        repositoryProvider.overrideWithValue(LedgerRepository(db)),
+        personsStreamProvider.overrideWith((ref) => Stream.value([person])),
+        loansStreamProvider.overrideWith((ref) => Stream.value([])),
+        paymentsStreamProvider.overrideWith((ref) => Stream.value([])),
+        logsStreamProvider.overrideWith((ref) => Stream.value([])),
+        secureStorageProvider.overrideWithValue(MemorySecureStore()),
+      ],
       child: MaterialApp(
         localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
