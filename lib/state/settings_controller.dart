@@ -188,6 +188,52 @@ class SettingsController extends StateNotifier<AppSettings> {
     await _persist();
   }
 
+  /// Applies the preferences carried by a restored backup.
+  ///
+  /// Reads only the four keys a backup is allowed to hold, and only when the
+  /// file actually declares them: `languageCode: null` means "follow the
+  /// system" and must be applied, while an absent key means "this backup
+  /// predates that preference" and must leave the device alone.
+  ///
+  /// `biometricEnabled` is deliberately not in the list. A backup is a file that
+  /// leaves the device, so it carries no security state, and restoring one must
+  /// never switch on a shortcut the current owner never enabled - nor switch off
+  /// the PIN, which lives in the keystore and is not this controller's to touch.
+  Future<void> applyRestoredSettings(Map<String, Object?> restored) async {
+    var next = state;
+
+    if (restored.containsKey('languageCode')) {
+      final language = restored['languageCode'];
+      next = language is String && language.trim().isNotEmpty
+          ? next.copyWith(languageCode: language.trim())
+          : next.copyWith(clearLanguage: true);
+    }
+    final themeMode = restored['themeMode'];
+    if (themeMode is String) {
+      next = next.copyWith(themeMode: AppThemeMode.fromWire(themeMode));
+    }
+    final rateMode = restored['defaultRateMode'];
+    if (rateMode is String) {
+      try {
+        next = next.copyWith(defaultRateMode: RateMode.fromWire(rateMode));
+      } on FormatException {
+        // Unknown rate mode: keep the current default rather than reject the
+        // whole restore over one preference.
+      }
+    }
+    final rounding = restored['defaultRounding'];
+    if (rounding is String) {
+      try {
+        next = next.copyWith(defaultRounding: RoundingMode.fromWire(rounding));
+      } on FormatException {
+        // As above.
+      }
+    }
+
+    state = next;
+    await _persist();
+  }
+
   bool get isLoaded => _loaded;
 }
 

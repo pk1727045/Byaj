@@ -55,7 +55,7 @@
   "cancel": "Cancel",
   "delete": "Delete",
   "close": "Close",
-  "searchPeople": "Search by name or phone",
+  "searchPeople": "Search by name, phone or amount",
   "noPeopleYet": "No people yet. Tap + to add a loan.",
   "noResults": "Nothing matches this search",
   "filterAll": "All",
@@ -194,12 +194,12 @@
   "pinRemoved": "PIN removed",
   "wrongPin": "Incorrect PIN",
   "unlockApp": "Unlock Byaj Book",
-  "backupRestore": "Backup and restore",
+  "backupRestore": "Import and export data",
   "createBackup": "Create backup",
   "restoreBackup": "Restore from backup",
   "restoreWarningTitle": "Replace everything?",
   "restoreWarningBody": "Restore wipes the current ledger and replaces it with the backup. This cannot be undone.",
-  "restoreSummary": "The backup has {people} people, {loans} loans and {logs} history entries.",
+  "restoreSummary": "The backup has {people} people, {loans} loans, {payments} payments, {logs} history entries and {calculations} saved calculations.",
   "@restoreSummary": {
     "placeholders": {
       "people": {
@@ -208,7 +208,13 @@
       "loans": {
         "type": "int"
       },
+      "payments": {
+        "type": "int"
+      },
       "logs": {
+        "type": "int"
+      },
+      "calculations": {
         "type": "int"
       }
     }
@@ -297,5 +303,82 @@
     }
   },
   "entryDeleted": "Entry deleted",
-  "historyCleared": "History cleared"
+  "historyCleared": "History cleared",
+  "exportData": "Export Data",
+  "exportDataSubtitle": "Save people, loans, payments, history and calculator records to a JSON file",
+  "importData": "Import Data",
+  "importDataSubtitle": "Replace everything on this device with the contents of a backup file",
+  "exportDone": "Backup saved: {filename}",
+  "@exportDone": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailed": "Could not create the backup file",
+  "exportSummary": "{people} people, {loans} loans, {payments} payments, {logs} history entries, {calculations} calculations",
+  "@exportSummary": {
+    "placeholders": {
+      "people": {
+        "type": "int"
+      },
+      "loans": {
+        "type": "int"
+      },
+      "payments": {
+        "type": "int"
+      },
+      "logs": {
+        "type": "int"
+      },
+      "calculations": {
+        "type": "int"
+      }
+    }
+  },
+  "importDone": "Restored {count} records",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importFailedReason": "Restore stopped: {reason}",
+  "@importFailedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCreatedOn": "Backup created on {date}",
+  "@backupCreatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreSettingsNote": "Your language, theme and loan defaults will be replaced too. Your PIN and fingerprint settings are kept.",
+  "calcHistory": "Calculation history",
+  "calcHistoryEmpty": "No saved calculations yet",
+  "calcHistoryHint": "Tap CALCULATE and the result is saved here.",
+  "loadCalculation": "Tap to load these values back into the calculator",
+  "deleteCalculationTitle": "Delete this calculation?",
+  "deleteCalculationBody": "It is removed from the calculator history only. Your loans, payments and balances are not changed.",
+  "deleteAllCalculationsTitle": "Delete all calculations?",
+  "deleteAllCalculationsBody": "All {count} saved calculations will be permanently removed. Your ledger is not changed.",
+  "@deleteAllCalculationsBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calculationDeleted": "Calculation deleted",
+  "calculationsCleared": "Calculator history cleared",
+  "phoneHint": "10-digit mobile number",
+  "errorPhoneLength": "Enter a 10-digit mobile number"
 }

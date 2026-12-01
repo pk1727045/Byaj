@@ -12,6 +12,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../ui/format.dart';
+import '../../ui/money_input.dart';
+import '../../ui/phone_input.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 
@@ -96,7 +98,7 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
       if (loan != null && mounted) {
         final spec = loanRowToSpec(loan);
         _amountController.text =
-            paiseToInputString(loan.originalPrincipalPaise);
+            formatRupeeInput(paiseToInputString(loan.originalPrincipalPaise));
         _rateController.text = rateToInputString(spec.interest.rateScaled);
         _direction = spec.direction;
         _startDate = spec.startDate;
@@ -115,8 +117,9 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
       }
       // Calculator hand-off.
       if (widget.presetPrincipalPaise != null) {
-        _amountController.text =
-            paiseToInputString(widget.presetPrincipalPaise!);
+        _amountController.text = formatRupeeInput(
+          paiseToInputString(widget.presetPrincipalPaise!),
+        );
       }
       if (widget.presetRateScaled != null) {
         _rateController.text = rateToInputString(widget.presetRateScaled!);
@@ -134,7 +137,8 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
   }
 
   String? _validateAmount(String? value) {
-    final paise = parseRupeesToPaise(value ?? '');
+    // Grouped input, so `5,00,000` validates exactly like `500000`.
+    final paise = parseGroupedRupees(value ?? '');
     if (paise == null || paise <= 0) {
       return AppLocalizations.of(context).errorAmountNotPositive;
     }
@@ -178,7 +182,7 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
       rateMode: _rateMode,
       interestType: InterestType.simple,
     );
-    final amountPaise = parseRupeesToPaise(_amountController.text)!;
+    final amountPaise = parseGroupedRupees(_amountController.text)!;
 
     try {
       int personId;
@@ -299,8 +303,19 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _phoneController,
-                      decoration: InputDecoration(labelText: l10n.phone),
-                      keyboardType: TextInputType.phone,
+                      decoration: InputDecoration(
+                        labelText: l10n.phone,
+                        helperText: l10n.phoneHint,
+                      ),
+                      keyboardType: TextInputType.number,
+                      // Digits only, hard-capped at ten, with no character
+                      // counter to clutter the field. Blank stays valid - the
+                      // number is optional - but a partial one is not.
+                      inputFormatters: phoneFormatters(),
+                      validator: (value) => phoneValidationError(
+                        value,
+                        errorMessage: l10n.errorPhoneLength,
+                      ),
                       textInputAction: TextInputAction.next,
                     ),
                   ] else ...[
@@ -358,9 +373,9 @@ class _LoanFormPageState extends ConsumerState<LoanFormPage> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                    ],
+                    // The same 3-2-2 formatter as the calculator principal, so a
+                    // principal reads `5,00,000` in every form that asks for one.
+                    inputFormatters: const [IndianCurrencyFormatter()],
                     validator: _validateAmount,
                   ),
                   const SizedBox(height: 12),

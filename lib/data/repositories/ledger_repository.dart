@@ -3,6 +3,7 @@ import 'package:byaj_book/domain/enums.dart';
 import 'package:byaj_book/domain/interest.dart';
 import 'package:byaj_book/domain/loan_calculator.dart';
 import 'package:byaj_book/domain/models.dart';
+import 'package:byaj_book/domain/phone.dart';
 import 'package:byaj_book/domain/validation.dart';
 import 'package:drift/drift.dart';
 
@@ -66,6 +67,94 @@ class LedgerRepository {
   /// Removes every audit row and returns how many went. Same guarantee as
   /// [deleteLog]: `TransactionLogs` only.
   Future<int> deleteAllLogs() => _db.delete(_db.transactionLogs).go();
+
+  // ------------------------------------------------- calculator history
+
+  /// Saved calculator results, newest first.
+  Stream<List<CalculatorHistoryRow>> watchCalculatorHistory() {
+    final query = _db.select(_db.calculatorHistory)
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.createdAtMs),
+        (t) => OrderingTerm.desc(t.id),
+      ]);
+    return query.watch();
+  }
+
+  /// Records a CALCULATE result and returns the row id.
+  ///
+  /// Returns the id of the entry already at the top of the list instead of
+  /// inserting when every input and every result matches it exactly: CALCULATE
+  /// is the easiest button in the app to double-tap, and the second press is the
+  /// same question asked twice. Only the newest row is compared, so a genuine
+  /// repeat - the same loan recalculated next month, when the dates differ - is
+  /// still kept.
+  ///
+  /// Writes no [TransactionLogs] row: this is a scratch note, not a ledger
+  /// event, and nothing here reads or recalculates a person, loan or payment.
+  Future<int> saveCalculation({
+    required int principalPaise,
+    required int rateScaled,
+    required RateMode rateMode,
+    required DateTime givenDate,
+    required DateTime returnDate,
+    required int durationYears,
+    required int durationMonths,
+    required int durationDays,
+    required int interestPaise,
+    required int totalPaise,
+    DateTime? now,
+  }) async {
+    final givenKey = formatDateKey(givenDate);
+    final returnKey = formatDateKey(returnDate);
+    final newest = (_db.select(_db.calculatorHistory)
+          ..orderBy([
+            (t) => OrderingTerm.desc(t.createdAtMs),
+            (t) => OrderingTerm.desc(t.id),
+          ])
+          ..limit(1))
+        .getSingleOrNull();
+    if (newest != null &&
+        newest.principalPaise == principalPaise &&
+        newest.rateScaled == rateScaled &&
+        newest.rateMode == rateMode.wireName &&
+        newest.givenDate == givenKey &&
+        newest.returnDate == returnKey &&
+        newest.durationYears == durationYears &&
+        newest.durationMonths == durationMonths &&
+        newest.durationDays == durationDays &&
+        newest.interestPaise == interestPaise &&
+        newest.totalPaise == totalPaise) {
+      return newest.id;
+    }
+
+    return _db.into(_db.calculatorHistory).insert(
+          CalculatorHistoryCompanion.insert(
+            createdAtMs: (now ?? DateTime.now().toUtc()).millisecondsSinceEpoch,
+            principalPaise: principalPaise,
+            rateScaled: rateScaled,
+            rateMode: rateMode.wireName,
+            givenDate: givenKey,
+            returnDate: returnKey,
+            durationYears: durationYears,
+            durationMonths: durationMonths,
+            durationDays: durationDays,
+            interestPaise: interestPaise,
+            totalPaise: totalPaise,
+          ),
+        );
+  }
+
+  /// Deletes one saved calculation by id.
+  ///
+  /// Touches this table alone. A saved calculation has no foreign key to a
+  /// person, loan or payment and no balance is derived from it, so removing one
+  /// cannot move a rupee in the ledger.
+  Future<int> deleteCalculation(int id) =>
+      (_db.delete(_db.calculatorHistory)..where((t) => t.id.equals(id))).go();
+
+  /// Clears every saved calculation. Same guarantee as [deleteCalculation].
+  Future<int> deleteAllCalculations() =>
+      _db.delete(_db.calculatorHistory).go();
 
   Future<PersonRow?> personById(int id) =>
       (_db.select(_db.persons)..where((t) => t.id.equals(id))).getSingleOrNull();
@@ -542,18 +631,19 @@ class LedgerRepository {
     return trimmed.isEmpty ? null : trimmed;
   }
 
-  /// Keeps only digits and a leading `+`, so `98765 43210` and `+91 98765 43210`
-  /// normalize to the same stored value.
+  /// Stores the canonical ten digits, so `98765 43210`, `+91 98765-43210` and
+  /// `09876543210` all land in the same shape and the Call and WhatsApp handoffs
+  /// see one number, not three spellings of it.
+  ///
+  /// A number the app cannot reduce to ten digits is still stored as its digits
+  /// rather than dropped: the form rejects it before saving, and silently losing
+  /// a number the user typed would be worse than keeping an odd one.
   static String? _normalizePhone(String? phone) {
     final trimmed = _blankToNull(phone);
     if (trimmed == null) {
       return null;
     }
-    final plus = trimmed.startsWith('+');
-    final digits = trimmed.replaceAll(RegExp(r'[^0-9]'), '');
-    if (digits.isEmpty) {
-      return null;
-    }
-    return plus ? '+$digits' : digits;
+    final digits = normalizePhoneDigits(trimmed);
+    return digits.isEmpty ? null : digits;
   }
 }

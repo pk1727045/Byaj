@@ -1,5 +1,6 @@
 import 'dart:convert' show utf8;
 
+import 'package:byaj_book/app_info.dart';
 import 'package:byaj_book/data/backup/backup_codec.dart';
 import 'package:byaj_book/data/backup/backup_service.dart';
 import 'package:byaj_book/data/db/app_database.dart';
@@ -15,6 +16,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../ui/format.dart';
 import '../../ui/pin_field.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
@@ -23,22 +25,64 @@ import '../../ui/widgets.dart';
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
-  Future<void> _createBackup(
-      BuildContext context, WidgetRef ref) async {
+  /// Exports the whole book - every table plus the shareable preferences - as
+  /// one timestamped JSON file.
+  ///
+  /// The document is decoded straight back through [BackupCodec] before it is
+  /// handed to the share sheet, so an export that would not restore is reported
+  /// as a failure here rather than discovered months later on another phone.
+  ///
+  /// Security: the settings map is passed whole and filtered by the codec's
+  /// allow-list, so the PIN and the biometric flag cannot reach the file even by
+  /// accident.
+  Future<void> _exportData(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final lock = ref.read(lockControllerProvider.notifier);
     final service = BackupService(ref.read(databaseProvider));
+    final settings = ref.read(settingsControllerProvider);
+
+    // The share sheet backgrounds the app; without this a slow save could
+    // outlast the lock grace period and re-lock mid-export.
+    lock.beginHandoff();
     try {
-      final json = await service.createBackupJson();
+      final json = await service.createBackupJson(
+        settings: settings.toJson(),
+        appVersion: appVersion,
+      );
+      final verified = BackupCodec.decode(json);
+      final fileName = BackupService.backupFileName();
       await FileSharer.shareText(
         content: json,
-        fileName: BackupService.backupFileName(),
+        fileName: fileName,
         mimeType: 'application/json',
-        subject: l10n.createBackup,
+        subject: l10n.exportData,
       );
-      messenger.showSnackBar(SnackBar(content: Text(l10n.backupDone)));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.exportDone(fileName)),
+              Text(
+                l10n.exportSummary(
+                  verified.personCount,
+                  verified.loanCount,
+                  verified.paymentCount,
+                  verified.logCount,
+                  verified.calculationCount,
+                ),
+                style: ByajTypography.caption,
+              ),
+            ],
+          ),
+        ),
+      );
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.errorUnknown)));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed)));
+    } finally {
+      lock.endHandoff();
     }
   }
 
@@ -50,29 +94,45 @@ class SettingsPage extends ConsumerWidget {
   Future<BackupData?> _pickBackup(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final lock = ref.read(lockControllerProvider.notifier);
 
-    final PlatformFile? picked;
+    // The document picker backgrounds the app, so the grace period is held open
+    // for the whole pick-and-validate trip.
+    lock.beginHandoff();
     try {
-      picked = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: ['json'],
-      );
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.restoreFailed)));
-      return null;
-    }
-    if (picked == null) {
-      return null;
-    }
-    try {
-      return BackupCodec.decode(utf8.decode(await picked.readAsBytes()));
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.restoreFailed)));
-      return null;
+      final PlatformFile? picked;
+      try {
+        picked = await FilePicker.pickFile(
+          type: FileType.custom,
+          allowedExtensions: ['json'],
+        );
+      } catch (_) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.restoreFailed)));
+        return null;
+      }
+      if (picked == null) {
+        // The user cancelled. Not an error, so nothing is shown.
+        return null;
+      }
+      try {
+        return BackupCodec.decode(utf8.decode(await picked.readAsBytes()));
+      } on BackupFormatException catch (error) {
+        // A specific reason, so "not JSON", "not ours" and "newer than this
+        // app" are not all the same dead end for the user.
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.importFailedReason(error.message))),
+        );
+        return null;
+      } catch (_) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.restoreFailed)));
+        return null;
+      }
+    } finally {
+      lock.endHandoff();
     }
   }
 
-  Future<void> _restoreBackup(BuildContext context, WidgetRef ref) async {
+  Future<void> _importData(BuildContext context, WidgetRef ref) async {
     final data = await _pickBackup(context, ref);
     if (data == null || !context.mounted) {
       return;
@@ -80,15 +140,23 @@ class SettingsPage extends ConsumerWidget {
     await _confirmAndRestore(context, ref, data);
   }
 
+  /// Destructive confirmation, then an atomic restore.
+  ///
+  /// The database swap happens inside one Drift transaction; the preferences are
+  /// applied only *after* it commits, so a restore that rolls back cannot leave
+  /// the theme or language from a file that was never written.
   Future<void> _confirmAndRestore(
     BuildContext context,
     WidgetRef ref,
     BackupData data,
   ) async {
     final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final service = BackupService(ref.read(databaseProvider));
+    final settingsController = ref.read(settingsControllerProvider.notifier);
+    final exportedAtMs = data.exportedAtMs;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -98,16 +166,35 @@ class SettingsPage extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (exportedAtMs != null) ...[
+              Text(
+                l10n.backupCreatedOn(
+                  formatTimestamp(
+                    DateTime.fromMillisecondsSinceEpoch(
+                      exportedAtMs,
+                      isUtc: true,
+                    ),
+                    locale: locale,
+                  ),
+                ),
+                style: ByajTypography.caption,
+              ),
+              const SizedBox(height: 10),
+            ],
             Text(l10n.restoreWarningBody),
             const SizedBox(height: 10),
             Text(
               l10n.restoreSummary(
-                data.persons.length,
-                data.loans.length,
-                data.logs.length,
+                data.personCount,
+                data.loanCount,
+                data.paymentCount,
+                data.logCount,
+                data.calculationCount,
               ),
               style: ByajTypography.caption,
             ),
+            const SizedBox(height: 10),
+            Text(l10n.restoreSettingsNote, style: ByajTypography.caption),
           ],
         ),
         actions: [
@@ -120,7 +207,7 @@ class SettingsPage extends ConsumerWidget {
               backgroundColor: ByajPalette.of(dialogContext).borrow,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.restoreBackup),
+            child: Text(l10n.importData),
           ),
         ],
       ),
@@ -129,8 +216,26 @@ class SettingsPage extends ConsumerWidget {
       return;
     }
     try {
+      // One transaction for every table: an error partway rolls the whole swap
+      // back and the existing book is untouched.
       await service.applyRestore(data);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.restoreDone)));
+      // Committed. Only now do the preferences from the file become real. A v1
+      // backup carries none, and the device's own are left alone.
+      final restoredSettings = data.settings;
+      if (restoredSettings != null) {
+        await settingsController.applyRestoredSettings(restoredSettings);
+      }
+      // Every screen re-reads from the restored tables without a restart.
+      refreshAfterRestore(ref);
+
+      final restored = data.personCount +
+          data.loanCount +
+          data.paymentCount +
+          data.logCount +
+          data.calculationCount;
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.importDone(restored))),
+      );
       if (navigator.canPop()) {
         navigator.pop();
       }
@@ -366,15 +471,23 @@ class SettingsPage extends ConsumerWidget {
               children: [
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.backup_outlined),
-                  title: Text(l10n.createBackup),
-                  onTap: () => _createBackup(context, ref),
+                  leading: const Icon(Icons.upload_file_outlined),
+                  title: Text(l10n.exportData),
+                  subtitle: Text(
+                    l10n.exportDataSubtitle,
+                    style: ByajTypography.caption,
+                  ),
+                  onTap: () => _exportData(context, ref),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.restore),
-                  title: Text(l10n.restoreBackup),
-                  onTap: () => _restoreBackup(context, ref),
+                  leading: const Icon(Icons.download_outlined),
+                  title: Text(l10n.importData),
+                  subtitle: Text(
+                    l10n.importDataSubtitle,
+                    style: ByajTypography.caption,
+                  ),
+                  onTap: () => _importData(context, ref),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -396,7 +509,7 @@ class SettingsPage extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(l10n.version('1.0.0'), style: ByajTypography.caption),
+          Text(l10n.version(appVersion), style: ByajTypography.caption),
           const SizedBox(height: 24),
         ],
       ),

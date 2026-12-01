@@ -126,11 +126,17 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       if (needle.isEmpty) {
         return true;
       }
+      // Amounts are matched on their digits, so `1,00,000` and `100000` find
+      // the same rows. Matching the rendered string instead would make the
+      // result depend on where the commas happen to fall.
+      final amountDigits = amountSearchDigits(needle);
+      final matchesAmount = amountDigits.isNotEmpty &&
+          (log.amountPaise.toString().contains(amountDigits) ||
+              amountSearchDigits(
+                formatRupeesOnly(log.amountPaise, locale: locale),
+              ).contains(amountDigits));
       return log.personNameSnapshot.toLowerCase().contains(needle) ||
-          log.amountPaise.toString().contains(needle) ||
-          formatMoney(log.amountPaise, locale: locale)
-              .toLowerCase()
-              .contains(needle);
+          matchesAmount;
     }).toList();
 
     return Scaffold(

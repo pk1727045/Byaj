@@ -1,9 +1,11 @@
+import 'package:byaj_book/data/db/app_database.dart';
 import 'package:byaj_book/domain/date_utils.dart';
 import 'package:byaj_book/domain/enums.dart';
 import 'package:byaj_book/domain/interest.dart';
 import 'package:byaj_book/domain/paise.dart';
 import 'package:byaj_book/l10n/app_localizations.dart';
 import 'package:byaj_book/services/file_share.dart';
+import 'package:byaj_book/state/providers.dart';
 import 'package:byaj_book/state/settings_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +17,7 @@ import '../../ui/money_input.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../ledger/loan_form_page.dart';
+import 'calculator_history_page.dart';
 
 /// Simple-interest calculator.
 ///
@@ -99,7 +102,14 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
     });
   }
 
-  void _calculate() {
+  /// CALCULATE: show the result and remember it.
+  Future<void> _calculate() => _run(record: true);
+
+  /// Runs the engine over the current field values.
+  ///
+  /// [record] is false when the inputs came from a saved calculation that is
+  /// already in the history, so loading one back does not write a second copy.
+  Future<void> _run({required bool record}) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final principal = parseGroupedRupees(_principalController.text);
@@ -146,19 +156,78 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
     // Rounding is applied once, to the displayed total, never to the accrual.
     final total = applyRoundingToPaise(principal + interest.toInt(), rounding);
 
+    final result = _Result(
+      principalPaise: principal,
+      interestPaise: interest.toInt(),
+      totalPaise: total,
+      period: period,
+      givenDate: _givenDate,
+      returnDate: _returnDate,
+      rateScaled: rateScaled,
+      rateMode: _rateMode,
+    );
     setState(() {
       _dateError = null;
-      _result = _Result(
-        principalPaise: principal,
-        interestPaise: interest.toInt(),
-        totalPaise: total,
-        period: period,
-        givenDate: _givenDate,
-        returnDate: _returnDate,
-        rateScaled: rateScaled,
-        rateMode: _rateMode,
-      );
+      _result = result;
     });
+
+    if (record) {
+      await _record(result);
+    }
+  }
+
+  /// Writes a successful calculation to the history table.
+  ///
+  /// Best-effort on purpose: the figure is already on screen, and a failure to
+  /// save a scratch note must never undo the calculation the user asked for.
+  /// Double-tapped CALCULATE is deduplicated in the repository, against the
+  /// newest row only.
+  Future<void> _record(_Result result) async {
+    final repository = ref.read(repositoryProvider);
+    try {
+      await repository.saveCalculation(
+        principalPaise: result.principalPaise,
+        rateScaled: result.rateScaled,
+        rateMode: result.rateMode,
+        givenDate: result.givenDate,
+        returnDate: result.returnDate,
+        durationYears: result.period.years,
+        durationMonths: result.period.months,
+        durationDays: result.period.days,
+        interestPaise: result.interestPaise,
+        totalPaise: result.totalPaise,
+      );
+    } catch (_) {
+      // Nothing to tell the user: the calculation itself succeeded.
+    }
+  }
+
+  /// Opens the saved calculations and, when one is picked, puts its inputs back
+  /// in the fields and re-runs the engine so the result panel, Share and
+  /// Save-to-Book are immediately usable again.
+  Future<void> _openHistory() async {
+    final navigator = Navigator.of(context);
+    final picked = await navigator.push<CalculatorHistoryRow>(
+      MaterialPageRoute<CalculatorHistoryRow>(
+        builder: (_) => const CalculatorHistoryPage(),
+      ),
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    // Grouped on the way in, so the field shows `5,00,000` straight away rather
+    // than waiting for the next keystroke to reformat it.
+    _principalController.text =
+        formatRupeeInput(paiseToInputString(picked.principalPaise));
+    _rateController.text = rateToInputString(picked.rateScaled);
+    try {
+      _givenDate = parseDateKey(picked.givenDate);
+      _returnDate = parseDateKey(picked.returnDate);
+    } on FormatException {
+      return;
+    }
+    _rateMode = RateMode.fromWire(picked.rateMode);
+    await _run(record: false);
   }
 
   String _shareText(_Result result) {
@@ -233,6 +302,11 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
             tooltip: l10n.reset,
             icon: const Icon(Icons.refresh),
             onPressed: _reset,
+          ),
+          IconButton(
+            tooltip: l10n.calcHistory,
+            icon: const Icon(Icons.history),
+            onPressed: _openHistory,
           ),
         ],
       ),

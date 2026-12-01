@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:byaj_book/domain/date_utils.dart';
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
@@ -72,13 +71,39 @@ class BackupService {
         'note': row.note,
       };
 
+  static Map<String, Object?> calculationRecord(CalculatorHistoryRow row) => {
+        'id': row.id,
+        'createdAtMs': row.createdAtMs,
+        'principalPaise': row.principalPaise,
+        'rateScaled': row.rateScaled,
+        'rateMode': row.rateMode,
+        'givenDate': row.givenDate,
+        'returnDate': row.returnDate,
+        'durationYears': row.durationYears,
+        'durationMonths': row.durationMonths,
+        'durationDays': row.durationDays,
+        'interestPaise': row.interestPaise,
+        'totalPaise': row.totalPaise,
+      };
+
   /// Builds the backup document. Soft-deleted rows are included so a restore
   /// reproduces the ledger exactly, history and all.
-  Future<String> createBackupJson({DateTime? exportedAt}) async {
+  ///
+  /// [settings] is filtered through [BackupCodec.exportableSettings], so passing
+  /// the full settings document is safe: the PIN and the biometric flag are not
+  /// in the allow-list and never reach the file.
+  Future<String> createBackupJson({
+    DateTime? exportedAt,
+    Map<String, Object?>? settings,
+    String? appVersion,
+  }) async {
     final persons = await _db.select(_db.persons).get();
     final loans = await _db.select(_db.loans).get();
     final payments = await _db.select(_db.payments).get();
     final logs = (_db.select(_db.transactionLogs)
+          ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+        .get();
+    final calculations = (_db.select(_db.calculatorHistory)
           ..orderBy([(t) => OrderingTerm.asc(t.id)]))
         .get();
 
@@ -87,7 +112,10 @@ class BackupService {
       loans: loans.map(loanRecord).toList(),
       payments: payments.map(paymentRecord).toList(),
       logs: (await logs).map(logRecord).toList(),
+      calculatorHistory: (await calculations).map(calculationRecord).toList(),
+      settings: settings,
       exportedAt: exportedAt,
+      appVersion: appVersion,
     );
   }
 
@@ -99,10 +127,15 @@ class BackupService {
   Future<void> applyRestore(BackupData data) {
     return _db.transaction(() async {
       // Children first: loans and payments reference their parents.
+      // Calculator history has no foreign keys, so its position in this order
+      // is irrelevant - it is cleared here only because a restore replaces the
+      // whole device state, and leaving the previous owner's calculations
+      // behind would be the one part of the file that silently did not restore.
       await _db.delete(_db.transactionLogs).go();
       await _db.delete(_db.payments).go();
       await _db.delete(_db.loans).go();
       await _db.delete(_db.persons).go();
+      await _db.delete(_db.calculatorHistory).go();
 
       for (final record in data.persons) {
         await _db.into(_db.persons).insert(
@@ -176,6 +209,25 @@ class BackupService {
               ),
             );
       }
+
+      for (final record in data.calculatorHistory) {
+        await _db.into(_db.calculatorHistory).insert(
+              CalculatorHistoryCompanion.insert(
+                id: Value(_id(record)),
+                createdAtMs: record['createdAtMs'] as int,
+                principalPaise: record['principalPaise'] as int,
+                rateScaled: record['rateScaled'] as int,
+                rateMode: record['rateMode'] as String,
+                givenDate: record['givenDate'] as String,
+                returnDate: record['returnDate'] as String,
+                durationYears: record['durationYears'] as int,
+                durationMonths: record['durationMonths'] as int,
+                durationDays: record['durationDays'] as int,
+                interestPaise: record['interestPaise'] as int,
+                totalPaise: record['totalPaise'] as int,
+              ),
+            );
+      }
     });
   }
 
@@ -186,10 +238,18 @@ class BackupService {
     return data;
   }
 
-  /// A stable filename for the exported backup.
+  /// A stable filename for the exported backup:
+  /// `byaj_book_backup_20261130_142530.json`.
+  ///
+  /// Seconds are in the stamp because a user fixing a bad export exports again
+  /// minutes later, and two files with the same name in Downloads is how a
+  /// restore silently picks the wrong one.
   static String backupFileName({DateTime? at}) {
-    final stamp = formatDateKey(at ?? DateTime.now());
-    return 'byaj-book-backup-$stamp.json';
+    final moment = at ?? DateTime.now();
+    String two(int value) => value.toString().padLeft(2, '0');
+    final stamp = '${moment.year}${two(moment.month)}${two(moment.day)}'
+        '_${two(moment.hour)}${two(moment.minute)}${two(moment.second)}';
+    return 'byaj_book_backup_$stamp.json';
   }
 
   static int _id(Map<String, Object?> record) => record['id'] as int;

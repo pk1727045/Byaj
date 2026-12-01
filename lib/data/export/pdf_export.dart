@@ -13,7 +13,7 @@ import 'dart:typed_data';
 
 import 'package:byaj_book/domain/enums.dart';
 import 'package:byaj_book/domain/models.dart';
-import 'package:byaj_book/domain/paise.dart';
+import 'package:byaj_book/ui/format.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
@@ -62,16 +62,11 @@ class PdfExporter {
       pw.Font.ttf(await rootBundle.load(_notoBoldAsset));
 
   /// Formats paise as `5,00,000.00` (no symbol) for tight table columns.
-  static String _amount(int paise, String locale) {
-    final negative = paise < 0;
-    final magnitude = paise.abs();
-    final rupees = magnitude ~/ paisePerRupee;
-    final fraction = (magnitude % paisePerRupee)
-        .toString()
-        .padLeft(2, '0');
-    final grouped = NumberFormat.decimalPattern(locale).format(rupees);
-    return '${negative ? '-' : ''}$grouped.$fraction';
-  }
+  ///
+  /// Delegates to the app-wide formatter rather than grouping here, so a PDF
+  /// statement and the screen it was printed from cannot drift apart.
+  static String _amount(int paise, String locale) =>
+      formatMoneyBare(paise, locale: locale);
 
   static String _date(DateTime date, String locale) =>
       DateFormat('dd/MM/yyyy', locale).format(date);

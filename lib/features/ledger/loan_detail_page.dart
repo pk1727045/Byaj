@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../ui/format.dart';
+import '../../ui/money_input.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'loan_form_page.dart';
@@ -559,8 +560,11 @@ class _SettleDialog extends StatefulWidget {
 
 class _SettleDialogState extends State<_SettleDialog> {
   late DateTime _date = widget.initialDate;
-  late final TextEditingController _controller =
-      TextEditingController(text: paiseToInputString(widget.suggestedAmount));
+  // Suggested settlement amount, pre-grouped so the dialog opens showing
+  // `5,82,800` rather than waiting for a keystroke to reformat it.
+  late final TextEditingController _controller = TextEditingController(
+    text: formatRupeeInput(paiseToInputString(widget.suggestedAmount)),
+  );
   bool _includePayment = true;
 
   @override
@@ -617,6 +621,8 @@ class _SettleDialogState extends State<_SettleDialog> {
               decoration: const InputDecoration(prefixText: '\u20B9 '),
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
+              // Same 3-2-2 formatter as every other rupee field in the app.
+              inputFormatters: const [IndianCurrencyFormatter()],
             ),
         ],
       ),
@@ -628,7 +634,7 @@ class _SettleDialogState extends State<_SettleDialog> {
         FilledButton(
           onPressed: () {
             final amount = _includePayment
-                ? _positiveOrNull(parseRupeesToPaise(_controller.text))
+                ? _positiveOrNull(parseGroupedRupees(_controller.text))
                 : null;
             Navigator.pop(context, (date: _date, amount: amount));
           },

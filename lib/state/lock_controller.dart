@@ -76,6 +76,10 @@ class LockController extends Notifier<LockState> {
   bool _hasPin = false;
   bool _initialised = false;
 
+  /// Depth of an in-flight export/import handoff. Nested because a restore can
+  /// open a second system sheet on top of the first.
+  int _handoffDepth = 0;
+
   static bool isValidPin(String pin) =>
       pin.length == pinLength && int.tryParse(pin) != null;
 
@@ -91,6 +95,30 @@ class LockController extends Notifier<LockState> {
   bool get isLocked => state.isLocked;
 
   bool get isAuthenticating => state.isAuthenticating;
+
+  /// True while the app has handed off to the share sheet or the document
+  /// picker. Both background the app, and a slow save can outlast the grace
+  /// period, so the re-arm is suspended for the duration.
+  bool get isHandingOff => _handoffDepth > 0;
+
+  /// Suspends the background re-arm while a system sheet is open.
+  ///
+  /// Exporting a backup and picking one to import are exactly the flows that
+  /// must survive: they put the app behind Android's share or file UI, which
+  /// fires `paused` -> `resumed`, and re-locking halfway through a restore would
+  /// interrupt a database write.
+  void beginHandoff() => _handoffDepth++;
+
+  /// Resumes normal re-arming and drops any clock started while handing off.
+  void endHandoff() {
+    if (_handoffDepth == 0) {
+      return;
+    }
+    _handoffDepth--;
+    if (_handoffDepth == 0) {
+      _lastBackgroundedAt = null;
+    }
+  }
 
   Future<void> initialize() async {
     try {
@@ -233,7 +261,9 @@ class LockController extends Notifier<LockState> {
   /// While a biometric prompt is up the app is not really backgrounded, so the
   /// grace clock must not start either.
   void notePaused() {
-    if (state.isAuthenticating) {
+    // Mid-handoff the "pause" is the share sheet or file picker opening, not
+    // the user walking away, so the grace clock must not start either.
+    if (state.isAuthenticating || _handoffDepth > 0) {
       return;
     }
     _lastBackgroundedAt = DateTime.now();
@@ -244,6 +274,12 @@ class LockController extends Notifier<LockState> {
     // Mid-prompt: the resume is the BiometricPrompt sheet closing, not the
     // user coming back. Touch nothing.
     if (state.isAuthenticating) {
+      return;
+    }
+    // Mid-handoff: the resume is the system sheet closing. Stay unlocked, and
+    // clear the clock so the sheet's own duration is not counted as absence.
+    if (_handoffDepth > 0) {
+      _lastBackgroundedAt = null;
       return;
     }
     if (!_hasPin || !_initialised) {
@@ -267,6 +303,7 @@ class LockController extends Notifier<LockState> {
     if (state.isAuthenticating) {
       return;
     }
+    _handoffDepth = 0;
     _lastBackgroundedAt = null;
   }
 

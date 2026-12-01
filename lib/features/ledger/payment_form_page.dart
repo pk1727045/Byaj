@@ -9,10 +9,10 @@ import 'package:byaj_book/domain/validation.dart';
 import 'package:byaj_book/l10n/app_localizations.dart';
 import 'package:byaj_book/state/providers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../ui/format.dart';
+import '../../ui/money_input.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 
@@ -69,7 +69,8 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
         _loanId = payment.loanId;
         _date = dateOnlyFrom(parseDateKey(payment.date));
         _rule = AllocationRule.fromWire(payment.allocationRule);
-        _amountController.text = paiseToInputString(payment.amountPaise);
+        _amountController.text =
+            formatRupeeInput(paiseToInputString(payment.amountPaise));
         _noteController.text = payment.note ?? '';
       }
     }
@@ -88,7 +89,7 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
   /// Live preview: recomputes the whole ledger with the candidate payment
   /// substituted, exactly as it will be after saving.
   PaymentApplication? _preview(LoanSpec loan, List<PaymentSpec> existing) {
-    final amount = parseRupeesToPaise(_amountController.text);
+    final amount = parseGroupedRupees(_amountController.text);
     if (amount == null || amount <= 0) {
       return null;
     }
@@ -123,7 +124,7 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
     setState(() => _saving = true);
     final repository = ref.read(repositoryProvider);
     final today = ref.read(todayProvider);
-    final amount = parseRupeesToPaise(_amountController.text)!;
+    final amount = parseGroupedRupees(_amountController.text)!;
     try {
       if (widget.paymentId == null) {
         await repository.addPayment(
@@ -273,11 +274,13 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
                     ),
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                    ],
+                    // Same 3-2-2 formatter as every other rupee field, and the
+                    // live split preview below reads it through the same
+                    // comma-stripping parser, so the preview cannot disagree
+                    // with what the field shows.
+                    inputFormatters: const [IndianCurrencyFormatter()],
                     validator: (value) {
-                      final paise = parseRupeesToPaise(value ?? '');
+                      final paise = parseGroupedRupees(value ?? '');
                       return paise == null || paise <= 0
                           ? l10n.errorAmountNotPositive
                           : null;
@@ -395,8 +398,11 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
                               const SizedBox(height: 6),
                               TextButton.icon(
                                 onPressed: () {
-                                  _amountController.text = paiseToInputString(
-                                      snapshot.settlementDuePaise);
+                                  _amountController.text = formatRupeeInput(
+                                    paiseToInputString(
+                                      snapshot.settlementDuePaise,
+                                    ),
+                                  );
                                   setState(() {});
                                 },
                                 icon: const Icon(Icons.auto_fix_high, size: 16),

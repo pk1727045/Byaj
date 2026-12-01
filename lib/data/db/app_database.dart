@@ -152,7 +152,48 @@ class TransactionLogs extends Table {
   TextColumn get note => text().nullable()();
 }
 
-@DriftDatabase(tables: [Persons, Loans, Payments, TransactionLogs])
+/// Calculator-tab results.
+///
+/// Deliberately not connected to the ledger by any foreign key: a saved
+/// calculation is a scratch note about a figure the user was considering, not a
+/// record of money that moved. Clearing it can therefore never touch a person,
+/// a loan, a payment or the audit trail.
+@DataClassName('CalculatorHistoryRow')
+class CalculatorHistory extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Save instant in UTC milliseconds. Drives the newest-first ordering and
+  /// the duplicate check for a double-tapped CALCULATE.
+  IntColumn get createdAtMs => integer()();
+
+  /// Paise. Integer on purpose, exactly like every other stored amount.
+  IntColumn get principalPaise => integer()();
+
+  /// Rate with 4 decimal places: `20000` == 2% or \u20B92.
+  IntColumn get rateScaled => integer()();
+
+  /// `RateMode` wire code: `MONTHLY_RUPEES` | `ANNUAL_PERCENT`.
+  TextColumn get rateMode => text()();
+
+  /// Date-only `YYYY-MM-DD`, matching the rest of the schema.
+  TextColumn get givenDate => text()();
+
+  TextColumn get returnDate => text()();
+
+  IntColumn get durationYears => integer()();
+
+  IntColumn get durationMonths => integer()();
+
+  IntColumn get durationDays => integer()();
+
+  IntColumn get interestPaise => integer()();
+
+  IntColumn get totalPaise => integer()();
+}
+
+@DriftDatabase(
+  tables: [Persons, Loans, Payments, TransactionLogs, CalculatorHistory],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
@@ -160,7 +201,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -169,7 +210,18 @@ class AppDatabase extends _$AppDatabase {
           await _createIndexes();
         },
         onUpgrade: (migrator, from, to) async {
-          // Version 1 is the initial schema; upgrades land here.
+          // Only additive steps. An installed database is upgraded in place, so
+          // a migration here must never rewrite or drop a column that already
+          // holds user data.
+          if (from < 2) {
+            // v2 adds the calculator-tab history. Every v1 table is untouched,
+            // so existing persons, loans, payments and audit rows survive
+            // byte-for-byte.
+            await migrator.createTable(calculatorHistory);
+          }
+          // Indexes are idempotent, so they are re-asserted after every upgrade
+          // rather than versioned one by one.
+          await _createIndexes();
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -200,6 +252,10 @@ class AppDatabase extends _$AppDatabase {
     await customStatement(
       'CREATE INDEX IF NOT EXISTS idx_logs_type '
       'ON transaction_logs (type)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_calculator_history_created '
+      'ON calculator_history (created_at_ms)',
     );
   }
 }

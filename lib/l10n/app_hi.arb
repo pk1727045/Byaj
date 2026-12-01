@@ -55,7 +55,7 @@
   "cancel": "रद्द करें",
   "delete": "हटाएँ",
   "close": "बंद करें",
-  "searchPeople": "नाम या फ़ोन से खोजें",
+  "searchPeople": "नाम, फ़ोन या राशि से खोजें",
   "noPeopleYet": "अभी कोई नहीं। ऋण जोड़ने के लिए + दबाएँ।",
   "noResults": "इस खोज से कुछ नहीं मिला",
   "filterAll": "सभी",
@@ -194,12 +194,12 @@
   "pinRemoved": "पिन हटा दिया गया",
   "wrongPin": "गलत पिन",
   "unlockApp": "ब्याज बुक अनलोक करें",
-  "backupRestore": "बैकअप और रीस्टोर",
+  "backupRestore": "डेटा आयात और निर्यात",
   "createBackup": "बैकअप बनाएँ",
   "restoreBackup": "बैकअप से रीस्टोर करें",
   "restoreWarningTitle": "सब कुछ बदलें?",
   "restoreWarningBody": "रीस्टोर मौजूदा खाता मिटाकर बैकअप लगा देगा। यह वापस नहीं होगा।",
-  "restoreSummary": "बैकअप में {people} व्यक्ति, {loans} ऋण और {logs} इतिहास प्रविष्टियाँ हैं।",
+  "restoreSummary": "इस बैकअप में {people} लोग, {loans} ऋण, {payments} भुगतान, {logs} इतिहास प्रविष्टियाँ और {calculations} सहेजी गई गणनाएँ हैं।",
   "@restoreSummary": {
     "placeholders": {
       "people": {
@@ -208,7 +208,13 @@
       "loans": {
         "type": "int"
       },
+      "payments": {
+        "type": "int"
+      },
       "logs": {
+        "type": "int"
+      },
+      "calculations": {
         "type": "int"
       }
     }
@@ -297,5 +303,82 @@
     }
   },
   "entryDeleted": "प्रविष्टि हटाई गई",
-  "historyCleared": "इतिहास साफ़ हो गया"
+  "historyCleared": "इतिहास साफ़ हो गया",
+  "exportData": "डेटा निर्यात करें",
+  "exportDataSubtitle": "लोग, ऋण, भुगतान, इतिहास और कैलकुलेटर रिकॉर्ड एक JSON फ़ाइल में सहेजें",
+  "importData": "डेटा आयात करें",
+  "importDataSubtitle": "इस डिवाइस का सारा डेटा बैकअप फ़ाइल से बदल दें",
+  "exportDone": "बैकअप सहेजा गया: {filename}",
+  "@exportDone": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailed": "बैकअप फ़ाइल नहीं बनाई जा सकी",
+  "exportSummary": "{people} लोग, {loans} ऋण, {payments} भुगतान, {logs} इतिहास प्रविष्टियाँ, {calculations} गणनाएँ",
+  "@exportSummary": {
+    "placeholders": {
+      "people": {
+        "type": "int"
+      },
+      "loans": {
+        "type": "int"
+      },
+      "payments": {
+        "type": "int"
+      },
+      "logs": {
+        "type": "int"
+      },
+      "calculations": {
+        "type": "int"
+      }
+    }
+  },
+  "importDone": "{count} रिकॉर्ड बहाल किए गए",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importFailedReason": "बहाली रुकी: {reason}",
+  "@importFailedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCreatedOn": "बैकअप बनाया गया: {date}",
+  "@backupCreatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreSettingsNote": "आपकी भाषा, थीम और ऋण डिफ़ॉल्ट भी बदल जाएँगे। आपका PIN और फ़िंगरप्रिंट सेटिंग बनी रहेगी।",
+  "calcHistory": "गणना इतिहास",
+  "calcHistoryEmpty": "अभी कोई सहेजी गई गणना नहीं",
+  "calcHistoryHint": "CALCULATE दबाते ही परिणाम यहाँ सहेज लिया जाता है।",
+  "loadCalculation": "ये मान कैलकुलेटर में वापस लोड करने के लिए टैप करें",
+  "deleteCalculationTitle": "यह गणना हटाएँ?",
+  "deleteCalculationBody": "यह केवल कैलकुलेटर इतिहास से हटेगी। आपके ऋण, भुगतान और शेष राशि नहीं बदलेंगे।",
+  "deleteAllCalculationsTitle": "सभी गणनाएँ हटाएँ?",
+  "deleteAllCalculationsBody": "सभी {count} सहेजी गई गणनाएँ स्थाई रूप से हटा दी जाएँगी। आपका खाता नहीं बदलेगा।",
+  "@deleteAllCalculationsBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calculationDeleted": "गणना हटाई गई",
+  "calculationsCleared": "गणना इतिहास साफ़ हो गया",
+  "phoneHint": "10 अंकों का मोबाइल नंबर",
+  "errorPhoneLength": "10 अंकों का मोबाइल नंबर दर्ज करें"
 }

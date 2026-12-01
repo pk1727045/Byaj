@@ -48,6 +48,12 @@ final logsStreamProvider = StreamProvider<List<TransactionLogRow>>(
   (ref) => ref.watch(repositoryProvider).watchLogs(),
 );
 
+/// Saved calculator results, newest first.
+final calculatorHistoryStreamProvider =
+    StreamProvider<List<CalculatorHistoryRow>>(
+  (ref) => ref.watch(repositoryProvider).watchCalculatorHistory(),
+);
+
 final paymentsByLoanProvider = Provider<Map<int, List<PaymentRow>>>((ref) {
   final payments = ref.watch(paymentsStreamProvider).valueOrNull ?? const [];
   final grouped = <int, List<PaymentRow>>{};
@@ -246,6 +252,26 @@ final homeSummaryProvider = Provider<HomeSummary>((ref) {
     borrowed: _sumDirection(loans, computation.snapshots, LoanDirection.borrow),
   );
 });
+
+/// Re-reads every provider a backup restore can have changed.
+///
+/// The Drift streams would emit on their own once the restore transaction
+/// commits, but a restore also swaps the *identity* of every row, so the derived
+/// snapshot cache is invalidated explicitly rather than left to notice. Calling
+/// this is what lets the ledger, the history feed and the calculator history all
+/// show the restored book without restarting the app.
+///
+/// Preferences are applied separately by `SettingsController`, after the
+/// database transaction has committed, so a rolled-back restore cannot leave the
+/// theme or language from a file that was never written.
+void refreshAfterRestore(Ref ref) {
+  ref.invalidate(personsStreamProvider);
+  ref.invalidate(loansStreamProvider);
+  ref.invalidate(paymentsStreamProvider);
+  ref.invalidate(logsStreamProvider);
+  ref.invalidate(calculatorHistoryStreamProvider);
+  ref.invalidate(loanSnapshotsProvider);
+}
 
 // ------------------------------------------------------------- list filters
 
