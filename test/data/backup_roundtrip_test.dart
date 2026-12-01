@@ -7,7 +7,6 @@ import 'package:byaj_book/data/db/app_database.dart';
 import 'package:byaj_book/data/repositories/ledger_repository.dart';
 import 'package:byaj_book/domain/enums.dart';
 import 'package:byaj_book/domain/interest.dart';
-import 'package:byaj_book/domain/models.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -318,19 +317,32 @@ Future<void> _seed(
 
 /// Every row of a table as plain data, so two databases can be compared directly.
 Future<List<Map<String, Object?>>> _table(AppDatabase db, String which) async {
-  final rows = switch (which) {
-    'persons' => await db.select(db.persons).get(),
-    'loans' => await db.select(db.loans).get(),
-    'payments' => await db.select(db.payments).get(),
-    'logs' => (db.select(db.transactionLogs)
-          ..orderBy([(t) => OrderingTerm.asc(t.id)]))
-        .get(),
-    'calculatorHistory' => (db.select(db.calculatorHistory)
-          ..orderBy([(t) => OrderingTerm.asc(t.id)]))
-        .get(),
-    _ => throw ArgumentError('unknown table $which'),
-  };
-  return [for (final row in rows) row.toJson()];
+  switch (which) {
+    case 'persons':
+      return [
+        for (final row in await db.select(db.persons).get()) row.toJson(),
+      ];
+    case 'loans':
+      return [
+        for (final row in await db.select(db.loans).get()) row.toJson(),
+      ];
+    case 'payments':
+      return [
+        for (final row in await db.select(db.payments).get()) row.toJson(),
+      ];
+    case 'logs':
+      final logs = (db.select(db.transactionLogs)
+            ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+          .get();
+      return [for (final row in await logs) row.toJson()];
+    case 'calculatorHistory':
+      final calcs = (db.select(db.calculatorHistory)
+            ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+          .get();
+      return [for (final row in await calcs) row.toJson()];
+    default:
+      throw ArgumentError('unknown table $which');
+  }
 }
 
 AppDatabase? _tryOpen() {

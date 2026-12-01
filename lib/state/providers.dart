@@ -264,7 +264,7 @@ final homeSummaryProvider = Provider<HomeSummary>((ref) {
 /// Preferences are applied separately by `SettingsController`, after the
 /// database transaction has committed, so a rolled-back restore cannot leave the
 /// theme or language from a file that was never written.
-void refreshAfterRestore(Ref ref) {
+void refreshAfterRestore(WidgetRef ref) {
   ref.invalidate(personsStreamProvider);
   ref.invalidate(loansStreamProvider);
   ref.invalidate(paymentsStreamProvider);

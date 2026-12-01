@@ -106,7 +106,7 @@ class LedgerRepository {
   }) async {
     final givenKey = formatDateKey(givenDate);
     final returnKey = formatDateKey(returnDate);
-    final newest = (_db.select(_db.calculatorHistory)
+    final newest = await (_db.select(_db.calculatorHistory)
           ..orderBy([
             (t) => OrderingTerm.desc(t.createdAtMs),
             (t) => OrderingTerm.desc(t.id),

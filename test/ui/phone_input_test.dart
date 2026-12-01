@@ -1,4 +1,3 @@
-import 'package:byaj_book/domain/phone.dart';
 import 'package:byaj_book/ui/phone_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
