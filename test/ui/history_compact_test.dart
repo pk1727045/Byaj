@@ -1,4 +1,5 @@
 import 'package:byaj_book/features/history/history_page.dart';
+import 'package:byaj_book/domain/enums.dart';
 import 'package:byaj_book/l10n/app_localizations.dart';
 import 'package:byaj_book/state/providers.dart';
 import 'package:byaj_book/ui/theme.dart';
@@ -29,7 +30,7 @@ void main() {
         ));
         await tester.pumpAndSettle();
         expect(find.byType(DropdownButton<int?>), findsOneWidget);
-        expect(find.byType(DropdownButton), findsNWidgets(2));
+        expect(find.byType(DropdownButton<LogType?>), findsOneWidget);
         expect(find.byIcon(Icons.date_range), findsOneWidget);
         expect(tester.takeException(), isNull);
       });

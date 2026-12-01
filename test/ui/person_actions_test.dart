@@ -12,11 +12,14 @@ import 'package:flutter_test/flutter_test.dart';
 import '../memory_secure_store.dart';
 
 void main() {
+  late AppDatabase db;
+  late PersonRow person;
+  setUp(() async {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    person = await LedgerRepository(db).createPerson(name: 'Ravi', phone: '9876543210', notes: 'note');
+  });
+  tearDown(() async => db.close());
   testWidgets('person menu and action chooser have the requested options', (tester) async {
-    final db = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(db.close);
-    final repo = LedgerRepository(db);
-    final person = await repo.createPerson(name: 'Ravi', phone: '9876543210', notes: 'note');
     await tester.pumpWidget(ProviderScope(
       overrides: [databaseProvider.overrideWithValue(db), secureStorageProvider.overrideWithValue(MemorySecureStore())],
       child: MaterialApp(
