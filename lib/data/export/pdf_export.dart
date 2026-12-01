@@ -469,7 +469,7 @@ class PdfExporter {
       locale.startsWith('hi') ? 'बकाया' : 'Pending',
     ];
 
-    final data = <List<String>>[
+    final data = <List<dynamic>>[
       for (final step in snapshot.steps)
         [
           _date(step.from, locale),
@@ -484,7 +484,8 @@ class PdfExporter {
           },
           step.kind == LedgerStepKind.payment ? '' : _amount(step.interestPaise, locale),
           step.kind == LedgerStepKind.payment
-              ? _amount(step.payment!.amountPaise, locale)
+              ? pw.Text(_amount(step.payment!.amountPaise, locale),
+                  style: const pw.TextStyle(fontSize: 8.5, color: PdfColors.green900))
               : '',
           _amount(step.principalAfterPaise, locale),
           _amount(step.pendingInterestAfterPaise, locale),
