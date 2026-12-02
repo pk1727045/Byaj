@@ -55,17 +55,49 @@ class LedgerRepository {
     return query.watch();
   }
 
-  /// Deletes one audit row by id and returns the number of rows removed.
-  ///
-  /// History is the only place a log row can be deleted, and it is a
-  /// history-only edit: no person, loan or payment is read, written or
-  /// recalculated here. Balances are derived from loans and their payments,
-  /// never from this table, so removing an entry cannot move a rupee.
-  Future<int> deleteLog(int id) =>
-      (_db.delete(_db.transactionLogs)..where((t) => t.id.equals(id))).go();
+  /// Reverses a history event atomically. Legacy matches are accepted only when
+  /// exactly one same-amount payment was recorded within five seconds and is
+  /// not linked to another creation log; otherwise no data is changed.
+  Future<int> deleteLog(int id) => _db.transaction(() async {
+    final log = await (_db.select(_db.transactionLogs)..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (log == null) return 0;
+    final type = LogType.fromWire(log.type);
+    if (type == LogType.paymentAdded) {
+      PaymentRow? payment;
+      if (log.paymentId != null) {
+        payment = await paymentById(log.paymentId!);
+        if (payment == null || payment.loanId != log.loanId || payment.isDeleted) {
+          throw StateError('Linked payment is missing or already deleted');
+        }
+      } else {
+        final candidates = (await paymentsForLoan(log.loanId))
+            .where((p) => !p.isDeleted && p.amountPaise == log.amountPaise &&
+                (p.createdAtMs - log.timestampMs).abs() <= 5000).toList();
+        if (candidates.length != 1) {
+          throw StateError('Cannot safely identify the legacy payment');
+        }
+        payment = candidates.single;
+        final otherLinks = await (_db.select(_db.transactionLogs)
+          ..where((t) => t.paymentId.equals(payment!.id) & t.type.equals(LogType.paymentAdded.wireName)))
+          .get();
+        if (otherLinks.isNotEmpty) {
+          throw StateError('The payment is linked to another history entry');
+        }
+      }
+      await (_db.delete(_db.payments)..where((t) => t.id.equals(payment.id))).go();
+    } else if (type == LogType.loanCreated) {
+      await (_db.update(_db.loans)..where((t) => t.id.equals(log.loanId)))
+          .write(const LoansCompanion(isDeleted: Value(true)));
+      await (_db.delete(_db.payments)..where((t) => t.loanId.equals(log.loanId))).go();
+      return (_db.delete(_db.transactionLogs)..where((t) => t.loanId.equals(log.loanId))).go();
+    } else if (type == LogType.loanSettled) {
+      await (_db.update(_db.loans)..where((t) => t.id.equals(log.loanId) & t.isDeleted.equals(false)))
+          .write(LoansCompanion(status: Value(LoanStatus.active.wireName), settledDate: const Value(null)));
+    }
+    return (_db.delete(_db.transactionLogs)..where((t) => t.id.equals(id))).go();
+  });
 
-  /// Removes every audit row and returns how many went. Same guarantee as
-  /// [deleteLog]: `TransactionLogs` only.
+  /// Removes every audit row without reversing any transactions.
   Future<int> deleteAllLogs() => _db.delete(_db.transactionLogs).go();
 
   // ------------------------------------------------- calculator history
@@ -423,6 +455,8 @@ class LedgerRepository {
     return _db.transaction(() async {
       final loan = (await loanById(loanId))!;
       await _softDeleteLoan(loan, today: today);
+      await (_db.update(_db.payments)..where((t) => t.loanId.equals(loanId)))
+          .write(const PaymentsCompanion(isDeleted: Value(true)));
     });
   }
 
@@ -488,6 +522,7 @@ class LedgerRepository {
       final afterSnapshot = await snapshotForLoan(after, today: today);
       await _writeLog(
         type: LogType.paymentEdited,
+        paymentId: paymentId,
         loan: after,
         amountPaise: amountPaise,
         beforePrincipalPaise: beforeSnapshot.principalPaise,
@@ -550,7 +585,7 @@ class LedgerRepository {
 
     final beforeSnapshot = await snapshotForLoan(loan, today: today);
 
-    await _db.into(_db.payments).insert(
+    final paymentId = await _db.into(_db.payments).insert(
           paymentCompanionForInsert(
             loanId: loanId,
             date: date,
@@ -565,6 +600,7 @@ class LedgerRepository {
     final afterSnapshot = await snapshotForLoan(after, today: today);
     await _writeLog(
       type: type,
+      paymentId: paymentId,
       loan: after,
       amountPaise: amountPaise,
       beforePrincipalPaise: beforeSnapshot.principalPaise,
@@ -595,6 +631,7 @@ class LedgerRepository {
 
   Future<void> _writeLog({
     required LogType type,
+    int? paymentId,
     required LoanRow loan,
     required int amountPaise,
     required int beforePrincipalPaise,
@@ -611,6 +648,7 @@ class LedgerRepository {
             personId: loan.personId,
             personNameSnapshot: person?.name ?? '?',
             loanId: loan.id,
+            paymentId: paymentId,
             direction: LoanDirection.fromWire(loan.direction),
             type: type,
             amountPaise: amountPaise,

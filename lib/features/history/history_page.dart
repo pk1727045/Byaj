@@ -25,43 +25,10 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   LogType? _type;
   DateTimeRange? _dateRange;
 
-  /// Deletes one audit row.
-  ///
-  /// History-only by construction: this calls `deleteLog`, which touches the
-  /// `TransactionLogs` table and nothing else, so no person, loan, payment or
-  /// balance can move.
-  Future<void> _deleteEntry(TransactionLogRow log) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final repository = ref.read(repositoryProvider);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.deleteEntryTitle),
-        content: Text(l10n.deleteEntryBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: ByajPalette.of(dialogContext).borrow,
-            ),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) {
-      return;
-    }
-    await repository.deleteLog(log.id);
-    messenger.showSnackBar(SnackBar(content: Text(l10n.entryDeleted)));
-  }
+  Future<void> _deleteEntry(TransactionLogRow log) =>
+      confirmDeleteHistoryEntry(context, ref, log);
 
-  /// Empties History. Same guarantee as [_deleteEntry], at whole-table scale.
+  /// Clears the audit trail without changing loans or payments.
   Future<void> _deleteAll(int count) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -252,6 +219,35 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
               ),
       ),
     );
+  }
+}
+
+/// Shared destructive flow for global and per-person history.
+Future<void> confirmDeleteHistoryEntry(
+    BuildContext context, WidgetRef ref, TransactionLogRow log) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final repository = ref.read(repositoryProvider);
+  final type = LogType.fromWire(log.type);
+  final message = switch (type) {
+    LogType.paymentAdded => l10n.historyDeletePayment,
+    LogType.loanCreated => l10n.historyDeleteLoan,
+    LogType.loanSettled => l10n.historyDeleteSettlement,
+    _ => l10n.historyDeleteAudit,
+  };
+  final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+    title: Text(l10n.deleteEntryTitle), content: Text(message), actions: [
+      TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.cancel)),
+      FilledButton(style: FilledButton.styleFrom(backgroundColor: ByajPalette.of(dialogContext).borrow),
+          onPressed: () => Navigator.pop(dialogContext, true), child: Text(l10n.delete)),
+    ],
+  ));
+  if (confirmed != true) return;
+  try {
+    await repository.deleteLog(log.id);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.entryDeleted)));
+  } catch (_) {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.historyDeleteFailed)));
   }
 }
 

@@ -113,12 +113,14 @@ TransactionLogsCompanion logCompanion({
   required int afterPrincipalPaise,
   required int afterPendingInterestPaise,
   String? note,
+  int? paymentId,
 }) {
   return TransactionLogsCompanion.insert(
     timestampMs: timestampMs,
     personId: personId,
     personNameSnapshot: personNameSnapshot,
     loanId: loanId,
+    paymentId: Value(paymentId),
     direction: direction.wireName,
     type: type.wireName,
     amountPaise: amountPaise,

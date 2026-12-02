@@ -322,7 +322,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
             onTap: () => setState(() => _showHistory = !_showHistory),
           ),
           if (_showHistory)
-            for (final log in personLogs) LogTile(log: log),
+            for (final log in personLogs) LogTile(log: log, onDelete: () => confirmDeleteHistoryEntry(context, ref, log)),
         ],
       ),
     );
@@ -497,6 +497,40 @@ class LoanTile extends ConsumerWidget {
                 formatDate(parseDateKey(row.startDate), locale: locale),
                 style: ByajTypography.caption,
               ),
+              if (isActive) ...[
+                IconButton(
+                  tooltip: l10n.editLoan,
+                  icon: const Icon(Icons.edit_outlined, size: 20),
+                  onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
+                      builder: (_) => LoanFormPage(loanId: row.id))),
+                ),
+                IconButton(
+                  tooltip: l10n.deleteLoan,
+                  icon: Icon(Icons.delete_outline, size: 20, color: palette.borrow),
+                  onPressed: () async {
+                    final repository = ref.read(repositoryProvider);
+                    final today = ref.read(todayProvider);
+                    final messenger = ScaffoldMessenger.of(context);
+                    final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+                      title: Text(l10n.deleteLoan),
+                      content: Text(l10n.deleteLoanConfirm(
+                        formatMoney(row.originalPrincipalPaise, locale: locale),
+                        formatDate(parseDateKey(row.startDate), locale: locale))),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.cancel)),
+                        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(l10n.delete)),
+                      ],
+                    ));
+                    if (confirmed == true) {
+                      try {
+                        await repository.deleteLoan(loanId: row.id, today: today);
+                      } catch (_) {
+                        messenger.showSnackBar(SnackBar(content: Text(l10n.errorUnknown)));
+                      }
+                    }
+                  },
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 6),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/calculator/calculator_page.dart';
-import '../features/history/history_page.dart';
 import '../features/ledger/ledger_page.dart';
 import '../features/settings/settings_page.dart';
 import '../l10n/app_localizations.dart';
@@ -17,13 +16,10 @@ class AppTab {
 
   static const int calculator = 0;
   static const int ledger = 1;
-  static const int history = 2;
-  static const int settings = 3;
+  static const int settings = 2;
 }
 
-/// The four bottom-navigation tabs, in order: Calculator, Ledger, History,
-/// Settings. There are exactly four screens at the top level; everything else
-/// is reached from inside them.
+/// Three bottom-navigation tabs: Calculator, Ledger and Settings.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, this.initialTab = AppTab.calculator});
 
@@ -39,7 +35,6 @@ class _AppShellState extends ConsumerState<AppShell> {
   static const List<Widget> _pages = [
     CalculatorPage(), // AppTab.calculator
     LedgerPage(), //    AppTab.ledger
-    HistoryPage(), //   AppTab.history
     SettingsPage(), //  AppTab.settings
   ];
 
@@ -61,11 +56,6 @@ class _AppShellState extends ConsumerState<AppShell> {
             icon: const Icon(Icons.menu_book_outlined),
             selectedIcon: const Icon(Icons.menu_book),
             label: l10n.tabLedger,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.history_outlined),
-            selectedIcon: const Icon(Icons.history),
-            label: l10n.tabHistory,
           ),
           NavigationDestination(
             icon: const Icon(Icons.settings_outlined),

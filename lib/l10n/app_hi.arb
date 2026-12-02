@@ -406,5 +406,21 @@
   "sortPayableHigh": "देय राशि (अधिक से कम)",
   "sortPayableLow": "देय राशि (कम से अधिक)",
   "sortPrincipalHigh": "मूलधन (अधिक से कम)",
-  "sortPrincipalLow": "मूलधन (कम से अधिक)"
+  "sortPrincipalLow": "मूलधन (कम से अधिक)",
+  "historyDeletePayment": "यह भुगतान हटाएं? ऋण का मूलधन और ब्याज फिर से गणना होगा।",
+  "historyDeleteLoan": "यह ऋण और इसके सभी भुगतान व इतिहास हटाएं? कुल राशि फिर से गणना होगी।",
+  "historyDeleteSettlement": "यह ऋण फिर चालू करें और आज तक का ब्याज पुनः गणना करें?",
+  "historyDeleteAudit": "यह इतिहास प्रविष्टि हटाएं? ऋण और भुगतान नहीं बदलेंगे।",
+  "historyDeleteFailed": "लेनदेन की सुरक्षित पहचान नहीं हुई। कोई बदलाव नहीं किया गया।",
+  "deleteLoanConfirm": "{date} को शुरू हुआ {amount} का ऋण हटाएं? ऋण और उसके भुगतान गणना से हट जाएंगे।",
+  "@deleteLoanConfirm": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

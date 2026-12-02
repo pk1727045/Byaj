@@ -389,6 +389,7 @@ class BackupCodec {
     _int(record, 'personId');
     _string(record, 'personNameSnapshot');
     _int(record, 'loanId');
+    _optionalInt(record, 'paymentId');
     _enumCode(record, 'direction', LoanDirection.values);
     _enumCode(record, 'type', LogType.values);
     _int(record, 'amountPaise');

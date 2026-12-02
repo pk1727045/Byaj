@@ -250,8 +250,19 @@ void main() {
   });
 
   group('migration', () {
-    test('the schema is at version 2', () {
-      expect(openedDb!.schemaVersion, 2);
+    test('the schema is at version 3', () {
+      expect(openedDb!.schemaVersion, 3);
+    });
+
+    test('upgrading v2 adds payment links without losing ledger rows', () async {
+      final db = openedDb!;
+      final before = await counts();
+      await db.customStatement('ALTER TABLE transaction_logs DROP COLUMN payment_id');
+      await db.migration.onUpgrade(Migrator(db), 2, 3);
+      final logs = await db.select(db.transactionLogs).get();
+      expect(logs.length, before.logs);
+      expect(logs.every((log) => log.paymentId == null), isTrue);
+      expect((await counts()).payments, before.payments);
     });
 
     test('upgrading from v1 creates the calculator history table', () async {

@@ -406,5 +406,21 @@
   "sortPayableHigh": "Payable (high to low)",
   "sortPayableLow": "Payable (low to high)",
   "sortPrincipalHigh": "Principal (high to low)",
-  "sortPrincipalLow": "Principal (low to high)"
+  "sortPrincipalLow": "Principal (low to high)",
+  "historyDeletePayment": "Delete this payment? The loan balances and interest will be recalculated.",
+  "historyDeleteLoan": "Delete this loan and all its payments and history? Totals will be recalculated.",
+  "historyDeleteSettlement": "Reopen this loan and resume interest calculation through today?",
+  "historyDeleteAudit": "Delete this history entry? The loan and its payments will not change.",
+  "historyDeleteFailed": "Could not safely identify the transaction. No changes were made.",
+  "deleteLoanConfirm": "Delete the loan of {amount} started on {date}? It and its payments will be removed from calculations.",
+  "@deleteLoanConfirm": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

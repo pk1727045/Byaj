@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../ui/theme.dart';
 import '../../ui/format.dart';
 import '../../ui/widgets.dart';
+import '../history/history_page.dart';
 import 'loan_form_page.dart';
 import 'payment_form_page.dart';
 import 'person_ledger_page.dart';
@@ -97,7 +98,7 @@ class LedgerPage extends ConsumerWidget {
           ),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(92),
+          preferredSize: const Size.fromHeight(98),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
             child: Column(
@@ -121,27 +122,30 @@ class LedgerPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
-                  height: 34,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      for (final filter in LedgerFilter.values)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: FilterChip(
+                  height: 40,
+                  child: Row(children: [
+                    Expanded(child: Align(alignment: Alignment.centerLeft, child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        for (final filter in LedgerFilter.values)
+                          Padding(padding: const EdgeInsets.only(right: 6), child: FilterChip(
                             label: Text(switch (filter) {
                               LedgerFilter.all => l10n.filterAll,
                               LedgerFilter.active => l10n.active,
                               LedgerFilter.settled => l10n.filterSettled,
                             }),
                             selected: query.filter == filter,
-                            onSelected: (_) => ref
-                                .read(ledgerQueryProvider.notifier)
-                                .state = query.copyWith(filter: filter),
-                          ),
-                        ),
-                    ],
-                  ),
+                            onSelected: (_) => ref.read(ledgerQueryProvider.notifier).state = query.copyWith(filter: filter),
+                          )),
+                      ]),
+                    ))),
+                    TextButton.icon(
+                      onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const HistoryPage())),
+                      icon: const Icon(Icons.history, size: 18),
+                      label: Text(l10n.tabHistory),
+                      style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6), minimumSize: Size.zero),
+                    ),
+                  ]),
                 ),
               ],
             ),

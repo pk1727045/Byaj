@@ -132,6 +132,9 @@ class TransactionLogs extends Table {
 
   IntColumn get loanId => integer()();
 
+  /// Nullable for records written before schema version 3.
+  IntColumn get paymentId => integer().nullable()();
+
   /// `LoanDirection` wire code.
   TextColumn get direction => text()();
 
@@ -201,7 +204,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -213,11 +216,14 @@ class AppDatabase extends _$AppDatabase {
           // Only additive steps. An installed database is upgraded in place, so
           // a migration here must never rewrite or drop a column that already
           // holds user data.
-          if (from < 2) {
+          if (from < 2 && to >= 2) {
             // v2 adds the calculator-tab history. Every v1 table is untouched,
             // so existing persons, loans, payments and audit rows survive
             // byte-for-byte.
             await migrator.createTable(calculatorHistory);
+          }
+          if (from < 3 && to >= 3) {
+            await migrator.addColumn(transactionLogs, transactionLogs.paymentId);
           }
           // Indexes are idempotent, so they are re-asserted after every upgrade
           // rather than versioned one by one.

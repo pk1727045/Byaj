@@ -6,7 +6,7 @@ import 'package:byaj_book/domain/models.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// History deletion must be a history-only edit.
+/// History reversals update the underlying ledger atomically.
 ///
 /// These tests run against a real SQLite database and the real repository, then
 /// compare every row that is *not* a log - plus the derived balances - before
@@ -72,37 +72,44 @@ void main() {
     expect(before.logs, 2, reason: 'LOAN_CREATED + PAYMENT_ADDED');
   });
 
-  test('deleting one history entry removes only that log row', () async {
+  test('deleting a linked payment recalculates the loan', () async {
     final logs = await openedDb!.select(openedDb!.transactionLogs).get();
-    final before = await counts();
-    final beforeBalances = await balances();
-    final victim = logs.first;
+    final paymentLog = logs.singleWhere((log) => log.type == LogType.paymentAdded.wireName);
+    expect(paymentLog.paymentId, isNotNull);
+    final before = await balances();
+    await repository.deleteLog(paymentLog.id);
+    final after = await balances();
+    expect((await counts()).payments, 0);
+    expect(after.totalPaidPaise, 0);
+    expect(after.totalPayablePaise, greaterThan(before.totalPayablePaise));
+  });
 
-    expect(await repository.deleteLog(victim.id), 1);
+  test('legacy payment can be matched safely by creation time', () async {
+    final logs = await openedDb!.select(openedDb!.transactionLogs).get();
+    final log = logs.singleWhere((log) => log.type == LogType.paymentAdded.wireName);
+    await openedDb!.customStatement('UPDATE transaction_logs SET payment_id = NULL WHERE id = ?', [log.id]);
+    await repository.deleteLog(log.id);
+    expect((await counts()).payments, 0);
+    expect((await balances()).totalPaidPaise, 0);
+  });
 
-    final after = await counts();
-    expect(after.logs, before.logs - 1);
-    expect(after.persons, before.persons);
-    expect(after.loans, before.loans);
-    expect(after.payments, before.payments);
+  test('loan-created deletion removes its payments and history', () async {
+    final log = (await openedDb!.select(openedDb!.transactionLogs).get())
+        .singleWhere((log) => log.type == LogType.loanCreated.wireName);
+    await repository.deleteLog(log.id);
+    expect((await repository.loanById(loan.id))!.isDeleted, isTrue);
+    expect((await counts()).payments, 0);
+    expect((await counts()).logs, 0);
+  });
 
-    final remaining = await openedDb!.select(openedDb!.transactionLogs).get();
-    expect(remaining.map((row) => row.id), isNot(contains(victim.id)));
-    expect(remaining.map((row) => row.id), contains(logs.last.id));
-
-    // Nothing the ledger is made of moved.
-    final afterBalances = await balances();
-    expect(afterBalances.principalPaise, beforeBalances.principalPaise);
-    expect(
-      afterBalances.pendingInterestPaise,
-      beforeBalances.pendingInterestPaise,
-    );
-    expect(afterBalances.totalPayablePaise, beforeBalances.totalPayablePaise);
-    expect(afterBalances.totalPaidPaise, beforeBalances.totalPaidPaise);
-    expect(
-      afterBalances.totalInterestOwedPaise,
-      beforeBalances.totalInterestOwedPaise,
-    );
+  test('deleting settlement reopens the loan', () async {
+    await repository.settleLoan(loanId: loan.id, settledDate: today, today: today);
+    final log = (await openedDb!.select(openedDb!.transactionLogs).get())
+        .singleWhere((log) => log.type == LogType.loanSettled.wireName);
+    await repository.deleteLog(log.id);
+    final reopened = (await repository.loanById(loan.id))!;
+    expect(reopened.status, LoanStatus.active.wireName);
+    expect(reopened.settledDate, isNull);
   });
 
   test('deleting all history empties the table and leaves the ledger intact',
