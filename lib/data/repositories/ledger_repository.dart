@@ -63,12 +63,13 @@ class LedgerRepository {
     if (log == null) return 0;
     final type = LogType.fromWire(log.type);
     if (type == LogType.paymentAdded) {
-      PaymentRow? payment;
+      late final int paymentId;
       if (log.paymentId != null) {
-        payment = await paymentById(log.paymentId!);
+        final payment = await paymentById(log.paymentId!);
         if (payment == null || payment.loanId != log.loanId || payment.isDeleted) {
           throw StateError('Linked payment is missing or already deleted');
         }
+        paymentId = payment.id;
       } else {
         final candidates = (await paymentsForLoan(log.loanId))
             .where((p) => !p.isDeleted && p.amountPaise == log.amountPaise &&
@@ -76,15 +77,16 @@ class LedgerRepository {
         if (candidates.length != 1) {
           throw StateError('Cannot safely identify the legacy payment');
         }
-        payment = candidates.single;
+        final payment = candidates.single;
         final otherLinks = await (_db.select(_db.transactionLogs)
-          ..where((t) => t.paymentId.equals(payment!.id) & t.type.equals(LogType.paymentAdded.wireName)))
+          ..where((t) => t.paymentId.equals(payment.id) & t.type.equals(LogType.paymentAdded.wireName)))
           .get();
         if (otherLinks.isNotEmpty) {
           throw StateError('The payment is linked to another history entry');
         }
+        paymentId = payment.id;
       }
-      await (_db.delete(_db.payments)..where((t) => t.id.equals(payment.id))).go();
+      await (_db.delete(_db.payments)..where((t) => t.id.equals(paymentId))).go();
     } else if (type == LogType.loanCreated) {
       await (_db.update(_db.loans)..where((t) => t.id.equals(log.loanId)))
           .write(const LoansCompanion(isDeleted: Value(true)));
