@@ -33,4 +33,44 @@ void main() {
       }
     }
   }
+  for (final entry in <(IconData, ExportChoice)>[
+    (Icons.chat_outlined, ExportChoice.whatsapp),
+    (Icons.save_alt, ExportChoice.save),
+    (Icons.share_outlined, ExportChoice.share),
+  ]) {
+    testWidgets('selecting ${entry.$2} returns its action', (tester) async {
+      ExportChoice? selected;
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: Builder(builder: (context) => TextButton(
+          onPressed: () async { selected = await showExportChoice(context, title: 'PDF', whatsapp: true); },
+          child: const Text('Open')))),
+      ));
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(entry.$1));
+      await tester.pumpAndSettle();
+      expect(selected, entry.$2);
+    });
+  }
+
+  testWidgets('cancelling returns null', (tester) async {
+    ExportChoice? selected = ExportChoice.save;
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: Builder(builder: (context) => TextButton(
+        onPressed: () async { selected = await showExportChoice(context, title: 'Backup'); },
+        child: const Text('Open')))),
+    ));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(selected, isNull);
+  });
+
 }
