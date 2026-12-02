@@ -93,6 +93,33 @@ void main() {
     expect((await balances()).totalPaidPaise, 0);
   });
 
+  test('ambiguous legacy matching fails without modifying data', () async {
+    await repository.addPayment(loanId: loan.id, date: DateTime.utc(2023, 7, 1),
+        amountPaise: 2000000, today: today);
+    final logs = await openedDb!.select(openedDb!.transactionLogs).get();
+    final log = logs.firstWhere((row) => row.type == LogType.paymentAdded.wireName);
+    await openedDb!.customStatement('UPDATE transaction_logs SET payment_id = NULL WHERE id = ?', [log.id]);
+    await openedDb!.customStatement('UPDATE payments SET created_at_ms = ? WHERE loan_id = ?', [log.timestampMs, loan.id]);
+    await expectLater(repository.deleteLog(log.id), throwsStateError);
+    expect((await counts()).payments, 2);
+    expect((await counts()).logs, 3);
+  });
+
+  test('editing payment preserves its exact id on the edit history entry', () async {
+    final payment = (await repository.paymentsForLoan(loan.id)).single;
+    await repository.editPayment(paymentId: payment.id, date: DateTime.utc(2023, 6, 1),
+        amountPaise: 1500000, rule: AllocationRule.interestFirst, today: today);
+    final logs = await openedDb!.select(openedDb!.transactionLogs).get();
+    expect(logs.singleWhere((row) => row.type == LogType.paymentEdited.wireName).paymentId, payment.id);
+    expect(logs.singleWhere((row) => row.type == LogType.paymentAdded.wireName).paymentId, payment.id);
+  });
+
+  test('deleting a loan marks its payments deleted', () async {
+    await repository.deleteLoan(loanId: loan.id, today: today);
+    expect((await repository.loanById(loan.id))!.isDeleted, isTrue);
+    expect((await repository.paymentsForLoan(loan.id)).single.isDeleted, isTrue);
+  });
+
   test('loan-created deletion removes its payments and history', () async {
     final log = (await openedDb!.select(openedDb!.transactionLogs).get())
         .singleWhere((log) => log.type == LogType.loanCreated.wireName);

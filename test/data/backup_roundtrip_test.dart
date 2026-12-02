@@ -65,6 +65,7 @@ void main() {
     expect(data.loanCount, 1);
     expect(data.paymentCount, 1);
     expect(data.logCount, 2, reason: 'LOAN_CREATED + PAYMENT_ADDED');
+    expect(data.logs.singleWhere((row) => row['type'] == 'PAYMENT_ADDED')['paymentId'], 1);
     expect(data.calculationCount, 2);
 
     await BackupService(targetDb!).applyRestore(data);
