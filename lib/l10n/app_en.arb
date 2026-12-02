@@ -422,5 +422,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "savePhoneStorage": "Save to phone storage",
+  "shareAnywhere": "Share",
+  "savedPhoneStorage": "Saved to phone storage",
+  "saveFileFailed": "Could not save the file",
+  "pdfStatement": "PDF statement",
+  "exportBackupPrompt": "Export backup"
 }

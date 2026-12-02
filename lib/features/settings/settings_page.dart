@@ -1,4 +1,5 @@
 import 'dart:convert' show utf8;
+import 'dart:typed_data';
 
 import 'package:byaj_book/app_info.dart';
 import 'package:byaj_book/data/backup/backup_codec.dart';
@@ -17,9 +18,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../ui/format.dart';
+import '../../ui/export_choice.dart';
 import '../../ui/pin_field.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+
+final _exportBusyProvider = StateProvider<bool>((ref) => false);
 
 /// Settings: language, loan defaults, app lock, backup/restore, export.
 class SettingsPage extends ConsumerWidget {
@@ -41,6 +45,12 @@ class SettingsPage extends ConsumerWidget {
     final lock = ref.read(lockControllerProvider.notifier);
     final service = BackupService(ref.read(databaseProvider));
     final settings = ref.read(settingsControllerProvider);
+    final busy = ref.read(_exportBusyProvider.notifier);
+    if (busy.state) return;
+    busy.state = true;
+    try {
+      final choice = await showExportChoice(context, title: l10n.exportBackupPrompt);
+      if (choice == null) return;
 
     // The share sheet backgrounds the app; without this a slow save could
     // outlast the lock grace period and re-lock mid-export.
@@ -52,6 +62,13 @@ class SettingsPage extends ConsumerWidget {
       );
       final verified = BackupCodec.decode(json);
       final fileName = BackupService.backupFileName();
+      if (choice == ExportChoice.save) {
+        final saved = await FileSharer.saveBytesToDeviceStorage(
+          bytes: Uint8List.fromList(utf8.encode(json)), fileName: fileName, mimeType: 'application/json');
+        if (!saved) return;
+        messenger.showSnackBar(SnackBar(content: Text(l10n.savedPhoneStorage)));
+        return;
+      }
       await FileSharer.shareText(
         content: json,
         fileName: fileName,
@@ -83,6 +100,9 @@ class SettingsPage extends ConsumerWidget {
       messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed)));
     } finally {
       lock.endHandoff();
+    }
+    } finally {
+      busy.state = false;
     }
   }
 
@@ -495,7 +515,7 @@ class SettingsPage extends ConsumerWidget {
                     l10n.exportDataSubtitle,
                     style: ByajTypography.caption,
                   ),
-                  onTap: () => _exportData(context, ref),
+                  onTap: ref.watch(_exportBusyProvider) ? null : () => _exportData(context, ref),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,

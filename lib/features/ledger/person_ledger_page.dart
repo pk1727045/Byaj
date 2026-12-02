@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../ui/format.dart';
+import '../../ui/export_choice.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../history/history_page.dart';
@@ -34,6 +35,7 @@ class PersonLedgerPage extends ConsumerStatefulWidget {
 class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
   bool _showSettled = false;
   bool _showHistory = false;
+  bool _sharingStatement = false;
 
   Future<void> _confirmDelete(PersonRow person) async {
     final l10n = AppLocalizations.of(context);
@@ -158,15 +160,14 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
     final lock = ref.read(lockControllerProvider.notifier);
     final normalized = normalizePhoneDigits(person.phone);
     final number = normalized.length == 10 ? '91$normalized' : null;
-    final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-      title: Text(l10n.shareWhatsapp),
-      content: Text('${l10n.shareStatementConfirm(person.name)}\n\n${number == null ? l10n.sharePickContact : normalized}'),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.cancel)),
-        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(l10n.shareWhatsapp)),
-      ],
-    ));
-    if (confirmed != true) return;
+    if (_sharingStatement) return;
+    setState(() => _sharingStatement = true);
+    try {
+      final choice = await showExportChoice(context,
+        title: l10n.pdfStatement,
+        detail: '${person.name}\n${number == null ? l10n.sharePickContact : normalized}',
+        whatsapp: true);
+      if (choice == null) return;
     lock.beginHandoff();
     final entries = <({StatementLoan loan, LoanSnapshot snapshot})>[];
     for (final row in loans) {
@@ -197,16 +198,25 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
         locale: locale,
         appTitle: appTitle,
       );
-      await FileSharer.shareWhatsAppPdf(
-        bytes: bytes,
-        fileName: statementFileName(person.name, DateTime.now()),
-        number: number,
-        subject: appTitle,
-      );
+      final fileName = statementFileName(person.name, DateTime.now());
+      if (choice == ExportChoice.save) {
+        final saved = await FileSharer.saveBytesToDeviceStorage(
+          bytes: bytes, fileName: fileName, mimeType: 'application/pdf');
+        if (saved) messenger.showSnackBar(SnackBar(content: Text(l10n.savedPhoneStorage)));
+      } else if (choice == ExportChoice.share) {
+        await FileSharer.shareBytes(bytes: bytes, fileName: fileName,
+          mimeType: 'application/pdf', subject: appTitle);
+      } else {
+        await FileSharer.shareWhatsAppPdf(bytes: bytes, fileName: fileName,
+          number: number, subject: appTitle);
+      }
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.errorUnknown)));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.saveFileFailed)));
     } finally {
       lock.endHandoff();
+    }
+    } finally {
+      if (mounted) setState(() => _sharingStatement = false);
     }
   }
 
@@ -277,7 +287,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
                       icon: const Icon(Icons.call, size: 18), label: Text(l10n.call))),
                     const SizedBox(width: 8),
                     Expanded(child: OutlinedButton.icon(
-                      onPressed: () => _shareStatement(
+                      onPressed: _sharingStatement ? null : () => _shareStatement(
                         person: person, loans: loans, snapshots: computation.snapshots,
                         logs: logs.where((log) => log.personId == widget.personId).toList(),
                         locale: locale, appTitle: l10n.appTitle),

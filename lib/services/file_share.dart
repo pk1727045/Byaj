@@ -90,6 +90,19 @@ class FileSharer {
     }
   }
 
+  /// Saves exact bytes using Android's document picker. False means cancelled;
+  /// platform errors propagate to the caller for localized feedback.
+  static Future<bool> saveBytesToDeviceStorage({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+  }) async =>
+      await const MethodChannel('byaj/save_document').invokeMethod<bool>('save', {
+        'fileName': fileName,
+        'bytes': bytes,
+        'mimeType': mimeType,
+      }) ?? false;
+
   /// Shares text content (CSV, JSON) as a UTF-8 file.
   static Future<bool> shareText({
     required String content,

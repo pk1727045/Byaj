@@ -422,5 +422,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "savePhoneStorage": "फोन स्टोरेज में सेव करें",
+  "shareAnywhere": "साझा करें",
+  "savedPhoneStorage": "फोन स्टोरेज में सेव हो गया",
+  "saveFileFailed": "फ़ाइल सेव नहीं हो सकी",
+  "pdfStatement": "PDF विवरण",
+  "exportBackupPrompt": "बैकअप निर्यात करें"
 }

@@ -11,9 +11,42 @@ import java.io.File
 class MainActivity : FlutterFragmentActivity() {
     private var pendingShare: MethodChannel.Result? = null
     private val shareRequest = 42017
+    private val saveRequest = 42018
+    private var pendingSave: MethodChannel.Result? = null
+    private var pendingBytes: ByteArray? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "byaj/save_document")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "save") {
+                    result.notImplemented()
+                } else if (pendingSave != null) {
+                    result.error("busy", "A save is already in progress", null)
+                } else {
+                    val bytes = call.argument<ByteArray>("bytes")
+                    val filename = call.argument<String>("fileName")
+                    val mime = call.argument<String>("mimeType")
+                    if (bytes == null || bytes.isEmpty() || filename.isNullOrBlank() || mime.isNullOrBlank()) {
+                        result.error("invalid", "Invalid document", null)
+                    } else {
+                        try {
+                            pendingSave = result
+                            pendingBytes = bytes
+                            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                                addCategory(Intent.CATEGORY_OPENABLE)
+                                type = mime
+                                putExtra(Intent.EXTRA_TITLE, filename)
+                            }
+                            startActivityForResult(intent, saveRequest)
+                        } catch (e: Exception) {
+                            pendingSave = null
+                            pendingBytes = null
+                            result.error("save_failed", e.message, null)
+                        }
+                    }
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "byaj/whatsapp_pdf")
             .setMethodCallHandler { call, result ->
                 if (call.method != "share") {
@@ -64,6 +97,29 @@ class MainActivity : FlutterFragmentActivity() {
     @Deprecated("Deprecated in Android")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == saveRequest) {
+            val result = pendingSave
+            val bytes = pendingBytes
+            pendingSave = null
+            pendingBytes = null
+            if (resultCode == Activity.RESULT_CANCELED) {
+                result?.success(false)
+            } else if (resultCode != Activity.RESULT_OK || data?.data == null || bytes == null) {
+                result?.error("save_failed", "No document location was returned", null)
+            } else {
+                val uri = data.data!!
+                Thread {
+                    try {
+                        val stream = contentResolver.openOutputStream(uri, "w")
+                            ?: throw java.io.IOException("Unable to open document")
+                        stream.use { it.write(bytes); it.flush() }
+                        runOnUiThread { result?.success(true) }
+                    } catch (e: Exception) {
+                        runOnUiThread { result?.error("save_failed", e.message, null) }
+                    }
+                }.start()
+            }
+        }
         if (requestCode == shareRequest) {
             // WhatsApp may return RESULT_CANCELED after a successful share; the
             // launch itself is the reliable handoff signal, not its result code.
