@@ -92,7 +92,9 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
   PersonPaymentApplication? _preview(List<LoanSpec> loans, List<PaymentSpec> existing) {
     final amount = parseGroupedRupees(_amountController.text);
     if (amount == null || amount <= 0 || loans.isEmpty ||
-        _date.isBefore(loans.first.startDate)) return null;
+        _date.isBefore(loans.first.startDate)) {
+      return null;
+    }
     final previous = existing.where((p) => p.id == widget.paymentId).firstOrNull;
     final candidate = PaymentSpec(id: widget.paymentId ?? -1, loanId: 0, date: _date,
       amountPaise: amount, allocationRule: _rule,
@@ -304,11 +306,11 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
                         children: [
                           Text(
                             l10n.paymentPreview(
-                              formatMoney(paiseToInt(preview.interestPaidPaise),
+                              formatMoneyBare(paiseToInt(preview.interestPaidPaise),
                                   locale: locale),
-                              formatMoney(paiseToInt(preview.principalPaidPaise),
+                              formatMoneyBare(paiseToInt(preview.principalPaidPaise),
                                   locale: locale),
-                              formatMoney(paiseToInt(preview.pendingInterestAfterPaise),
+                              formatMoneyBare(paiseToInt(preview.pendingInterestAfterPaise),
                                   locale: locale),
                             ),
                             style: ByajTypography.amountSmall,
@@ -328,7 +330,7 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
-                                    l10n.overpaymentWarning(formatMoney(
+                                    l10n.overpaymentWarning(formatMoneyBare(
                                         paiseToInt(preview.overpaymentPaise),
                                         locale: locale)),
                                     style: ByajTypography.caption

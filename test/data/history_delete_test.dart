@@ -100,6 +100,31 @@ void main() {
         everyElement('2023-03-01'));
   });
 
+  test('v4 payments migrate with person id and nullable loan link', () async {
+    final db = openedDb!;
+    await db.customStatement('ALTER TABLE payments RENAME TO payments_new');
+    await db.customStatement("""
+      CREATE TABLE payments (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        loan_id INTEGER NOT NULL REFERENCES loans(id),
+        date TEXT NOT NULL, amount_paise INTEGER NOT NULL,
+        allocation_rule TEXT NOT NULL, note TEXT, is_deleted INTEGER NOT NULL DEFAULT 0,
+        created_at_ms INTEGER NOT NULL)
+    """);
+    await db.customStatement("""
+      INSERT INTO payments (id, loan_id, date, amount_paise, allocation_rule, note, is_deleted, created_at_ms)
+      SELECT id, loan_id, date, amount_paise, allocation_rule, note, is_deleted, created_at_ms FROM payments_new
+    """);
+    await db.customStatement('DROP TABLE payments_new');
+    await db.migration.onUpgrade(Migrator(db), 4, 5);
+    final rows = await db.select(db.payments).get();
+    expect(rows.single.personId, loan.personId);
+    expect(rows.single.loanId, loan.id);
+    await repository.addPersonPayment(personId: loan.personId, date: DateTime.utc(2023, 7, 1),
+      amountPaise: 100, today: today);
+    expect((await db.select(db.payments).get()).where((p) => p.loanId == null).length, 1);
+  });
+
   test('v3 migration backfills actual dates and preserves rows', () async {
     final db = openedDb!;
     await db.customStatement('ALTER TABLE transaction_logs DROP COLUMN event_date');

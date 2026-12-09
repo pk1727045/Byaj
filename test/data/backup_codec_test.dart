@@ -70,6 +70,7 @@ void main() {
   }) =>
       {
         'id': id,
+        'personId': 1,
         'loanId': loanId,
         'date': date,
         'amountPaise': amount,

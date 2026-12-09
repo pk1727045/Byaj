@@ -3,6 +3,8 @@ import 'package:byaj_book/domain/enums.dart';
 import 'package:byaj_book/domain/interest.dart';
 import 'package:byaj_book/domain/loan_calculator.dart';
 import 'package:byaj_book/domain/models.dart';
+import 'package:byaj_book/domain/person_ledger_calculator.dart';
+import 'package:byaj_book/domain/paise.dart';
 import 'package:byaj_book/domain/phone.dart';
 import 'package:byaj_book/domain/validation.dart';
 import 'package:drift/drift.dart';
@@ -92,12 +94,16 @@ class LedgerRepository {
       await (_db.update(_db.loans)..where((t) => t.id.equals(log.loanId)))
           .write(const LoansCompanion(isDeleted: Value(true)));
       await (_db.delete(_db.payments)..where((t) => t.loanId.equals(log.loanId))).go();
-      return (_db.delete(_db.transactionLogs)..where((t) => t.loanId.equals(log.loanId))).go();
+      final deleted = await (_db.delete(_db.transactionLogs)..where((t) => t.loanId.equals(log.loanId))).go();
+      await _refreshHistorySnapshots(log.personId);
+      return deleted;
     } else if (type == LogType.loanSettled) {
       await (_db.update(_db.loans)..where((t) => t.id.equals(log.loanId) & t.isDeleted.equals(false)))
           .write(LoansCompanion(status: Value(LoanStatus.active.wireName), settledDate: const Value(null)));
     }
-    return (_db.delete(_db.transactionLogs)..where((t) => t.id.equals(id))).go();
+    final deleted = await (_db.delete(_db.transactionLogs)..where((t) => t.id.equals(id))).go();
+    await _refreshHistorySnapshots(log.personId);
+    return deleted;
   });
 
   /// Removes every audit row without reversing any transactions.
@@ -713,6 +719,44 @@ class LedgerRepository {
             note: _blankToNull(note),
           ),
         );
+    await _refreshHistorySnapshots(loan.personId);
+  }
+
+  /// Replays current active transactions so backdated edits and removals do
+  /// not leave payment creation rows with stale person-level balances.
+  Future<void> _refreshHistorySnapshots(int personId) async {
+    final loans = await (_db.select(_db.loans)..where((t) =>
+      t.personId.equals(personId) & t.isDeleted.equals(false) &
+      t.status.equals(LoanStatus.active.wireName) & t.direction.equals(LoanDirection.lend.wireName))).get();
+    if (loans.isEmpty) return;
+    final ids = loans.map((l) => l.id).toSet();
+    final rows = await (_db.select(_db.payments)..where((t) =>
+      t.personId.equals(personId) & t.isDeleted.equals(false))).get();
+    final payments = rows.where((p) => p.loanId == null || ids.contains(p.loanId)).map(paymentRowToSpec).toList();
+    final specs = loans.map(loanRowToSpec).toList();
+    final logs = await (_db.select(_db.transactionLogs)..where((t) => t.personId.equals(personId))).get();
+    var end = dateOnlyFrom(DateTime.now());
+    for (final payment in payments) {
+      if (payment.date.isAfter(end)) end = payment.date;
+    }
+    final result = const PersonLedgerCalculator().compute(activeLoans: specs, payments: payments, asOfDate: end);
+    final applications = {for (final p in result.payments) p.paymentId: p};
+    for (final log in logs) {
+      if (log.type == LogType.paymentAdded.wireName || log.type == LogType.paymentEdited.wireName) {
+        final app = applications[log.paymentId];
+        if (app == null) continue;
+        await (_db.update(_db.transactionLogs)..where((t) => t.id.equals(log.id))).write(
+          TransactionLogsCompanion(afterPrincipalPaise: Value(paiseToInt(app.principalAfterPaise)),
+            afterPendingInterestPaise: Value(paiseToInt(app.pendingInterestAfterPaise))));
+      } else if (log.type == LogType.loanCreated.wireName && ids.contains(log.loanId)) {
+        final date = parseDateKey(log.eventDate);
+        final eligible = specs.where((l) => !l.startDate.isAfter(date)).toList();
+        final state = const PersonLedgerCalculator().compute(activeLoans: eligible, payments: payments, asOfDate: date);
+        await (_db.update(_db.transactionLogs)..where((t) => t.id.equals(log.id))).write(
+          TransactionLogsCompanion(afterPrincipalPaise: Value(paiseToInt(state.principalPaise)),
+            afterPendingInterestPaise: Value(paiseToInt(state.totalInterestPaise))));
+      }
+    }
   }
 
   static String? _blankToNull(String? value) {

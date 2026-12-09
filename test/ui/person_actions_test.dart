@@ -53,8 +53,8 @@ void main() {
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
     expect(find.text('Add loan'), findsOneWidget);
-    expect(find.text('Add payment'), findsOneWidget);
-    await tester.tap(find.text('Add payment'));
+    expect(find.text('Add payment'), findsNWidgets(2));
+    await tester.tap(find.text('Add payment').last);
     await tester.pump();
     expect(find.text('No active loans for this person'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());

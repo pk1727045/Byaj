@@ -204,6 +204,11 @@ class BackupCodec {
           (loan != null && loan['personId'] != personId)) {
         throw BackupFormatException('Payment refers to an invalid person');
       }
+      final starts = loans.where((l) => l['personId'] == personId)
+          .map((l) => parseDateKey(_string(l, 'startDate'))).toList()..sort();
+      if (starts.isNotEmpty && parseDateKey(_string(payment, 'date')).isBefore(starts.first)) {
+        throw BackupFormatException('Payment is dated before its loan starts');
+      }
     }
 
     for (final log in logs) {
