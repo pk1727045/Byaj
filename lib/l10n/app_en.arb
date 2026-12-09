@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "Byaj Book",
+  "interestDueFrom": "Interest due from",
   "tabLedger": "Ledger",
   "tabHistory": "History",
   "tabCalculator": "Calculator",

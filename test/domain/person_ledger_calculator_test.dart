@@ -41,6 +41,23 @@ void main() {
     expect(result.payments.single.allocations.map((a) => a.interestPaise).toList(),
         [BigInt.from(rs(10)), BigInt.from(rs(5))]);
   });
+  test('interest-first clears both loans before principal and advances eligible cursors', () {
+    final loans = [
+      buildLoan(id: 1, principalPaise: rs(1000), startDate: d(2020, 1, 1), rateScaled: 10000),
+      buildLoan(id: 2, principalPaise: rs(1000), startDate: d(2020, 1, 1), rateScaled: 10000),
+      buildLoan(id: 3, principalPaise: rs(1000), startDate: d(2020, 3, 1), rateScaled: 10000),
+    ];
+    final payment = buildPayment(id: 1, date: d(2020, 2, 1), amountPaise: rs(25));
+    final result = calculator.compute(activeLoans: loans, payments: [payment], asOfDate: d(2020, 4, 1));
+    expect(result.payments.single.interestPaidPaise, BigInt.from(rs(20)));
+    expect(result.payments.single.principalPaidPaise, BigInt.from(rs(5)));
+    expect(result.payments.single.allocations.map((a) => a.principalPaise),
+      [BigInt.from(rs(5)), BigInt.zero]);
+    expect(result.loans.map((l) => l.interestDueFromDate), [d(2020, 2, 1), d(2020, 2, 1), d(2020, 3, 1)]);
+    final restored = calculator.compute(activeLoans: loans, payments: [], asOfDate: d(2020, 4, 1));
+    expect(restored.loans.first.interestDueFromDate, d(2020, 1, 1));
+  });
+
   test('principal overflows oldest first and excess never makes it negative', () {
     final loans = [
       buildLoan(id: 1, principalPaise: rs(100), startDate: d(2020, 1, 1), rateScaled: 0),

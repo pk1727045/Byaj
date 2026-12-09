@@ -1,6 +1,7 @@
 {
   "@@locale": "hi",
   "appTitle": "ब्याज बुक",
+  "interestDueFrom": "ब्याज देय की शुरुआत",
   "tabLedger": "खाता",
   "tabHistory": "इतिहास",
   "tabCalculator": "कैलकुलेटर",

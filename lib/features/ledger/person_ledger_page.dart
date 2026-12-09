@@ -491,10 +491,6 @@ class LoanTile extends ConsumerWidget {
                   style: ByajTypography.caption,
                 ),
               ),
-              Text(
-                formatDate(parseDateKey(row.startDate), locale: locale),
-                style: ByajTypography.caption,
-              ),
               if (isActive) ...[
                 IconButton(
                   tooltip: l10n.editLoan,
@@ -531,6 +527,15 @@ class LoanTile extends ConsumerWidget {
               ],
             ],
           ),
+          Text('${l10n.startDate}: ${formatDate(parseDateKey(row.startDate), locale: locale)}',
+            style: ByajTypography.caption),
+          if (snapshot != null && snapshot!.interestDueFromDate != parseDateKey(row.startDate)) ...[
+            Text(
+              '${l10n.interestDueFrom}: ${formatDate(snapshot!.interestDueFromDate, locale: locale)} '
+              '(${formatElapsed(snapshot!.interestDueElapsed)})',
+              style: ByajTypography.caption,
+            ),
+          ],
           const SizedBox(height: 6),
           Row(
             children: [

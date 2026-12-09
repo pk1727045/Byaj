@@ -245,6 +245,7 @@ class LoanSnapshot {
     required this.isSettled,
     required this.settledDate,
     required this.elapsed,
+    required this.interestDueFromDate,
   });
 
   final int loanId;
@@ -303,6 +304,13 @@ class LoanSnapshot {
   /// Whole elapsed time from loan start to [asOfDate], for the
   /// `X yrs Y mths Z days` label.
   final PeriodBetween elapsed;
+
+  /// Start of the current accrual period, advanced on each eligible payment.
+  final DateTime interestDueFromDate;
+
+  /// Current period duration, ending at the snapshot's as-of or settlement date.
+  PeriodBetween get interestDueElapsed => periodBetween(
+      interestDueFromDate, asOfDate.isBefore(interestDueFromDate) ? interestDueFromDate : asOfDate);
 
   bool get isLend => direction == LoanDirection.lend;
 

@@ -134,6 +134,7 @@ class LoanCalculator {
       isSettled: loan.isSettled,
       settledDate: loan.isSettled ? loan.settledDate : null,
       elapsed: periodBetween(dateOnlyFrom(loan.startDate), effectiveEnd),
+      interestDueFromDate: cursor,
     );
   }
 

@@ -59,6 +59,22 @@ class StatementEvent {
   final String? note;
 }
 
+/// The date rows used in a person statement, shared with regression tests.
+List<List<String>> statementLoanDateRows({
+  required StatementLoan loan,
+  required LoanSnapshot snapshot,
+  required String locale,
+}) {
+  final hindi = locale.startsWith('hi');
+  String date(DateTime value) => DateFormat('dd/MM/yyyy', 'en').format(value);
+  return [
+    [hindi ? 'आरंभ' : 'Start', date(loan.startDate)],
+    if (snapshot.interestDueFromDate != loan.startDate)
+      [hindi ? 'ब्याज देय की शुरुआत' : 'Interest due from', date(snapshot.interestDueFromDate)],
+    [hindi ? 'अवधि' : 'Duration', formatElapsed(snapshot.interestDueElapsed)],
+  ];
+}
+
 class PdfExporter {
   const PdfExporter._();
 
@@ -188,6 +204,12 @@ class PdfExporter {
                 locale.startsWith('hi') ? 'आरंभ' : 'Start date',
                 _date(loan.startDate, locale),
               ],
+              if (snapshot.interestDueFromDate != loan.startDate)
+                [
+                  locale.startsWith('hi') ? 'ब्याज देय की शुरुआत' : 'Interest due from',
+                  _date(snapshot.interestDueFromDate, locale),
+                ],
+              [locale.startsWith('hi') ? 'अवधि' : 'Duration', formatElapsed(snapshot.interestDueElapsed)],
               if (loan.isSettled && loan.settledDate != null)
                 [
                   locale.startsWith('hi') ? 'निपटान' : 'Settled on',
@@ -347,7 +369,7 @@ class PdfExporter {
               ['Original principal', '₹ ${_amount(entry.loan.originalPrincipalPaise, locale)}'],
               if (entry.loan.settledDate != null)
                 ['Settled on', _date(entry.loan.settledDate!, locale)],
-              ['Duration', '${entry.snapshot.elapsed.years} yrs ${entry.snapshot.elapsed.months} mths ${entry.snapshot.elapsed.days} days'],
+              ...statementLoanDateRows(loan: entry.loan, snapshot: entry.snapshot, locale: locale),
               if (entry.loan.notes != null && entry.loan.notes!.isNotEmpty)
                 ['Notes', entry.loan.notes!],
             ]),

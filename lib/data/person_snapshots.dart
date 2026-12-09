@@ -73,7 +73,8 @@ Map<int, LoanSnapshot> personLoanSnapshots({
       totalPrincipalPaidPaise: paiseToInt(principalPaid), totalInterestPaidPaise: paiseToInt(interestPaid),
       totalOverpaymentPaise: 0, steps: steps, paymentsApplied: applied,
       rounding: loan.rounding, isSettled: loan.isSettled, settledDate: loan.settledDate,
-      elapsed: periodBetween(dateOnlyFrom(loan.startDate), end));
+      elapsed: periodBetween(dateOnlyFrom(loan.startDate), end),
+      interestDueFromDate: balance.interestDueFromDate);
   }
   return snapshots;
 }

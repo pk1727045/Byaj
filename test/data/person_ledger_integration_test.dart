@@ -35,6 +35,24 @@ void main() {
     expect(later.totalPayablePaise, settled.totalPayablePaise);
   });
 
+  test('deleting a payment restores the original accrual date without changing the loan', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = LedgerRepository(db);
+    final person = await repo.createPerson(name: 'Date');
+    final start = DateTime.utc(2020, 1, 1);
+    final today = DateTime.utc(2020, 4, 1);
+    final loan = await repo.createLoan(personId: person.id, direction: LoanDirection.lend,
+      originalPrincipalPaise: 10000, startDate: start,
+      interest: const InterestSpec(rateScaled: 10000), rounding: RoundingMode.none, today: today);
+    final id = await repo.addPersonPayment(personId: person.id, date: DateTime.utc(2020, 2, 1), amountPaise: 100, today: today);
+    expect((await repo.snapshotForLoan(loan, today: today)).interestDueFromDate, DateTime.utc(2020, 2, 1));
+    final log = (await db.select(db.transactionLogs).get()).singleWhere((l) => l.paymentId == id);
+    await repo.deleteLog(log.id);
+    expect((await repo.snapshotForLoan(loan, today: today)).interestDueFromDate, start);
+    expect((await repo.loanById(loan.id))!.startDate, '2020-01-01');
+  });
+
   test('editing a legacy loan-linked payment uses earliest person date and unlinks it', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
@@ -57,6 +75,8 @@ void main() {
     final firstSnapshot = await repo.snapshotForLoan(first, today: today);
     final secondSnapshot = await repo.snapshotForLoan(second, today: today);
     expect(firstSnapshot.principalPaise, 7500);
+    expect(firstSnapshot.interestDueFromDate, DateTime.utc(2019, 6, 1));
+    expect(secondSnapshot.interestDueFromDate, DateTime.utc(2020, 1, 1));
     expect(secondSnapshot.principalPaise, 10000);
     final logs = await db.select(db.transactionLogs).get();
     final added = logs.singleWhere((l) => l.paymentId == id && l.type == LogType.paymentAdded.wireName);

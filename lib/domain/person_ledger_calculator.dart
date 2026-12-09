@@ -41,12 +41,16 @@ class PersonLoanBalance {
     required this.currentPrincipalPaise,
     required this.pendingInterestPaise,
     required this.currentPeriodAccruedPaise,
+    required this.interestDueFromDate,
   });
 
   final int loanId;
   final BigInt currentPrincipalPaise;
   final BigInt pendingInterestPaise;
   final BigInt currentPeriodAccruedPaise;
+
+  /// The last eligible payment date, or the original loan start date.
+  final DateTime interestDueFromDate;
   BigInt get totalInterestPaise => pendingInterestPaise + currentPeriodAccruedPaise;
   BigInt get totalPayablePaise => currentPrincipalPaise + totalInterestPaise;
 }
@@ -171,6 +175,7 @@ class PersonLedgerCalculator {
         currentPrincipalPaise: s.principal,
         pendingInterestPaise: s.pending,
         currentPeriodAccruedPaise: s.interestTo(end),
+        interestDueFromDate: s.cursor,
       ))),
       payments: List.unmodifiable(applications),
     );

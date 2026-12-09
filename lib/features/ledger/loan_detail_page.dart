@@ -273,6 +273,12 @@ class LoanDetailPage extends ConsumerWidget {
                       '${formatDate(snapshot.elapsed.startDate, locale: locale)}'
                       '  (${formatElapsed(snapshot.elapsed)})',
                 ),
+                if (snapshot.interestDueFromDate != parseDateKey(row.startDate))
+                  _InfoRow(
+                    label: l10n.interestDueFrom,
+                    value: '${formatDate(snapshot.interestDueFromDate, locale: locale)}'
+                        '  (${formatElapsed(snapshot.interestDueElapsed)})',
+                  ),
                 if (isSettled && row.settledDate != null)
                   _InfoRow(
                     label: l10n.settledDate,
