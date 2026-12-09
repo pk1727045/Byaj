@@ -71,6 +71,7 @@ String paymentsCsv(List<PaymentRow> payments) {
   buffer.writeln(
     _row([
       'Payment ID',
+      'Person ID',
       'Loan ID',
       'Date',
       'Amount (rupees)',
@@ -82,6 +83,7 @@ String paymentsCsv(List<PaymentRow> payments) {
     buffer.writeln(
       _row([
         payment.id,
+        payment.personId,
         payment.loanId,
         payment.date,
         paiseToPlainString(payment.amountPaise),

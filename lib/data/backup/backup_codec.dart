@@ -187,23 +187,22 @@ class BackupCodec {
         );
       }
     }
-    final loanStartDates = <int, DateTime>{
-      for (final loan in loans) _int(loan, 'id'): parseDateKey(_string(loan, 'startDate')),
+    final loansById = <int, Map<String, Object?>>{
+      for (final loan in loans) _int(loan, 'id'): loan,
     };
-
     for (final payment in payments) {
-      _validatePayment(payment);
-      final loanId = _int(payment, 'loanId');
-      final start = loanStartDates[loanId];
-      if (start == null) {
-        throw BackupFormatException(
-          'Payment ${_int(payment, 'id')} refers to unknown loan $loanId',
-        );
+      // Earlier backups can be normalized without dropping any records.
+      final loanId = _optionalInt(payment, 'loanId');
+      final loan = loanId == null ? null : loansById[loanId];
+      if (loanId != null && loan == null) {
+        throw BackupFormatException('Payment refers to unknown loan $loanId');
       }
-      if (parseDateKey(_string(payment, 'date')).isBefore(start)) {
-        throw BackupFormatException(
-          'Payment ${_int(payment, 'id')} is dated before its loan starts',
-        );
+      payment['personId'] ??= loan?['personId'];
+      _validatePayment(payment);
+      final personId = _int(payment, 'personId');
+      if (!personIds.contains(personId) ||
+          (loan != null && loan['personId'] != personId)) {
+        throw BackupFormatException('Payment refers to an invalid person');
       }
     }
 
@@ -369,7 +368,8 @@ class BackupCodec {
 
   static void _validatePayment(Map<String, Object?> record) {
     _int(record, 'id');
-    _int(record, 'loanId');
+    _int(record, 'personId');
+    _optionalInt(record, 'loanId');
     _date(record, 'date');
     final amount = _int(record, 'amountPaise');
     if (amount <= 0) {

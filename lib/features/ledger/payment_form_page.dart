@@ -2,7 +2,7 @@ import 'package:byaj_book/data/db/app_database.dart';
 import 'package:byaj_book/data/mappers.dart';
 import 'package:byaj_book/domain/date_utils.dart';
 import 'package:byaj_book/domain/enums.dart';
-import 'package:byaj_book/domain/loan_calculator.dart';
+import 'package:byaj_book/domain/person_ledger_calculator.dart';
 import 'package:byaj_book/domain/models.dart';
 import 'package:byaj_book/domain/paise.dart';
 import 'package:byaj_book/domain/validation.dart';
@@ -23,9 +23,10 @@ import '../../ui/widgets.dart';
 /// "Person" label is what used to show `LEND - 30/11/2024 - ₹50,000` where a
 /// person's name belonged.
 class PaymentFormPage extends ConsumerStatefulWidget {
-  const PaymentFormPage({super.key, this.loanId, this.paymentId});
+  const PaymentFormPage({super.key, this.loanId, this.personId, this.paymentId});
 
   final int? loanId;
+  final int? personId;
   final int? paymentId;
 
   @override
@@ -48,6 +49,7 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
   void initState() {
     super.initState();
     _loanId = widget.loanId;
+    _personId = widget.personId;
     WidgetsBinding.instance.addPostFrameCallback((_) => _hydrate());
   }
 
@@ -67,6 +69,7 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
       final payment = await repository.paymentById(widget.paymentId!);
       if (payment != null && mounted) {
         _loanId = payment.loanId;
+        _personId = payment.personId;
         _date = dateOnlyFrom(parseDateKey(payment.date));
         _rule = AllocationRule.fromWire(payment.allocationRule);
         _amountController.text =
@@ -86,36 +89,21 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
     }
   }
 
-  /// Live preview: recomputes the whole ledger with the candidate payment
-  /// substituted, exactly as it will be after saving.
-  PaymentApplication? _preview(LoanSpec loan, List<PaymentSpec> existing) {
+  PersonPaymentApplication? _preview(List<LoanSpec> loans, List<PaymentSpec> existing) {
     final amount = parseGroupedRupees(_amountController.text);
-    if (amount == null || amount <= 0) {
-      return null;
-    }
-    final candidate = PaymentSpec(
-      id: widget.paymentId ?? -1,
-      loanId: loan.id,
-      date: _date,
-      amountPaise: amount,
-      allocationRule: _rule,
-      createdAtMs: DateTime.now().toUtc().millisecondsSinceEpoch,
-    );
-    try {
-      return LoanCalculator.previewPayment(
-        loan: loan,
-        existingPayments: existing,
-        candidate: candidate,
-      );
-    } on DomainException {
-      return null;
-    } on ArgumentError {
-      return null;
-    }
+    if (amount == null || amount <= 0 || loans.isEmpty ||
+        _date.isBefore(loans.first.startDate)) return null;
+    final previous = existing.where((p) => p.id == widget.paymentId).firstOrNull;
+    final candidate = PaymentSpec(id: widget.paymentId ?? -1, loanId: 0, date: _date,
+      amountPaise: amount, allocationRule: _rule,
+      createdAtMs: previous?.createdAtMs ?? DateTime.now().toUtc().millisecondsSinceEpoch);
+    final result = const PersonLedgerCalculator().compute(activeLoans: loans,
+      payments: [...existing.where((p) => p.id != candidate.id), candidate], asOfDate: _date);
+    return result.payments.where((p) => p.paymentId == candidate.id).firstOrNull;
   }
 
   Future<void> _save() async {
-    if (!(_formKey.currentState?.validate() ?? false) || _loanId == null) {
+    if (!(_formKey.currentState?.validate() ?? false) || _personId == null) {
       return;
     }
     final l10n = AppLocalizations.of(context);
@@ -125,10 +113,19 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
     final repository = ref.read(repositoryProvider);
     final today = ref.read(todayProvider);
     final amount = parseGroupedRupees(_amountController.text)!;
+    final loans = ref.read(loansByPersonProvider)[_personId!] ?? const <LoanRow>[];
+    final active = loans.where((l) => l.status == LoanStatus.active.wireName).toList()
+      ..sort((a, b) => a.startDate.compareTo(b.startDate));
+    if (active.isEmpty || _date.isBefore(parseDateKey(active.first.startDate))) {
+      setState(() => _saving = false);
+      messenger.showSnackBar(SnackBar(content: Text(active.isEmpty ? l10n.noActivePersonLoans :
+        '${l10n.errorPaymentBeforeLoanStart} ${formatDate(parseDateKey(active.first.startDate), locale: Localizations.localeOf(context).languageCode)}')));
+      return;
+    }
     try {
       if (widget.paymentId == null) {
-        await repository.addPayment(
-          loanId: _loanId!,
+        await repository.addPersonPayment(
+          personId: _personId!,
           date: _date,
           amountPaise: amount,
           rule: _rule,
@@ -159,6 +156,11 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
           }),
         ));
       }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _saving = false);
+        messenger.showSnackBar(SnackBar(content: Text(l10n.errorUnknown)));
+      }
     }
   }
 
@@ -181,27 +183,19 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
     final palette = ByajPalette.of(context);
     final loans = ref.watch(loansStreamProvider).valueOrNull ?? const [];
     final persons = ref.watch(personsStreamProvider).valueOrNull ?? const [];
-    final snapshot =
-        _loanId == null ? null : ref.watch(loanSnapshotProvider(_loanId!));
-
-    LoanRow? loan;
-    for (final row in loans) {
-      if (row.id == _loanId) {
-        loan = row;
-        break;
-      }
-    }
-    final existing = _loanId == null
-        ? const <PaymentSpec>[]
-        : ref.watch(loanPaymentsProvider(_loanId!));
-    final preview = loan == null || !_hydrated
-        ? null
-        : _preview(loanRowToSpec(loan), existing);
-
-    // Step 2 options: only this person's own loans.
-    final personLoans = _personId == null
-        ? const <LoanRow>[]
-        : loans.where((row) => row.personId == _personId).toList();
+    final personLoans = loans.where((row) => row.personId == _personId &&
+        row.status == LoanStatus.active.wireName).toList()
+      ..sort((a, b) { final c = a.startDate.compareTo(b.startDate); return c != 0 ? c : a.id.compareTo(b.id); });
+    final activeIds = personLoans.map((l) => l.id).toSet();
+    final existing = (ref.watch(paymentsStreamProvider).valueOrNull ?? const <PaymentRow>[])
+        .where((p) => p.personId == _personId && (p.loanId == null || activeIds.contains(p.loanId)))
+        .map(paymentRowToSpec).toList();
+    final specs = personLoans.map(loanRowToSpec).toList();
+    final preview = !_hydrated ? null : _preview(specs, existing);
+    final summary = _personId == null ? null : ref.watch(personSummaryProvider(_personId!));
+    final dateError = personLoans.isNotEmpty && _date.isBefore(parseDateKey(personLoans.first.startDate));
+    final exactDue = specs.isEmpty ? BigInt.zero : const PersonLedgerCalculator().compute(
+      activeLoans: specs, payments: existing.where((p) => p.id != widget.paymentId), asOfDate: _date).totalPayablePaise;
 
     return Scaffold(
       appBar: AppBar(
@@ -216,55 +210,19 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // Step 1: the person, always by name.
-                  DropdownButtonFormField<int>(
-                    initialValue: _personId,
-                    isExpanded: true,
-                    decoration: InputDecoration(labelText: l10n.person),
-                    items: [
-                      for (final person in persons)
-                        DropdownMenuItem(
-                          value: person.id,
-                          child: Text(
-                            person.name,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    validator: (value) =>
-                        value == null ? l10n.selectPersonFirst : null,
-                    onChanged: (value) => setState(() {
-                      _personId = value;
-                      // A different person means the previous loan is invalid.
-                      _loanId = null;
-                    }),
-                  ),
-                  const SizedBox(height: 12),
-                  // Step 2: which of their loans. Only reachable once a person
-                  // is chosen, and never in place of the person's name.
-                  DropdownButtonFormField<int>(
-                    initialValue: _loanId,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: l10n.selectLoan,
-                      helperText: _personId == null ? l10n.selectPersonFirst : null,
+                  if (widget.personId != null || widget.loanId != null || widget.paymentId != null)
+                    Text(persons.where((p) => p.id == _personId).map((p) => p.name).firstOrNull ?? '',
+                        style: ByajTypography.title)
+                  else
+                    DropdownButtonFormField<int>(
+                      initialValue: _personId,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.person),
+                      items: [for (final person in persons)
+                        DropdownMenuItem(value: person.id, child: Text(person.name, overflow: TextOverflow.ellipsis))],
+                      validator: (value) => value == null ? l10n.selectPersonFirst : null,
+                      onChanged: (value) => setState(() => _personId = value),
                     ),
-                    items: [
-                      for (final row in personLoans)
-                        DropdownMenuItem(
-                          value: row.id,
-                          child: Text(
-                            loanOptionLabel(row, locale),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    validator: (value) =>
-                        value == null ? l10n.errorSelectLoan : null,
-                    onChanged: personLoans.isEmpty
-                        ? null
-                        : (value) => setState(() => _loanId = value),
-                  ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _amountController,
@@ -322,36 +280,21 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
                       }
                     }),
                   ),
-                  if (snapshot != null) ...[
+                  if (dateError)
+                    Text('${l10n.errorPaymentBeforeLoanStart} ${formatDate(parseDateKey(personLoans.first.startDate), locale: locale)}',
+                      style: TextStyle(color: palette.warning)),
+                  if (summary != null) ...[
                     const SizedBox(height: 12),
-                    LabeledValue(
-                      label: l10n.currentPrincipal,
-                      value: formatMoney(snapshot.principalPaise,
-                          locale: locale),
-                    ),
-                    LabeledValue(
-                      label: l10n.pendingInterest,
-                      value: formatMoney(snapshot.pendingInterestPaise,
-                          locale: locale),
-                    ),
-                    LabeledValue(
-                      label: l10n.accruedInterest,
-                      value: formatMoney(snapshot.currentPeriodInterestPaise,
-                          locale: locale),
-                    ),
-                    LabeledValue(
-                      label: l10n.totalPayable,
-                      value: formatMoney(snapshot.totalPayablePaise,
-                          locale: locale),
-                      emphasize: true,
-                    ),
+                    LabeledValue(label: l10n.currentPrincipal, value: formatMoney(summary.lend.principalPaise, locale: locale)),
+                    LabeledValue(label: l10n.totalInterest, value: formatMoney(summary.lend.interestPaise, locale: locale)),
+                    LabeledValue(label: l10n.totalPayable, value: formatMoney(summary.lend.finalPaise, locale: locale), emphasize: true),
                   ],
                   if (preview != null) ...[
                     const SizedBox(height: 14),
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: preview.hasOverpayment
+                        color: preview.overpaymentPaise > BigInt.zero
                             ? palette.warningSurface
                             : palette.neutralSurface,
                         borderRadius: BorderRadius.circular(10),
@@ -361,11 +304,11 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
                         children: [
                           Text(
                             l10n.paymentPreview(
-                              formatMoney(preview.toInterestPaise,
+                              formatMoney(paiseToInt(preview.interestPaidPaise),
                                   locale: locale),
-                              formatMoney(preview.toPrincipalPaise,
+                              formatMoney(paiseToInt(preview.principalPaidPaise),
                                   locale: locale),
-                              formatMoney(preview.pendingInterestAfterPaise,
+                              formatMoney(paiseToInt(preview.pendingInterestAfterPaise),
                                   locale: locale),
                             ),
                             style: ByajTypography.amountSmall,
@@ -373,10 +316,10 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
                           const SizedBox(height: 4),
                           Text(
                             '${l10n.currentPrincipal}: '
-                            '${formatMoney(preview.principalAfterPaise, locale: locale)}',
+                            '${formatMoney(paiseToInt(preview.principalAfterPaise), locale: locale)}',
                             style: ByajTypography.caption,
                           ),
-                          if (preview.hasOverpayment) ...[
+                          if (preview.overpaymentPaise > BigInt.zero) ...[
                             const SizedBox(height: 8),
                             Row(
                               children: [
@@ -386,7 +329,7 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
                                 Expanded(
                                   child: Text(
                                     l10n.overpaymentWarning(formatMoney(
-                                        preview.overpaymentPaise,
+                                        paiseToInt(preview.overpaymentPaise),
                                         locale: locale)),
                                     style: ByajTypography.caption
                                         .copyWith(color: palette.warning),
@@ -394,13 +337,13 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
                                 ),
                               ],
                             ),
-                            if (snapshot != null) ...[
+                            if (specs.isNotEmpty) ...[
                               const SizedBox(height: 6),
                               TextButton.icon(
                                 onPressed: () {
                                   _amountController.text = formatRupeeInput(
                                     paiseToInputString(
-                                      snapshot.settlementDuePaise,
+                                      paiseToInt(exactDue),
                                     ),
                                   );
                                   setState(() {});

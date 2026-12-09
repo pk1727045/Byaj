@@ -68,12 +68,12 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
     }
   }
 
-  Future<void> _addPayment(int? loanId) async {
+  Future<void> _addPayment() async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final saved = await Navigator.push<bool>(
       context,
-      MaterialPageRoute<bool>(builder: (_) => PaymentFormPage(loanId: loanId)),
+      MaterialPageRoute<bool>(builder: (_) => PaymentFormPage(personId: widget.personId)),
     );
     if (saved == true) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.paymentSaved)));
@@ -140,7 +140,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
             if (active.isEmpty) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.noActivePersonLoans)));
             } else {
-              _addPayment(active.first.id);
+              _addPayment();
             }
           }),
       ]),
@@ -304,6 +304,9 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
                   interestLabel: l10n.totalInterest,
                   finalLabel: l10n.totalPayable,
                 ),
+                SizedBox(width: double.infinity, child: FilledButton.icon(
+                  onPressed: active.isEmpty ? null : _addPayment,
+                  icon: const Icon(Icons.payments_outlined), label: Text(l10n.addPayment))),
               ],
             ),
           ),
@@ -457,27 +460,12 @@ class ExpandableHeader extends StatelessWidget {
 
 /// One loan as a card. Used by the person ledger.
 ///
-/// Active loans carry their own **Add Payment** button so a partial payment
-/// takes two taps and never needs the loan picker; settled loans do not.
+/// Payments are entered at person level, not from individual loan cards.
 class LoanTile extends ConsumerWidget {
   const LoanTile({super.key, required this.row, this.snapshot});
 
   final LoanRow row;
   final LoanSnapshot? snapshot;
-
-  Future<void> _addPayment(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final saved = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute<bool>(
-        builder: (_) => PaymentFormPage(loanId: row.id),
-      ),
-    );
-    if (saved == true) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.paymentSaved)));
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -572,21 +560,6 @@ class LoanTile extends ConsumerWidget {
               ),
             ],
           ),
-          if (isActive) ...[
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => _addPayment(context),
-                icon: const Icon(Icons.payments_outlined, size: 18),
-                label: Text(l10n.addPayment),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: color,
-                  minimumSize: const Size(0, 42),
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );

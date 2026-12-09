@@ -92,7 +92,9 @@ class Loans extends Table {
 class Payments extends Table {
   IntColumn get id => integer().autoIncrement()();
 
-  IntColumn get loanId => integer().references(Loans, #id)();
+  IntColumn get personId => integer().references(Persons, #id)();
+
+  IntColumn get loanId => integer().nullable().references(Loans, #id)();
 
   /// Date-only `YYYY-MM-DD`. Must be >= the loan's start date.
   TextColumn get date => text()();
@@ -207,7 +209,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -231,6 +233,26 @@ class AppDatabase extends _$AppDatabase {
           if (from < 4 && to >= 4) {
             await migrator.addColumn(transactionLogs, transactionLogs.eventDate);
             await backfillHistoryEventDates();
+          }
+          if (from < 5 && to >= 5) {
+            // Rebuild the table to remove the old NOT NULL loan constraint.
+            // The transaction and explicit column list preserve every payment id
+            // and value; the owning person is obtained from the original loan.
+            await customStatement('ALTER TABLE payments RENAME TO payments_v4');
+            await migrator.createTable(payments);
+            await customStatement("""
+              INSERT INTO payments (id, person_id, loan_id, date, amount_paise,
+                allocation_rule, note, is_deleted, created_at_ms)
+              SELECT p.id, l.person_id, p.loan_id, p.date, p.amount_paise,
+                p.allocation_rule, p.note, p.is_deleted, p.created_at_ms
+              FROM payments_v4 p JOIN loans l ON l.id = p.loan_id
+            """);
+            final before = await customSelect('SELECT COUNT(*) AS n FROM payments_v4').getSingle();
+            final after = await customSelect('SELECT COUNT(*) AS n FROM payments').getSingle();
+            if (before.read<int>('n') != after.read<int>('n')) {
+              throw StateError('Cannot migrate payments with missing loans');
+            }
+            await customStatement('DROP TABLE payments_v4');
           }
           // Indexes are idempotent, so they are re-asserted after every upgrade
           // rather than versioned one by one.
@@ -275,6 +297,10 @@ class AppDatabase extends _$AppDatabase {
     await customStatement(
       'CREATE INDEX IF NOT EXISTS idx_payments_loan_id_date '
       'ON payments (loan_id, date)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_payments_person_date '
+      'ON payments (person_id, date)',
     );
     await customStatement(
       'CREATE INDEX IF NOT EXISTS idx_logs_timestamp '

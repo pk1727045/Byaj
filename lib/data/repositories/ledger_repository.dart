@@ -9,6 +9,7 @@ import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
 import '../mappers.dart';
+import '../person_snapshots.dart';
 
 /// All ledger writes, each one recording an append-only audit entry.
 ///
@@ -66,7 +67,7 @@ class LedgerRepository {
       late final int paymentId;
       if (log.paymentId != null) {
         final payment = await paymentById(log.paymentId!);
-        if (payment == null || payment.loanId != log.loanId || payment.isDeleted) {
+        if (payment == null || (payment.loanId != null && payment.loanId != log.loanId) || payment.isDeleted) {
           throw StateError('Linked payment is missing or already deleted');
         }
         paymentId = payment.id;
@@ -209,12 +210,19 @@ class LedgerRepository {
     required DateTime today,
     List<PaymentRow>? payments,
   }) async {
-    final rows = payments ?? await paymentsForLoan(loan.id);
-    return _calculator.compute(
-      loan: loanRowToSpec(loan),
-      payments: rows.map(paymentRowToSpec),
-      asOfDate: today,
-    );
+    if (loan.status == LoanStatus.settled.wireName || loan.direction != LoanDirection.lend.wireName) {
+      final rows = payments ?? await paymentsForLoan(loan.id);
+      return _calculator.compute(loan: loanRowToSpec(loan),
+          payments: rows.map(paymentRowToSpec), asOfDate: today);
+    }
+    final loans = await (_db.select(_db.loans)..where((t) =>
+        t.personId.equals(loan.personId) & t.isDeleted.equals(false) &
+        t.status.equals(LoanStatus.active.wireName) & t.direction.equals(LoanDirection.lend.wireName))).get();
+    final ids = loans.map((l) => l.id).toSet();
+    final all = await (_db.select(_db.payments)..where((t) => t.personId.equals(loan.personId))).get();
+    final relevant = all.where((p) => p.loanId == null || ids.contains(p.loanId)).toList();
+    return personLoanSnapshots(loans: loans.map(loanRowToSpec).toList(),
+        payments: relevant.map(paymentRowToSpec).toList(), asOfDate: today)[loan.id]!;
   }
 
   // ------------------------------------------------------------- mutations
@@ -489,6 +497,23 @@ class LedgerRepository {
     });
   }
 
+  Future<int> addPersonPayment({
+    required int personId, required DateTime date, required int amountPaise,
+    AllocationRule rule = AllocationRule.interestFirst, String? note,
+    required DateTime today,
+  }) => _db.transaction(() async {
+    final loans = await (_db.select(_db.loans)..where((t) =>
+      t.personId.equals(personId) & t.isDeleted.equals(false) &
+      t.status.equals(LoanStatus.active.wireName) & t.direction.equals(LoanDirection.lend.wireName))
+      ..orderBy([(t) => OrderingTerm.asc(t.startDate), (t) => OrderingTerm.asc(t.id)])).get();
+    if (loans.isEmpty) throw StateError('No active loans');
+    await _insertPayment(loanId: loans.first.id, date: date, amountPaise: amountPaise,
+      rule: rule, note: note, type: LogType.paymentAdded, today: today, combined: true);
+    final rows = await (_db.select(_db.payments)..where((t) => t.personId.equals(personId))
+      ..orderBy([(t) => OrderingTerm.desc(t.id)])..limit(1)).getSingle();
+    return rows.id;
+  });
+
   Future<void> editPayment({
     required int paymentId,
     required DateTime date,
@@ -499,7 +524,7 @@ class LedgerRepository {
   }) {
     return _db.transaction(() async {
       final existing = (await paymentById(paymentId))!;
-      final loan = (await loanById(existing.loanId))!;
+      final loan = await _paymentLoan(existing);
       final beforeSnapshot = await snapshotForLoan(loan, today: today);
 
       final amountError = LoanValidation.amountError(amountPaise);
@@ -546,7 +571,7 @@ class LedgerRepository {
   Future<void> deletePayment({required int paymentId, required DateTime today}) {
     return _db.transaction(() async {
       final existing = (await paymentById(paymentId))!;
-      final loan = (await loanById(existing.loanId))!;
+      final loan = await _paymentLoan(existing);
       final beforeSnapshot = await snapshotForLoan(loan, today: today);
 
       await (_db.update(_db.payments)..where((t) => t.id.equals(paymentId))).write(
@@ -568,6 +593,17 @@ class LedgerRepository {
     });
   }
 
+  Future<LoanRow> _paymentLoan(PaymentRow payment) async {
+    final linked = payment.loanId == null ? null : await loanById(payment.loanId!);
+    if (linked != null) return linked;
+    final loans = await (_db.select(_db.loans)..where((t) =>
+        t.personId.equals(payment.personId) & t.isDeleted.equals(false) &
+        t.status.equals(LoanStatus.active.wireName) & t.direction.equals(LoanDirection.lend.wireName))
+        ..orderBy([(t) => OrderingTerm.asc(t.startDate), (t) => OrderingTerm.asc(t.id)])).get();
+    if (loans.isEmpty) throw StateError('No active loans for this payment');
+    return loans.first;
+  }
+
   // ------------------------------------------------------------- internals
 
   Future<void> _insertPayment({
@@ -578,6 +614,7 @@ class LedgerRepository {
     String? note,
     required LogType type,
     required DateTime today,
+    bool combined = false,
   }) async {
     final loan = (await loanById(loanId))!;
     final spec = loanRowToSpec(loan);
@@ -595,7 +632,8 @@ class LedgerRepository {
 
     final paymentId = await _db.into(_db.payments).insert(
           paymentCompanionForInsert(
-            loanId: loanId,
+            personId: loan.personId,
+            loanId: combined ? null : loanId,
             date: date,
             amountPaise: amountPaise,
             rule: rule,

@@ -47,6 +47,7 @@ class BackupService {
   static Map<String, Object?> paymentRecord(PaymentRow row) => {
         'id': row.id,
         'loanId': row.loanId,
+        'personId': row.personId,
         'date': row.date,
         'amountPaise': row.amountPaise,
         'allocationRule': row.allocationRule,
@@ -179,7 +180,8 @@ class BackupService {
         await _db.into(_db.payments).insert(
               PaymentsCompanion.insert(
                 id: Value(_id(record)),
-                loanId: record['loanId'] as int,
+                personId: record['personId'] as int,
+                loanId: Value(record['loanId'] as int?),
                 date: record['date'] as String,
                 amountPaise: record['amountPaise'] as int,
                 allocationRule: record['allocationRule'] as String,

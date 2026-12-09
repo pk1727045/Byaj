@@ -44,7 +44,7 @@ LoanSpec loanRowToSpec(LoanRow row) => LoanSpec(
 
 PaymentSpec paymentRowToSpec(PaymentRow row) => PaymentSpec(
       id: row.id,
-      loanId: row.loanId,
+      loanId: row.loanId ?? 0,
       date: parseDateKey(row.date),
       amountPaise: row.amountPaise,
       allocationRule: AllocationRule.fromWire(row.allocationRule),
@@ -83,7 +83,8 @@ LoansCompanion loanCompanionForInsert({
 }
 
 PaymentsCompanion paymentCompanionForInsert({
-  required int loanId,
+  required int personId,
+  required int? loanId,
   required DateTime date,
   required int amountPaise,
   required AllocationRule rule,
@@ -91,7 +92,8 @@ PaymentsCompanion paymentCompanionForInsert({
   required int createdAtMs,
 }) {
   return PaymentsCompanion.insert(
-    loanId: loanId,
+    personId: personId,
+    loanId: Value(loanId),
     date: formatDateKey(date),
     amountPaise: amountPaise,
     allocationRule: rule.wireName,
