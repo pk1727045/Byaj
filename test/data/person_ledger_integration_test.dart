@@ -31,6 +31,13 @@ void main() {
       snapshots.add(snapshot.totalInterestOwedPaise);
     }
     expect(snapshots.reduce((a, b) => a + b), 19886667);
+    final beforeLogs = await db.select(db.transactionLogs).get();
+    final earlier = beforeLogs.singleWhere((l) => l.type == LogType.paymentAdded.wireName && l.eventDate == '2016-04-07');
+    final later = beforeLogs.singleWhere((l) => l.type == LogType.paymentAdded.wireName && l.eventDate == '2026-02-21');
+    expect(earlier.afterPrincipalPaise, 3000000);
+    expect(earlier.afterPendingInterestPaise, 1082000);
+    expect(later.afterPrincipalPaise, 5000000);
+    expect(later.afterPendingInterestPaise, 18350667);
     final backup = await BackupService(db).createBackupJson();
     await BackupService(db).restoreFromJson(backup);
     final payments = await db.select(db.payments).get();

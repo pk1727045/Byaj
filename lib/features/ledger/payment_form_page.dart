@@ -196,8 +196,14 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
     final preview = !_hydrated ? null : _preview(specs, existing);
     final summary = _personId == null ? null : ref.watch(personSummaryProvider(_personId!));
     final dateError = personLoans.isNotEmpty && _date.isBefore(parseDateKey(personLoans.first.startDate));
-    final exactDue = specs.isEmpty ? BigInt.zero : const PersonLedgerCalculator().compute(
-      activeLoans: specs, payments: existing.where((p) => p.id != widget.paymentId), asOfDate: _date).totalPayablePaise;
+    final due = specs.isEmpty ? null : const PersonLedgerCalculator().compute(
+      activeLoans: specs.where((l) => !l.startDate.isAfter(_date)),
+      payments: existing.where((p) => p.id != widget.paymentId), asOfDate: _date);
+    final exactDue = switch (_rule) {
+      AllocationRule.interestFirst => due?.totalPayablePaise ?? BigInt.zero,
+      AllocationRule.interestOnly => due?.totalInterestPaise ?? BigInt.zero,
+      AllocationRule.principalOnly => due?.principalPaise ?? BigInt.zero,
+    };
 
     return Scaffold(
       appBar: AppBar(

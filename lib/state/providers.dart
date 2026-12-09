@@ -393,7 +393,15 @@ final visiblePersonSummariesProvider = Provider<List<PersonSummary>>((ref) {
 /// Payments of one loan in the deterministic order the engine replays them in.
 final loanPaymentsProvider =
     Provider.family<List<PaymentSpec>, int>((ref, loanId) {
-  final rows =
-      ref.watch(paymentsByLoanProvider)[loanId] ?? const <PaymentRow>[];
-  return LoanValidation.effectivePayments(rows.map(paymentRowToSpec));
+  final loans = ref.watch(loansStreamProvider).valueOrNull ?? const <LoanRow>[];
+  final loan = loans.where((l) => l.id == loanId).firstOrNull;
+  if (loan == null || loan.status == LoanStatus.settled.wireName) {
+    final rows = ref.watch(paymentsByLoanProvider)[loanId] ?? const <PaymentRow>[];
+    return LoanValidation.effectivePayments(rows.map(paymentRowToSpec));
+  }
+  final applied = ref.watch(loanSnapshotProvider(loanId))?.paymentsApplied ?? const <PaymentApplication>[];
+  final amounts = {for (final p in applied) p.paymentId: p.amountPaise};
+  final rows = ref.watch(paymentsStreamProvider).valueOrNull ?? const <PaymentRow>[];
+  return LoanValidation.effectivePayments(rows.where((p) => amounts.containsKey(p.id))
+      .map((p) => paymentRowToSpec(p).copyWith(amountPaise: amounts[p.id]!)));
 });
