@@ -7,6 +7,65 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('settled and active loans share payments without double counting', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = LedgerRepository(db);
+    final person = await repo.createPerson(name: 'Settlement');
+    final start = DateTime.utc(2020, 1, 1);
+    final today = DateTime.utc(2020, 4, 1);
+    Future<LoanRow> makeLoan() => repo.createLoan(personId: person.id,
+      direction: LoanDirection.lend, originalPrincipalPaise: 10000,
+      startDate: start, interest: const InterestSpec(rateScaled: 10000),
+      rounding: RoundingMode.none, today: today);
+    final first = await makeLoan();
+    final second = await makeLoan();
+    await repo.addPersonPayment(personId: person.id, date: DateTime.utc(2020, 2, 1),
+      amountPaise: 1500, today: today);
+    await repo.settleLoan(loanId: first.id, settledDate: DateTime.utc(2020, 3, 1), today: today);
+    await repo.addPersonPayment(personId: person.id, date: today, amountPaise: 5000, today: today);
+    final settled = await repo.snapshotForLoan((await repo.loanById(first.id))!, today: today);
+    final active = await repo.snapshotForLoan((await repo.loanById(second.id))!, today: today);
+    expect(settled.principalPaise, 8700);
+    expect(settled.totalInterestOwedPaise, 87);
+    expect(settled.asOfDate, DateTime.utc(2020, 3, 1));
+    expect(active.principalPaise, 5200);
+    expect(active.totalInterestOwedPaise, 0);
+    final later = await repo.snapshotForLoan((await repo.loanById(first.id))!, today: DateTime.utc(2021, 1, 1));
+    expect(later.totalPayablePaise, settled.totalPayablePaise);
+  });
+
+  test('editing a legacy loan-linked payment uses earliest person date and unlinks it', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = LedgerRepository(db);
+    final person = await repo.createPerson(name: 'Legacy');
+    final today = DateTime.utc(2021, 1, 1);
+    Future<LoanRow> makeLoan(DateTime start) => repo.createLoan(personId: person.id,
+      direction: LoanDirection.lend, originalPrincipalPaise: 10000, startDate: start,
+      interest: const InterestSpec(rateScaled: 0), rounding: RoundingMode.none, today: today);
+    final first = await makeLoan(DateTime.utc(2019, 1, 1));
+    final second = await makeLoan(DateTime.utc(2020, 1, 1));
+    final id = await repo.addPayment(loanId: second.id, date: DateTime.utc(2020, 6, 1),
+      amountPaise: 2500, today: today);
+    await repo.editPayment(paymentId: id, date: DateTime.utc(2019, 6, 1),
+      amountPaise: 2500, rule: AllocationRule.interestFirst, today: today);
+    final edited = (await repo.paymentById(id))!;
+    expect(edited.personId, person.id);
+    expect(edited.loanId, isNull);
+    expect(edited.date, '2019-06-01');
+    final firstSnapshot = await repo.snapshotForLoan(first, today: today);
+    final secondSnapshot = await repo.snapshotForLoan(second, today: today);
+    expect(firstSnapshot.principalPaise, 7500);
+    expect(secondSnapshot.principalPaise, 10000);
+    final logs = await db.select(db.transactionLogs).get();
+    final added = logs.singleWhere((l) => l.paymentId == id && l.type == LogType.paymentAdded.wireName);
+    expect(added.eventDate, '2019-06-01');
+    expect(added.afterPrincipalPaise, 7500);
+    await expectLater(repo.editPayment(paymentId: id, date: DateTime.utc(2018, 12, 31),
+      amountPaise: 2500, rule: AllocationRule.interestFirst, today: today), throwsA(anything));
+  });
+
   test('combined ledger, history reversal and backup round trip', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);

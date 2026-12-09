@@ -69,14 +69,26 @@ class _LoanState {
   BigInt pending = BigInt.zero;
   DateTime cursor;
 
-  BigInt interestTo(DateTime date) => date.isAfter(cursor)
-      ? loan.interest.periodInterestPaise(principal, periodBetween(cursor, date))
-      : BigInt.zero;
+  DateTime accrualEnd(DateTime date) {
+    final settled = loan.isSettled ? dateOnlyFrom(loan.settledDate!) : null;
+    return settled != null && settled.isBefore(date) ? settled : date;
+  }
+
+  BigInt interestTo(DateTime date) {
+    final end = accrualEnd(date);
+    return end.isAfter(cursor)
+        ? loan.interest.periodInterestPaise(principal, periodBetween(cursor, end))
+        : BigInt.zero;
+  }
+
+  bool eligibleOn(DateTime date) =>
+      !dateOnlyFrom(loan.startDate).isAfter(date) &&
+      (!loan.isSettled || !date.isAfter(dateOnlyFrom(loan.settledDate!)));
 }
 
-/// Replays non-deleted payments over the active lending pool, in date order.
-/// Payments after [asOfDate] are excluded. Linked payments of settled loans
-/// must be excluded by the caller; this engine does not own database relations.
+/// Replays payments across active and settled lending loans in date order.
+/// A settled loan participates through its settlement date, inclusive, and
+/// accrual freezes there. Payments after [asOfDate] are excluded.
 class PersonLedgerCalculator {
   const PersonLedgerCalculator();
 
@@ -87,7 +99,7 @@ class PersonLedgerCalculator {
   }) {
     final end = dateOnlyFrom(asOfDate);
     final loans = activeLoans
-        .where((l) => !l.isDeleted && l.status == LoanStatus.active && l.isLend)
+        .where((l) => !l.isDeleted && l.isLend)
         .toList()
       ..sort((a, b) {
         final date = dateOnlyFrom(a.startDate).compareTo(dateOnlyFrom(b.startDate));
@@ -111,7 +123,7 @@ class PersonLedgerCalculator {
     for (final payment in ordered) {
       if (payment.amountPaise <= 0) throw ArgumentError('Payment must be positive');
       final date = dateOnlyFrom(payment.date);
-      final eligible = states.where((s) => !dateOnlyFrom(s.loan.startDate).isAfter(date)).toList();
+      final eligible = states.where((s) => s.eligibleOn(date)).toList();
       for (final state in eligible) {
         state.pending += state.interestTo(date);
         state.cursor = date;

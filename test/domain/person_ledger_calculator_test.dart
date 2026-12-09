@@ -102,6 +102,22 @@ void main() {
     expect(principal.totalInterestPaise, BigInt.from(rs(10)));
   });
 
+  test('settled loans participate through settlement day but not afterward', () {
+    final loans = [
+      buildLoan(id: 1, principalPaise: rs(100), startDate: d(2020, 1, 1),
+        rateScaled: 0, status: LoanStatus.settled, settledDate: d(2020, 2, 1)),
+      buildLoan(id: 2, principalPaise: rs(100), startDate: d(2020, 1, 1), rateScaled: 0),
+    ];
+    final result = calculator.compute(activeLoans: loans, payments: [
+      buildPayment(id: 1, date: d(2020, 2, 1), amountPaise: rs(60)),
+      buildPayment(id: 2, date: d(2020, 2, 2), amountPaise: rs(50)),
+    ], asOfDate: d(2020, 3, 1));
+    expect(result.loans.first.currentPrincipalPaise, BigInt.from(rs(40)));
+    expect(result.loans.last.currentPrincipalPaise, BigInt.from(rs(50)));
+    expect(result.payments.first.allocations.first.loanId, 1);
+    expect(result.payments.last.allocations.single.loanId, 2);
+  });
+
   test('future and deleted payments do not change the as-of ledger', () {
     final loan = buildLoan(startDate: d(2020, 1, 1));
     final result = calculator.compute(activeLoans: [loan], payments: [

@@ -216,14 +216,14 @@ class LedgerRepository {
     required DateTime today,
     List<PaymentRow>? payments,
   }) async {
-    if (loan.status == LoanStatus.settled.wireName || loan.direction != LoanDirection.lend.wireName) {
+    if (loan.direction != LoanDirection.lend.wireName) {
       final rows = payments ?? await paymentsForLoan(loan.id);
       return _calculator.compute(loan: loanRowToSpec(loan),
           payments: rows.map(paymentRowToSpec), asOfDate: today);
     }
     final loans = await (_db.select(_db.loans)..where((t) =>
         t.personId.equals(loan.personId) & t.isDeleted.equals(false) &
-        t.status.equals(LoanStatus.active.wireName) & t.direction.equals(LoanDirection.lend.wireName))).get();
+        t.direction.equals(LoanDirection.lend.wireName))).get();
     final ids = loans.map((l) => l.id).toSet();
     final all = await (_db.select(_db.payments)..where((t) => t.personId.equals(loan.personId))).get();
     final relevant = all.where((p) => p.loanId == null || ids.contains(p.loanId)).toList();
@@ -537,16 +537,18 @@ class LedgerRepository {
       if (amountError != null) {
         throw DomainException(amountError, 'payment amount must be positive');
       }
-      final dateError = LoanValidation.paymentBeforeStart(
-        payment: paymentRowToSpec(existing).copyWith(date: date),
-        loan: loanRowToSpec(loan),
-      );
-      if (dateError != null) {
-        throw DomainException(dateError, 'payment predates the loan');
+      final personLoans = await (_db.select(_db.loans)..where((t) =>
+          t.personId.equals(existing.personId) & t.isDeleted.equals(false) &
+          t.direction.equals(LoanDirection.lend.wireName))
+          ..orderBy([(t) => OrderingTerm.asc(t.startDate), (t) => OrderingTerm.asc(t.id)])).get();
+      if (personLoans.isEmpty || dateOnlyFrom(date).isBefore(parseDateKey(personLoans.first.startDate))) {
+        throw const DomainException(DomainErrorCode.paymentBeforeLoanStart, 'payment predates the earliest loan');
       }
 
       await (_db.update(_db.payments)..where((t) => t.id.equals(paymentId))).write(
         PaymentsCompanion(
+          personId: Value(existing.personId),
+          loanId: const Value(null),
           date: Value(formatDateKey(date)),
           amountPaise: Value(amountPaise),
           allocationRule: Value(rule.wireName),
@@ -727,7 +729,7 @@ class LedgerRepository {
   Future<void> _refreshHistorySnapshots(int personId) async {
     final loans = await (_db.select(_db.loans)..where((t) =>
       t.personId.equals(personId) & t.isDeleted.equals(false) &
-      t.status.equals(LoanStatus.active.wireName) & t.direction.equals(LoanDirection.lend.wireName))).get();
+      t.direction.equals(LoanDirection.lend.wireName))).get();
     if (loans.isEmpty) return;
     final ids = loans.map((l) => l.id).toSet();
     final rows = await (_db.select(_db.payments)..where((t) =>
@@ -750,11 +752,15 @@ class LedgerRepository {
             afterPendingInterestPaise: Value(paiseToInt(app.pendingInterestAfterPaise))));
       } else if (log.type == LogType.loanCreated.wireName && ids.contains(log.loanId)) {
         final date = parseDateKey(log.eventDate);
-        final eligible = specs.where((l) => !l.startDate.isAfter(date)).toList();
-        final state = const PersonLedgerCalculator().compute(activeLoans: eligible, payments: payments, asOfDate: date);
+        final eligible = specs.where((l) => !l.startDate.isAfter(date) &&
+            (!l.isSettled || !dateOnlyFrom(l.settledDate!).isBefore(date))).map((l) => l.id).toSet();
+        final state = const PersonLedgerCalculator().compute(activeLoans: specs, payments: payments, asOfDate: date);
+        final balances = state.loans.where((l) => eligible.contains(l.loanId));
+        final principal = balances.fold(BigInt.zero, (sum, l) => sum + l.currentPrincipalPaise);
+        final interest = balances.fold(BigInt.zero, (sum, l) => sum + l.totalInterestPaise);
         await (_db.update(_db.transactionLogs)..where((t) => t.id.equals(log.id))).write(
-          TransactionLogsCompanion(afterPrincipalPaise: Value(paiseToInt(state.principalPaise)),
-            afterPendingInterestPaise: Value(paiseToInt(state.totalInterestPaise))));
+          TransactionLogsCompanion(afterPrincipalPaise: Value(paiseToInt(principal)),
+            afterPendingInterestPaise: Value(paiseToInt(interest))));
       }
     }
   }

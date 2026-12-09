@@ -1,5 +1,4 @@
 import 'package:byaj_book/domain/date_utils.dart';
-import 'package:byaj_book/domain/enums.dart';
 import 'package:byaj_book/domain/models.dart';
 import 'package:byaj_book/domain/paise.dart';
 import 'package:byaj_book/domain/person_ledger_calculator.dart';
@@ -14,7 +13,7 @@ Map<int, LoanSnapshot> personLoanSnapshots({
       activeLoans: loans, payments: payments, asOfDate: asOfDate);
   final byPaymentId = {for (final p in payments) p.id: p};
   final snapshots = <int, LoanSnapshot>{};
-  for (final loan in loans.where((l) => l.status == LoanStatus.active && !l.isDeleted && l.isLend)) {
+  for (final loan in loans.where((l) => !l.isDeleted && l.isLend)) {
     final balance = result.loans.firstWhere((l) => l.loanId == loan.id);
     var principal = BigInt.from(loan.originalPrincipalPaise);
     var pending = BigInt.zero;
@@ -26,7 +25,7 @@ Map<int, LoanSnapshot> personLoanSnapshots({
     for (final application in result.payments) {
       final payment = byPaymentId[application.paymentId]!;
       final date = dateOnlyFrom(payment.date);
-      if (date.isBefore(cursor)) continue;
+      if (date.isBefore(cursor) || (loan.isSettled && date.isAfter(dateOnlyFrom(loan.settledDate!)))) continue;
       final period = date.isAfter(cursor) ? periodBetween(cursor, date) : null;
       final accrued = period == null ? BigInt.zero : loan.interest.periodInterestPaise(principal, period);
       pending += accrued;
@@ -57,8 +56,11 @@ Map<int, LoanSnapshot> personLoanSnapshots({
       }
       cursor = date;
     }
-    final end = dateOnlyFrom(asOfDate).isBefore(dateOnlyFrom(loan.startDate))
-        ? dateOnlyFrom(loan.startDate) : dateOnlyFrom(asOfDate);
+    final requested = dateOnlyFrom(asOfDate);
+    final capped = loan.isSettled && dateOnlyFrom(loan.settledDate!).isBefore(requested)
+        ? dateOnlyFrom(loan.settledDate!) : requested;
+    final end = capped.isBefore(dateOnlyFrom(loan.startDate))
+        ? dateOnlyFrom(loan.startDate) : capped;
     final period = end.isAfter(cursor) ? periodBetween(cursor, end) : null;
     steps.add(LedgerStep(kind: LedgerStepKind.currentPeriod, from: cursor, to: end,
       principalPaise: paiseToInt(principal), interestPaise: paiseToInt(balance.currentPeriodAccruedPaise),
@@ -70,7 +72,7 @@ Map<int, LoanSnapshot> personLoanSnapshots({
       currentPeriodInterestPaise: paiseToInt(balance.currentPeriodAccruedPaise),
       totalPrincipalPaidPaise: paiseToInt(principalPaid), totalInterestPaidPaise: paiseToInt(interestPaid),
       totalOverpaymentPaise: 0, steps: steps, paymentsApplied: applied,
-      rounding: loan.rounding, isSettled: false, settledDate: null,
+      rounding: loan.rounding, isSettled: loan.isSettled, settledDate: loan.settledDate,
       elapsed: periodBetween(dateOnlyFrom(loan.startDate), end));
   }
   return snapshots;

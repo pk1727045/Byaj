@@ -116,12 +116,12 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
     final today = ref.read(todayProvider);
     final amount = parseGroupedRupees(_amountController.text)!;
     final loans = ref.read(loansByPersonProvider)[_personId!] ?? const <LoanRow>[];
-    final active = loans.where((l) => l.status == LoanStatus.active.wireName).toList()
+    final allowed = loans.where((l) => widget.paymentId != null || l.status == LoanStatus.active.wireName).toList()
       ..sort((a, b) => a.startDate.compareTo(b.startDate));
-    if (active.isEmpty || _date.isBefore(parseDateKey(active.first.startDate))) {
+    if (allowed.isEmpty || _date.isBefore(parseDateKey(allowed.first.startDate))) {
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(active.isEmpty ? l10n.noActivePersonLoans :
-        '${l10n.errorPaymentBeforeLoanStart} ${formatDate(parseDateKey(active.first.startDate), locale: Localizations.localeOf(context).languageCode)}')));
+      messenger.showSnackBar(SnackBar(content: Text(allowed.isEmpty ? l10n.noActivePersonLoans :
+        '${l10n.errorPaymentBeforeLoanStart} ${formatDate(parseDateKey(allowed.first.startDate), locale: Localizations.localeOf(context).languageCode)}')));
       return;
     }
     try {
@@ -185,25 +185,27 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
     final palette = ByajPalette.of(context);
     final loans = ref.watch(loansStreamProvider).valueOrNull ?? const [];
     final persons = ref.watch(personsStreamProvider).valueOrNull ?? const [];
-    final personLoans = loans.where((row) => row.personId == _personId &&
-        row.status == LoanStatus.active.wireName).toList()
+    final personLoans = loans.where((row) => row.personId == _personId).toList()
       ..sort((a, b) { final c = a.startDate.compareTo(b.startDate); return c != 0 ? c : a.id.compareTo(b.id); });
-    final activeIds = personLoans.map((l) => l.id).toSet();
+    final ids = personLoans.map((l) => l.id).toSet();
     final existing = (ref.watch(paymentsStreamProvider).valueOrNull ?? const <PaymentRow>[])
-        .where((p) => p.personId == _personId && (p.loanId == null || activeIds.contains(p.loanId)))
+        .where((p) => p.personId == _personId && (p.loanId == null || ids.contains(p.loanId)))
         .map(paymentRowToSpec).toList();
     final specs = personLoans.map(loanRowToSpec).toList();
     final preview = !_hydrated ? null : _preview(specs, existing);
     final summary = _personId == null ? null : ref.watch(personSummaryProvider(_personId!));
-    final dateError = personLoans.isNotEmpty && _date.isBefore(parseDateKey(personLoans.first.startDate));
+    final allowed = personLoans.where((l) => widget.paymentId != null || l.status == LoanStatus.active.wireName).toList();
+    final dateError = allowed.isNotEmpty && _date.isBefore(parseDateKey(allowed.first.startDate));
     final due = specs.isEmpty ? null : const PersonLedgerCalculator().compute(
-      activeLoans: specs.where((l) => !l.startDate.isAfter(_date)),
-      payments: existing.where((p) => p.id != widget.paymentId), asOfDate: _date);
-    final exactDue = switch (_rule) {
-      AllocationRule.interestFirst => due?.totalPayablePaise ?? BigInt.zero,
-      AllocationRule.interestOnly => due?.totalInterestPaise ?? BigInt.zero,
-      AllocationRule.principalOnly => due?.principalPaise ?? BigInt.zero,
-    };
+      activeLoans: specs, payments: existing.where((p) => p.id != widget.paymentId), asOfDate: _date);
+    final eligibleIds = specs.where((l) => !l.startDate.isAfter(_date) &&
+      (!l.isSettled || !dateOnlyFrom(l.settledDate!).isBefore(_date))).map((l) => l.id).toSet();
+    final eligibleBalances = due?.loans.where((l) => eligibleIds.contains(l.loanId)) ?? const <PersonLoanBalance>[];
+    final exactDue = eligibleBalances.fold(BigInt.zero, (sum, loan) => sum + switch (_rule) {
+      AllocationRule.interestFirst => loan.totalPayablePaise,
+      AllocationRule.interestOnly => loan.totalInterestPaise,
+      AllocationRule.principalOnly => loan.currentPrincipalPaise,
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -289,7 +291,7 @@ class _PaymentFormPageState extends ConsumerState<PaymentFormPage> {
                     }),
                   ),
                   if (dateError)
-                    Text('${l10n.errorPaymentBeforeLoanStart} ${formatDate(parseDateKey(personLoans.first.startDate), locale: locale)}',
+                    Text('${l10n.errorPaymentBeforeLoanStart} ${formatDate(parseDateKey(allowed.first.startDate), locale: locale)}',
                       style: TextStyle(color: palette.warning)),
                   if (summary != null) ...[
                     const SizedBox(height: 12),

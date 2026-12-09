@@ -12,7 +12,6 @@ import 'package:byaj_book/data/mappers.dart';
 import 'package:byaj_book/data/person_snapshots.dart';
 import 'package:byaj_book/domain/date_utils.dart';
 import 'package:byaj_book/domain/enums.dart';
-import 'package:byaj_book/domain/loan_calculator.dart';
 import 'package:byaj_book/domain/models.dart';
 import 'package:byaj_book/domain/validation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -98,9 +97,7 @@ class LedgerComputation {
 
 final loanSnapshotsProvider = Provider<LedgerComputation>((ref) {
   final loans = ref.watch(loansStreamProvider).valueOrNull ?? const [];
-  final paymentsByLoan = ref.watch(paymentsByLoanProvider);
   final today = ref.watch(todayProvider);
-  const calculator = LoanCalculator();
 
   final snapshots = <int, LoanSnapshot>{};
   final invalid = <int, String>{};
@@ -110,24 +107,14 @@ final loanSnapshotsProvider = Provider<LedgerComputation>((ref) {
   }
   final payments = ref.watch(paymentsStreamProvider).valueOrNull ?? const <PaymentRow>[];
   for (final entry in grouped.entries) {
-    final active = entry.value.where((l) => l.status == LoanStatus.active.wireName).toList();
-    final activeIds = active.map((l) => l.id).toSet();
+    final ids = entry.value.map((l) => l.id).toSet();
     final relevant = payments.where((p) => p.personId == entry.key &&
-        (p.loanId == null || activeIds.contains(p.loanId))).map(paymentRowToSpec).toList();
+        (p.loanId == null || ids.contains(p.loanId))).map(paymentRowToSpec).toList();
     try {
-      snapshots.addAll(personLoanSnapshots(loans: active.map(loanRowToSpec).toList(),
+      snapshots.addAll(personLoanSnapshots(loans: entry.value.map(loanRowToSpec).toList(),
           payments: relevant, asOfDate: today));
     } on Object catch (error) {
-      for (final loan in active) { invalid[loan.id] = error.toString(); }
-    }
-    for (final loan in entry.value.where((l) => l.status == LoanStatus.settled.wireName)) {
-      try {
-        snapshots[loan.id] = calculator.compute(loan: loanRowToSpec(loan),
-          payments: (paymentsByLoan[loan.id] ?? const <PaymentRow>[]).map(paymentRowToSpec),
-          asOfDate: today);
-      } on DomainException catch (error) {
-        invalid[loan.id] = error.code.name;
-      }
+      for (final loan in entry.value) { invalid[loan.id] = error.toString(); }
     }
   }
   return LedgerComputation(snapshots: snapshots, invalid: invalid);
@@ -395,7 +382,7 @@ final loanPaymentsProvider =
     Provider.family<List<PaymentSpec>, int>((ref, loanId) {
   final loans = ref.watch(loansStreamProvider).valueOrNull ?? const <LoanRow>[];
   final loan = loans.where((l) => l.id == loanId).firstOrNull;
-  if (loan == null || loan.status == LoanStatus.settled.wireName) {
+  if (loan == null) {
     final rows = ref.watch(paymentsByLoanProvider)[loanId] ?? const <PaymentRow>[];
     return LoanValidation.effectivePayments(rows.map(paymentRowToSpec));
   }
