@@ -188,7 +188,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
           for (final log in logs.reversed)
             if (log.direction == LoanDirection.lend.wireName)
               StatementEvent(
-                date: DateTime.fromMillisecondsSinceEpoch(log.timestampMs, isUtc: true).toLocal(),
+                date: parseDateKey(log.eventDate),
                 type: LogType.fromWire(log.type),
                 label: LogTile.typeLabel(LogType.fromWire(log.type), l10n),
                 amountPaise: log.amountPaise,

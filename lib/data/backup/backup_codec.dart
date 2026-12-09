@@ -386,6 +386,9 @@ class BackupCodec {
   static void _validateLog(Map<String, Object?> record) {
     _optionalInt(record, 'id');
     _int(record, 'timestampMs');
+    if (_optionalString(record, 'eventDate') != null) {
+      _date(record, 'eventDate');
+    }
     _int(record, 'personId');
     _string(record, 'personNameSnapshot');
     _int(record, 'loanId');

@@ -4,6 +4,7 @@ import 'package:byaj_book/domain/enums.dart';
 import 'package:byaj_book/domain/interest.dart';
 import 'package:byaj_book/domain/models.dart';
 import 'package:drift/native.dart';
+import 'package:drift/drift.dart' show Migrator;
 import 'package:flutter_test/flutter_test.dart';
 
 /// History reversals update the underlying ledger atomically.
@@ -82,6 +83,33 @@ void main() {
     expect((await counts()).payments, 0);
     expect(after.totalPaidPaise, 0);
     expect(after.totalPayablePaise, greaterThan(before.totalPayablePaise));
+  });
+
+  test('actual event dates are sorted and stay in sync after edits', () async {
+    await repository.addPayment(loanId: loan.id, date: DateTime.utc(2023, 10, 1),
+        amountPaise: 10000, today: today);
+    final ordered = await repository.watchLogs().first;
+    expect(ordered.map((row) => row.eventDate).toList(),
+        ['2023-10-01', '2023-06-01', '2023-01-01']);
+    final payment = (await repository.paymentsForLoan(loan.id))
+        .singleWhere((p) => p.date == '2023-06-01');
+    await repository.editPayment(paymentId: payment.id, date: DateTime.utc(2023, 3, 1),
+        amountPaise: payment.amountPaise, rule: AllocationRule.interestFirst, today: today);
+    final edited = await repository.watchLogs().first;
+    expect(edited.where((row) => row.paymentId == payment.id).map((row) => row.eventDate),
+        everyElement('2023-03-01'));
+  });
+
+  test('v3 migration backfills actual dates and preserves rows', () async {
+    final db = openedDb!;
+    await db.customStatement('ALTER TABLE transaction_logs DROP COLUMN event_date');
+    await db.migration.onUpgrade(Migrator(db), 3, 4);
+    final logs = await db.select(db.transactionLogs).get();
+    expect(logs.singleWhere((l) => l.type == LogType.loanCreated.wireName).eventDate,
+        '2023-01-01');
+    expect(logs.singleWhere((l) => l.type == LogType.paymentAdded.wireName).eventDate,
+        '2023-06-01');
+    expect((await repository.paymentsForLoan(loan.id)).length, 1);
   });
 
   test('legacy payment can be matched safely by creation time', () async {

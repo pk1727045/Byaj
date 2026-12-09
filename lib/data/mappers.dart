@@ -102,6 +102,7 @@ PaymentsCompanion paymentCompanionForInsert({
 
 TransactionLogsCompanion logCompanion({
   required int timestampMs,
+  required String eventDate,
   required int personId,
   required String personNameSnapshot,
   required int loanId,
@@ -117,6 +118,7 @@ TransactionLogsCompanion logCompanion({
 }) {
   return TransactionLogsCompanion.insert(
     timestampMs: timestampMs,
+    eventDate: Value(eventDate),
     personId: personId,
     personNameSnapshot: personNameSnapshot,
     loanId: loanId,

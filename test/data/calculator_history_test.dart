@@ -250,8 +250,8 @@ void main() {
   });
 
   group('migration', () {
-    test('the schema is at version 3', () {
-      expect(openedDb!.schemaVersion, 3);
+    test('the schema is at version 4', () {
+      expect(openedDb!.schemaVersion, 4);
     });
 
     test('upgrading v2 adds payment links without losing ledger rows', () async {

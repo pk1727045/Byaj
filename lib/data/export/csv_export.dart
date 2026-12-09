@@ -30,7 +30,8 @@ String historyCsv(List<TransactionLogRow> logs) {
   final buffer = StringBuffer(csvByteOrderMark);
   buffer.writeln(
     _row([
-      'Date (UTC ms)',
+      'Event date',
+      'Created (UTC ms)',
       'Person',
       'Person ID',
       'Loan ID',
@@ -46,6 +47,7 @@ String historyCsv(List<TransactionLogRow> logs) {
   for (final log in logs.where((row) => row.direction == 'LEND')) {
     buffer.writeln(
       _row([
+        log.eventDate,
         log.timestampMs,
         log.personNameSnapshot,
         log.personId,

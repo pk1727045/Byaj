@@ -1,6 +1,7 @@
 import 'package:byaj_book/data/db/app_database.dart';
 import 'package:byaj_book/data/export/csv_export.dart';
 import 'package:byaj_book/domain/enums.dart';
+import 'package:byaj_book/domain/date_utils.dart';
 import 'package:byaj_book/l10n/app_localizations.dart';
 import 'package:byaj_book/services/file_share.dart';
 import 'package:byaj_book/state/providers.dart';
@@ -92,7 +93,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
         return false;
       }
       if (_dateRange != null) {
-        final date = DateTime.fromMillisecondsSinceEpoch(log.timestampMs, isUtc: true).toLocal();
+        final date = parseDateKey(log.eventDate);
         final day = DateTime(date.year, date.month, date.day);
         if (day.isBefore(_dateRange!.start) || day.isAfter(_dateRange!.end)) {
           return false;
@@ -314,7 +315,7 @@ class LogTile extends StatelessWidget {
                 Text(log.personNameSnapshot, style: ByajTypography.title),
                 Text(
                   '${typeLabel(LogType.fromWire(log.type), l10n)} \u00b7 '
-                  '${formatTimestamp(DateTime.fromMillisecondsSinceEpoch(log.timestampMs, isUtc: true), locale: locale)}',
+                  '${formatDate(parseDateKey(log.eventDate), locale: locale)}',
                   style: ByajTypography.caption.copyWith(color: color),
                 ),
                 const SizedBox(height: 2),

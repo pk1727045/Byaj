@@ -58,6 +58,7 @@ class BackupService {
   static Map<String, Object?> logRecord(TransactionLogRow row) => {
         'id': row.id,
         'timestampMs': row.timestampMs,
+        'eventDate': row.eventDate,
         'personId': row.personId,
         'personNameSnapshot': row.personNameSnapshot,
         'loanId': row.loanId,
@@ -194,6 +195,7 @@ class BackupService {
               TransactionLogsCompanion.insert(
                 id: Value(_id(record)),
                 timestampMs: record['timestampMs'] as int,
+                eventDate: Value(record['eventDate'] as String? ?? ''),
                 personId: record['personId'] as int,
                 personNameSnapshot: record['personNameSnapshot'] as String,
                 loanId: record['loanId'] as int,
@@ -211,6 +213,8 @@ class BackupService {
               ),
             );
       }
+
+      await _db.backfillHistoryEventDates();
 
       for (final record in data.calculatorHistory) {
         await _db.into(_db.calculatorHistory).insert(

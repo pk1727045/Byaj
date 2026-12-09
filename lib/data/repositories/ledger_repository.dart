@@ -51,7 +51,7 @@ class LedgerRepository {
 
   Stream<List<TransactionLogRow>> watchLogs() {
     final query = _db.select(_db.transactionLogs)
-      ..orderBy([(t) => OrderingTerm.desc(t.timestampMs), (t) => OrderingTerm.desc(t.id)]);
+      ..orderBy([(t) => OrderingTerm.desc(t.eventDate), (t) => OrderingTerm.desc(t.timestampMs), (t) => OrderingTerm.desc(t.id)]);
     return query.watch();
   }
 
@@ -358,6 +358,9 @@ class LedgerRepository {
         ),
       );
 
+      await (_db.update(_db.transactionLogs)..where((t) =>
+          t.loanId.equals(loanId) & t.type.equals(LogType.loanCreated.wireName)))
+          .write(TransactionLogsCompanion(eventDate: Value(formatDateKey(startDate))));
       final after = (await loanById(loanId))!;
       final afterSnapshot = await snapshotForLoan(after, today: today);
       await _writeLog(
@@ -520,6 +523,9 @@ class LedgerRepository {
         ),
       );
 
+      await (_db.update(_db.transactionLogs)..where((t) =>
+          t.paymentId.equals(paymentId) & t.type.equals(LogType.paymentAdded.wireName)))
+          .write(TransactionLogsCompanion(eventDate: Value(formatDateKey(date))));
       final after = (await loanById(loan.id))!;
       final afterSnapshot = await snapshotForLoan(after, today: today);
       await _writeLog(
@@ -644,9 +650,17 @@ class LedgerRepository {
     String? note,
   }) async {
     final person = await personById(loan.personId);
+    final payment = paymentId == null ? null : await paymentById(paymentId);
+    final eventDate = switch (type) {
+      LogType.loanCreated || LogType.loanEdited => loan.startDate,
+      LogType.paymentAdded || LogType.paymentEdited => payment?.date ?? formatDateKey(today),
+      LogType.loanSettled => loan.settledDate ?? formatDateKey(today),
+      _ => formatDateKey(today),
+    };
     await _db.into(_db.transactionLogs).insert(
           logCompanion(
             timestampMs: _nowMs,
+            eventDate: eventDate,
             personId: loan.personId,
             personNameSnapshot: person?.name ?? '?',
             loanId: loan.id,

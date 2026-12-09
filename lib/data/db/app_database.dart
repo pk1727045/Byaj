@@ -122,6 +122,9 @@ class Payments extends Table {
 class TransactionLogs extends Table {
   IntColumn get id => integer().autoIncrement()();
 
+  /// Calendar date of the underlying transaction (YYYY-MM-DD).
+  TextColumn get eventDate => text().withDefault(const Constant(''))();
+
   /// Event instant in UTC milliseconds.
   IntColumn get timestampMs => integer()();
 
@@ -204,7 +207,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -225,6 +228,10 @@ class AppDatabase extends _$AppDatabase {
           if (from < 3 && to >= 3) {
             await migrator.addColumn(transactionLogs, transactionLogs.paymentId);
           }
+          if (from < 4 && to >= 4) {
+            await migrator.addColumn(transactionLogs, transactionLogs.eventDate);
+            await backfillHistoryEventDates();
+          }
           // Indexes are idempotent, so they are re-asserted after every upgrade
           // rather than versioned one by one.
           await _createIndexes();
@@ -233,6 +240,28 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+
+  /// Fills missing dates on migrated rows and restored legacy backups, without
+  /// changing dates explicitly recorded in a newer backup.
+  Future<void> backfillHistoryEventDates() async {
+    await customStatement("""
+      UPDATE transaction_logs SET event_date = COALESCE(
+        CASE
+          WHEN type IN ('LOAN_CREATED', 'LOAN_EDITED') THEN
+            (SELECT start_date FROM loans WHERE id = transaction_logs.loan_id)
+          WHEN type IN ('PAYMENT_ADDED', 'PAYMENT_EDITED') THEN COALESCE(
+            (SELECT date FROM payments WHERE id = transaction_logs.payment_id),
+            (SELECT date FROM payments WHERE loan_id = transaction_logs.loan_id
+              AND amount_paise = transaction_logs.amount_paise
+              ORDER BY id DESC LIMIT 1))
+          WHEN type = 'LOAN_SETTLED' THEN
+            (SELECT settled_date FROM loans WHERE id = transaction_logs.loan_id)
+        END,
+        strftime('%Y-%m-%d', timestamp_ms / 1000, 'unixepoch'),
+        '1970-01-01')
+      WHERE event_date = ''
+    """);
+  }
 
   /// Indexes for the queries the app actually runs: the ledger by person, the
   /// payments of a loan, and the history feed ordered newest first.
