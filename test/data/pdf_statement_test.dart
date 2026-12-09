@@ -35,11 +35,11 @@ void main() {
       originalPrincipalPaise: loan.originalPrincipalPaise, rateScaled: loan.interest.rateScaled,
       rateMode: loan.interest.rateMode, startDate: loan.startDate, isSettled: false);
     final rows = statementLoanDateRows(loan: statementLoan, snapshot: snapshot, locale: 'en');
-    expect(rows, contains(['Start', '09/07/2024']));
-    expect(rows, contains(['Interest due from', '09/08/2024']));
-    expect(rows, contains(['Duration', '1 mth']));
+    expect(rows, contains(equals(['Start', '09/07/2024'])));
+    expect(rows, contains(equals(['Interest due from', '09/08/2024'])));
+    expect(rows, contains(equals(['Duration', '1 mth'])));
     final hindi = statementLoanDateRows(loan: statementLoan, snapshot: snapshot, locale: 'hi');
-    expect(hindi, contains(['ब्याज देय की शुरुआत', '09/08/2024']));
+    expect(hindi, contains(equals(['ब्याज देय की शुरुआत', '09/08/2024'])));
     final original = const LoanCalculator().compute(loan: loan, payments: [], asOfDate: d(2024, 9, 9));
     expect(statementLoanDateRows(loan: statementLoan, snapshot: original, locale: 'en')
         .any((row) => row.first == 'Interest due from'), isFalse);

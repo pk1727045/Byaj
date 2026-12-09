@@ -57,7 +57,7 @@ void main() {
     await tester.pumpWidget(view(detail: true, payments: data.$4));
     await tester.pumpAndSettle();
     expect(find.text('Interest due from'), findsOneWidget);
-    expect(find.textContaining('01/02/2020'), findsOneWidget);
+    expect(find.text('01/02/2020  (1 mth)'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(() async => repo.deletePayment(paymentId: data.$3, today: today));
     final remaining = await tester.runAsync(() => db.select(db.payments).get());
