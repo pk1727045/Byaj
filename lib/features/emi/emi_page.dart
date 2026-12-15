@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:byaj_book/data/mappers.dart';
 import 'package:byaj_book/domain/emi_engine.dart';
@@ -19,7 +18,7 @@ import 'package:byaj_book/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:share_plus/share_plus.dart';
 
 const _emiStorageKey = 'byaj.emi.inputs.v1';
