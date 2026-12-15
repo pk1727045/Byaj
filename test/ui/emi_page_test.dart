@@ -31,6 +31,8 @@ void main() {
     expect(find.text('Simple Interest'), findsOneWidget);
     await tester.tap(find.text('EMI').first);
     await tester.pumpAndSettle();
+    expect(find.byType(EmiPage), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Your monthly EMI'), 350, scrollable: find.byType(Scrollable).first);
     expect(find.text('Your monthly EMI'), findsOneWidget);
     await tester.tap(find.text('Simple Interest'));
     await tester.pumpAndSettle();
