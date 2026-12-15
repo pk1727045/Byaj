@@ -1,6 +1,6 @@
 # CI build report
 
-run: 49631992711 - commit 3835803247bb559e58fb5f4e321162e205f7855e - ref arena/650487fa-byaj
+run: 49633366126 - commit f29c16f73e23de9a97f1002b451c863886ff5283 - ref arena/650487fa-byaj
 
 ```text
 
@@ -254,17 +254,17 @@ transitive dependencies:
 ===================================================================
 $ dart run build_runner build
   compiling builders/aot
-  32s compiling builders/aot
+  39s compiling builders/aot
   0s drift_dev on 352 inputs; lib/app_info.dart
   2s drift_dev on 352 inputs: 1 output; spent 1s sdk; lib/data/backup/backup_codec.dart
   4s drift_dev on 352 inputs: 6 output; spent 2s analyzing, 1s sdk; lib/data/mappers.dart
-  8s drift_dev on 352 inputs: 21 output; spent 5s analyzing, 1s sdk, 1s resolving; lib/features/calculator/calculator_modes_page.dart
-  10s drift_dev on 352 inputs: 22 output; spent 7s analyzing, 1s resolving, 1s sdk; lib/features/calculator/calculator_page.dart
-  11s drift_dev on 352 inputs: 3 skipped, 172 output, 8 no-op; spent 8s analyzing, 1s resolving, 1s sdk; lib/data/db/app_database.dart.types.temp.dart
-  11s drift_dev on 352 inputs: 88 skipped, 172 output, 92 no-op; spent 8s analyzing, 1s resolving, 1s sdk
+  8s drift_dev on 352 inputs: 21 output; spent 6s analyzing, 1s resolving, 1s sdk; lib/features/calculator/calculator_modes_page.dart
+  11s drift_dev on 352 inputs: 22 output; spent 8s analyzing, 2s resolving, 1s sdk; lib/features/calculator/calculator_page.dart
+  12s drift_dev on 352 inputs: 91 output, 1 no-op; spent 9s analyzing, 2s resolving, 1s sdk; lib/data/export/csv_export.dart
+  13s drift_dev on 352 inputs: 88 skipped, 172 output, 92 no-op; spent 9s analyzing, 2s resolving, 1s sdk
   0s source_gen:combining_builder on 176 inputs; lib/app_info.dart
   0s source_gen:combining_builder on 176 inputs: 88 skipped, 1 output, 87 no-op
-  Built with build_runner/aot in 43s; wrote 173 outputs.
+  Built with build_runner/aot in 53s; wrote 173 outputs.
 --> exit=0
 
 ===================================================================
@@ -281,26 +281,21 @@ To use the command line arguments, delete the l10n.yaml file in the Flutter proj
 ### Generated localization file present
 ===================================================================
 total 156
-drwxr-xr-x 2 runner runner  4096 Dec 15 19:50 .
-drwxr-xr-x 9 runner runner  4096 Dec 15 19:49 ..
--rw-r--r-- 1 runner runner 15711 Dec 15 19:49 app_en.arb
--rw-r--r-- 1 runner runner 24215 Dec 15 19:49 app_hi.arb
--rw-r--r-- 1 runner runner 50823 Dec 15 19:51 app_localizations.dart
--rw-r--r-- 1 runner runner 20792 Dec 15 19:51 app_localizations_en.dart
--rw-r--r-- 1 runner runner 29288 Dec 15 19:51 app_localizations_hi.dart
+drwxr-xr-x 2 runner runner  4096 Dec 15 19:57 .
+drwxr-xr-x 9 runner runner  4096 Dec 15 19:56 ..
+-rw-r--r-- 1 runner runner 15711 Dec 15 19:56 app_en.arb
+-rw-r--r-- 1 runner runner 24215 Dec 15 19:56 app_hi.arb
+-rw-r--r-- 1 runner runner 50823 Dec 15 19:58 app_localizations.dart
+-rw-r--r-- 1 runner runner 20792 Dec 15 19:58 app_localizations_en.dart
+-rw-r--r-- 1 runner runner 29288 Dec 15 19:58 app_localizations_hi.dart
 
 ===================================================================
 ### Analyze
 ===================================================================
 $ flutter analyze --no-fatal-infos
 Analyzing Byaj...                                               
-
-   info • The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/services.dart'. Try removing the import directive • lib/features/emi/emi_page.dart:3:8 • unnecessary_import
-  error • The getter 'ltr' isn't defined for the type 'TextDirection'. Try importing the library that defines 'ltr', correcting the name to the name of an existing getter, or defining a getter or field named 'ltr' • lib/features/emi/emi_page.dart:475:151 • undefined_getter
-
-2 issues found. (ran in 10.7s)
---> exit=1
-FAILED: Analyze (exit 1)
+No issues found! (ran in 12.0s)
+--> exit=0
 
 ===================================================================
 ### Test
@@ -311,23 +306,23 @@ $ flutter test --reporter expanded
 00:00 +1: /home/runner/work/Byaj/Byaj/test/widget_test.dart: both brightnesses are built from a matching palette
 00:00 +2: /home/runner/work/Byaj/Byaj/test/widget_test.dart: money text uses tabular figures so columns line up
 00:00 +3: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Devanagari and Latin text both lay out without error
-00:00 +4: /home/runner/work/Byaj/Byaj/test/widget_test.dart: lend and borrow stay visually distinct
-00:01 +5: /home/runner/work/Byaj/Byaj/test/state/lending_visibility_test.dart: legacy borrowing stays in SQLite but is excluded from the lending stream
+00:00 +4: /home/runner/work/Byaj/Byaj/test/widget_test.dart: Devanagari and Latin text both lay out without error
+00:00 +5: /home/runner/work/Byaj/Byaj/test/widget_test.dart: lend and borrow stay visually distinct
 00:01 +6: /home/runner/work/Byaj/Byaj/test/state/person_sort_test.dart: all person sort orders, active dates and missing dates
-00:02 +7: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: a fresh install has no PIN and is not locked
-00:02 +8: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: a stored PIN locks the app on start-up
-00:02 +9: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: setPin stores exactly four digits and disarms the current session
-00:02 +10: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: a PIN that is not exactly four digits is refused
-00:02 +11: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: checkPin verifies without unlocking
-00:02 +12: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: verifyPin unlocks on a match and refuses a wrong PIN
-00:02 +13: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: clearPin refuses a wrong PIN and keeps the stored one
-00:02 +14: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the re-arm and loop guards biometric unlock is a no-op while the app is not locked
-00:02 +15: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the re-arm and loop guards a short background trip stays inside the 30 second grace period
-00:02 +16: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the re-arm and loop guards a resume with no matching pause never re-locks
-00:02 +17: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the security gate a cancelled prompt is a refusal
-00:02 +18: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the security gate a wrong PIN is a refusal
-00:02 +19: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the security gate the current PIN opens the gate
-00:02 +20: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the security gate with no PIN configured the gate is open, not stuck
+00:01 +7: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: a fresh install has no PIN and is not locked
+00:01 +8: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: a stored PIN locks the app on start-up
+00:01 +9: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: setPin stores exactly four digits and disarms the current session
+00:01 +10: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: a PIN that is not exactly four digits is refused
+00:01 +11: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: checkPin verifies without unlocking
+00:01 +12: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: verifyPin unlocks on a match and refuses a wrong PIN
+00:01 +13: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: clearPin refuses a wrong PIN and keeps the stored one
+00:01 +14: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the re-arm and loop guards biometric unlock is a no-op while the app is not locked
+00:01 +15: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the re-arm and loop guards a short background trip stays inside the 30 second grace period
+00:01 +16: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the re-arm and loop guards a resume with no matching pause never re-locks
+00:01 +17: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the security gate a cancelled prompt is a refusal
+00:01 +18: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the security gate a wrong PIN is a refusal
+00:01 +19: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the security gate the current PIN opens the gate
+00:01 +20: /home/runner/work/Byaj/Byaj/test/state/lock_controller_test.dart: the security gate with no PIN configured the gate is open, not stuck
 00:02 +21: /home/runner/work/Byaj/Byaj/test/domain/person_ledger_calculator_test.dart: paismal replay is chronological and follows anchor-day accrual
 00:02 +22: /home/runner/work/Byaj/Byaj/test/domain/person_ledger_calculator_test.dart: combined interest is paid before any principal, oldest first
 00:02 +23: /home/runner/work/Byaj/Byaj/test/domain/person_ledger_calculator_test.dart: interest-first clears both loans before principal and advances eligible cursors
@@ -338,61 +333,61 @@ $ flutter test --reporter expanded
 00:02 +28: /home/runner/work/Byaj/Byaj/test/domain/person_ledger_calculator_test.dart: interest-only and principal-only respect their allocation limits
 00:02 +29: /home/runner/work/Byaj/Byaj/test/domain/person_ledger_calculator_test.dart: settled loans participate through settlement day but not afterward
 00:02 +30: /home/runner/work/Byaj/Byaj/test/domain/person_ledger_calculator_test.dart: future and deleted payments do not change the as-of ledger
-00:03 +31: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test A: ₹5,00,000 at 2%/month from 01-Jan-2017, simple accrued interest at 01-Jan-2018 is ₹1,20,000
-00:03 +32: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test A: ₹5,00,000 at 2%/month from 01-Jan-2017, simple paying ₹20,000 leaves principal ₹5,00,000 and pending ₹1,00,000
-00:03 +33: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test A: ₹5,00,000 at 2%/month from 01-Jan-2017, simple at 01-Jan-2019: ₹1,20,000 current, ₹2,20,000 owed, ₹7,20,000 total
-00:03 +34: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test B: same loan, ₹1,50,000 paid on 01-Jan-2018 clears pending interest and reduces principal to ₹4,70,000
-00:03 +35: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test B: same loan, ₹1,50,000 paid on 01-Jan-2018 at 01-Jan-2019: interest ₹1,12,800, total ₹5,82,800
-00:03 +36: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: payment exactly equal to pending interest clears pending interest and leaves principal untouched
-00:03 +37: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: overpayment guard clamps principal at zero and flags the excess
-00:03 +38: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: overpayment guard a zero principal stops all later accrual
-00:03 +39: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: overpayment guard the preview reports the overpayment before saving
-00:03 +40: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: PRINCIPAL_ONLY allocation reduces principal and leaves pending interest untouched
-00:03 +41: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: PRINCIPAL_ONLY allocation flags overpayment when the payment exceeds principal
-00:03 +42: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: INTEREST_ONLY allocation clears part of the pending interest and keeps principal
-00:03 +43: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: INTEREST_ONLY allocation flags overpayment beyond the pending interest
-00:03 +44: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: two payments on the same date apply in (createdAt, id) order and accrue interest only once
-00:03 +45: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: two payments on the same date order changes the split but never the final balances
-00:03 +46: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: two payments on the same date id breaks a tie when createdAt is identical
-00:03 +47: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: edit and delete recalculate from scratch deleting a payment restores the full interest owed
-00:03 +48: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: edit and delete recalculate from scratch editing the amount changes the split
-00:03 +49: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: edit and delete recalculate from scratch soft-deleted payments are ignored, live ones still count
-00:03 +50: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: settled loans freeze accrual a settled loan stops at its settled date, not at today
-00:03 +51: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: settled loans freeze accrual a settled loan still replays the payments it already holds
-00:03 +52: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: settled loans freeze accrual settled status without a settled date is not treated as settled
-00:03 +53: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: degenerate dates an as-of date before the loan start accrues nothing
-00:03 +54: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: degenerate dates a loan with no payments and today == start date has zero interest
-00:03 +55: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: display rounding applies only to final totals raw totals keep paise precision
-00:03 +56: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: display rounding applies only to final totals RUPEE_1 rounds the payable total to the nearest rupee
-00:03 +57: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: display rounding applies only to final totals RUPEE_10 rounds the payable total to the nearest ten rupees
-00:03 +58: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps every period and payment appears with running balances
-00:03 +59: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps pending interest never compounds
-00:03 +60: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps a two year period with no payments accrues linearly
-00:03 +61: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps borrow loans carry their direction through the snapshot
-00:03 +62: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules rejects non-positive amounts
-00:03 +63: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules rejects a payment dated before the loan start
-00:03 +64: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks payments on a settled loan until it is reopened
-00:03 +65: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks moving the start date past an existing payment
-00:03 +66: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks a settled date before the loan start
-00:03 +67: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blank person names are rejected
-00:03 +68: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules the calculator refuses an inconsistent ledger
-00:03 +69: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: preview for the payment form reports the exact split and the balances after saving
-00:03 +70: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: preview for the payment form replaces the payment being edited instead of double counting
-00:03 +71: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
-00:03 +72: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization keeps the denominator positive
-00:03 +73: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization zero always normalizes to 0/1
-00:03 +74: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization rejects a zero denominator
-00:03 +75: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact 10% p.a. / 12 stays 1/120, never a float
-00:03 +76: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact compound growth (1.24)^2 is exactly 1.5376
-00:03 +77: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact pow(0) is one and pow(1) is the value itself
-00:03 +78: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact rejects negative exponents
-00:03 +79: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact multiply and divide keep exactness
-00:03 +80: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact division by zero throws
-00:03 +81: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact comparison uses cross multiplication
-00:03 +82: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise rounds .5 up, below .5 down
-00:03 +83: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise ₹1,00,000 at 10% p.a. for one month is ₹833.33
-00:03 +84: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise negative ties round away from zero
-00:03 +85: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise whole rupees rounding
+00:02 +31: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test A: ₹5,00,000 at 2%/month from 01-Jan-2017, simple accrued interest at 01-Jan-2018 is ₹1,20,000
+00:02 +32: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test A: ₹5,00,000 at 2%/month from 01-Jan-2017, simple paying ₹20,000 leaves principal ₹5,00,000 and pending ₹1,00,000
+00:02 +33: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test A: ₹5,00,000 at 2%/month from 01-Jan-2017, simple at 01-Jan-2019: ₹1,20,000 current, ₹2,20,000 owed, ₹7,20,000 total
+00:02 +34: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test B: same loan, ₹1,50,000 paid on 01-Jan-2018 clears pending interest and reduces principal to ₹4,70,000
+00:02 +35: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: Test B: same loan, ₹1,50,000 paid on 01-Jan-2018 at 01-Jan-2019: interest ₹1,12,800, total ₹5,82,800
+00:02 +36: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: payment exactly equal to pending interest clears pending interest and leaves principal untouched
+00:02 +37: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: overpayment guard clamps principal at zero and flags the excess
+00:02 +38: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: overpayment guard a zero principal stops all later accrual
+00:02 +39: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: overpayment guard the preview reports the overpayment before saving
+00:02 +40: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: PRINCIPAL_ONLY allocation reduces principal and leaves pending interest untouched
+00:02 +41: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: PRINCIPAL_ONLY allocation flags overpayment when the payment exceeds principal
+00:02 +42: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: INTEREST_ONLY allocation clears part of the pending interest and keeps principal
+00:02 +43: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: INTEREST_ONLY allocation flags overpayment beyond the pending interest
+00:02 +44: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: two payments on the same date apply in (createdAt, id) order and accrue interest only once
+00:02 +45: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: two payments on the same date order changes the split but never the final balances
+00:02 +46: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: two payments on the same date id breaks a tie when createdAt is identical
+00:02 +47: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: edit and delete recalculate from scratch deleting a payment restores the full interest owed
+00:02 +48: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: edit and delete recalculate from scratch editing the amount changes the split
+00:02 +49: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: edit and delete recalculate from scratch soft-deleted payments are ignored, live ones still count
+00:02 +50: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: settled loans freeze accrual a settled loan stops at its settled date, not at today
+00:02 +51: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: settled loans freeze accrual a settled loan still replays the payments it already holds
+00:02 +52: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: settled loans freeze accrual settled status without a settled date is not treated as settled
+00:02 +53: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: degenerate dates an as-of date before the loan start accrues nothing
+00:02 +54: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: degenerate dates a loan with no payments and today == start date has zero interest
+00:02 +55: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: display rounding applies only to final totals raw totals keep paise precision
+00:02 +56: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: display rounding applies only to final totals RUPEE_1 rounds the payable total to the nearest rupee
+00:02 +57: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: display rounding applies only to final totals RUPEE_10 rounds the payable total to the nearest ten rupees
+00:02 +58: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps every period and payment appears with running balances
+00:02 +59: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps pending interest never compounds
+00:02 +60: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps a two year period with no payments accrues linearly
+00:02 +61: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: audit ledger steps borrow loans carry their direction through the snapshot
+00:02 +62: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules rejects non-positive amounts
+00:02 +63: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules rejects a payment dated before the loan start
+00:02 +64: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks payments on a settled loan until it is reopened
+00:02 +65: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks moving the start date past an existing payment
+00:02 +66: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blocks a settled date before the loan start
+00:02 +67: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules blank person names are rejected
+00:02 +68: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: validation rules the calculator refuses an inconsistent ledger
+00:02 +69: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: preview for the payment form reports the exact split and the balances after saving
+00:02 +70: /home/runner/work/Byaj/Byaj/test/domain/loan_calculator_test.dart: preview for the payment form replaces the payment being edited instead of double counting
+00:02 +71: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization reduces to lowest terms
+00:02 +72: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization keeps the denominator positive
+00:02 +73: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization zero always normalizes to 0/1
+00:02 +74: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational normalization rejects a zero denominator
+00:02 +75: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact 10% p.a. / 12 stays 1/120, never a float
+00:02 +76: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact compound growth (1.24)^2 is exactly 1.5376
+00:02 +77: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact pow(0) is one and pow(1) is the value itself
+00:02 +78: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact rejects negative exponents
+00:02 +79: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact multiply and divide keep exactness
+00:02 +80: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact division by zero throws
+00:02 +81: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: Rational arithmetic is exact comparison uses cross multiplication
+00:02 +82: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise rounds .5 up, below .5 down
+00:02 +83: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise ₹1,00,000 at 10% p.a. for one month is ₹833.33
+00:02 +84: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise negative ties round away from zero
+00:02 +85: /home/runner/work/Byaj/Byaj/test/domain/rational_test.dart: half-up rounding to paise whole rupees rounding
 00:03 +86: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month ₹5,00,000 at 2%/month, 01-Jan-2017 -> 16-Jan-2017 is ₹5,000
 00:03 +87: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month same-day accrual is exactly zero
 00:03 +88: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: Test C: simple interest over a partial month zero principal accrues nothing
@@ -414,58 +409,58 @@ $ flutter test --reporter expanded
 00:03 +104: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 28 Feb accrues a full month
 00:03 +105: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 29 Feb (leap year) accrues a full month
 00:03 +106: /home/runner/work/Byaj/Byaj/test/domain/interest_test.dart: month-end anchors drive accrual, not raw day counts 31 Jan -> 31 Mar accrues exactly two months
-00:04 +107: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: daysInMonth handles leap years
-00:04 +108: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 1 month lands on the last day of February
-00:04 +109: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 2 months returns to the 31st of March
-00:04 +110: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 13 months crosses the year boundary
-00:04 +111: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) a normal day is unaffected by clamping
-00:04 +112: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) time components are ignored (date-only)
-00:04 +113: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) whole years
-00:04 +114: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) half a month is exactly 1/2, not 0.5-ish
-00:04 +115: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 28 Feb is exactly 1 month
-00:04 +116: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 29 Feb in a leap year is 1 month
-00:04 +117: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 31 Mar is exactly 2 months
-00:04 +118: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) leftover days are counted from the clamped anchor
-00:04 +119: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) leap year adds an extra day between 28 Feb and 1 Mar
-00:04 +120: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) years + months + days decompose correctly
-00:04 +121: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) same start and end date is a zero period
-00:04 +122: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) rejects an end date before the start date
-00:04 +123: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip formats as YYYY-MM-DD with zero padding
-00:04 +124: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip parses back to the same date-only value
-00:04 +125: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip strips local time when parsing to date-only
-00:04 +126: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip rejects impossible and malformed dates
-00:04 +127: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString formats whole rupees with two decimals
-00:04 +128: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString pads single-digit paise
-00:04 +129: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString keeps the sign for negative amounts
-00:04 +130: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: parseRupeesToPaise accepts whole rupees and up to two decimals
-00:04 +131: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: parseRupeesToPaise rejects anything else
-00:04 +132: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: parseRupeesToPaise round-trips through the input formatter
-00:04 +133: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToInputString omits the fraction when it is zero
-00:04 +134: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToInputString keeps the fraction otherwise
-00:04 +135: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers rateToInputString trims trailing zeros only
-00:04 +136: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers parseRateToScaled accepts at most four decimals
-00:04 +137: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers parseRateToScaled rejects malformed or over-precise input
-00:04 +138: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers round-trips a village rate exactly
-00:04 +139: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: roundHalfUpToStep half rounds up, below half rounds down
+00:03 +107: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: daysInMonth handles leap years
+00:03 +108: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 1 month lands on the last day of February
+00:03 +109: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 2 months returns to the 31st of March
+00:03 +110: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) 31 Jan + 13 months crosses the year boundary
+00:03 +111: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) a normal day is unaffected by clamping
+00:03 +112: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: addMonthsClamped (month-end anchor rule) time components are ignored (date-only)
+00:03 +113: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) whole years
+00:03 +114: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) half a month is exactly 1/2, not 0.5-ish
+00:03 +115: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 28 Feb is exactly 1 month
+00:03 +116: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 29 Feb in a leap year is 1 month
+00:03 +117: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) month-end anchors: 31 Jan -> 31 Mar is exactly 2 months
+00:03 +118: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) leftover days are counted from the clamped anchor
+00:03 +119: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) leap year adds an extra day between 28 Feb and 1 Mar
+00:03 +120: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) years + months + days decompose correctly
+00:03 +121: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) same start and end date is a zero period
+00:03 +122: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: periodBetween (anchor-day algorithm) rejects an end date before the start date
+00:03 +123: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip formats as YYYY-MM-DD with zero padding
+00:03 +124: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip parses back to the same date-only value
+00:03 +125: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip strips local time when parsing to date-only
+00:03 +126: /home/runner/work/Byaj/Byaj/test/domain/date_utils_test.dart: date key round-trip rejects impossible and malformed dates
+00:03 +127: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString formats whole rupees with two decimals
+00:03 +128: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString pads single-digit paise
+00:03 +129: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToPlainString keeps the sign for negative amounts
+00:03 +130: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: parseRupeesToPaise accepts whole rupees and up to two decimals
+00:03 +131: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: parseRupeesToPaise rejects anything else
+00:03 +132: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: parseRupeesToPaise round-trips through the input formatter
+00:03 +133: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToInputString omits the fraction when it is zero
+00:03 +134: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: paiseToInputString keeps the fraction otherwise
+00:03 +135: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers rateToInputString trims trailing zeros only
+00:03 +136: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers parseRateToScaled accepts at most four decimals
+00:03 +137: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers parseRateToScaled rejects malformed or over-precise input
+00:03 +138: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: rateScaled text helpers round-trips a village rate exactly
+00:03 +139: /home/runner/work/Byaj/Byaj/test/domain/paise_input_test.dart: roundHalfUpToStep half rounds up, below half rounds down
 00:04 +140: /home/runner/work/Byaj/Byaj/test/domain/emi_engine_test.dart: reference default exact paise and effective rate
 00:04 +141: /home/runner/work/Byaj/Byaj/test/domain/emi_engine_test.dart: extra amount is divided without interest
 00:04 +142: /home/runner/work/Byaj/Byaj/test/domain/emi_engine_test.dart: zero rate and zero loan are supported
 00:04 +143: /home/runner/work/Byaj/Byaj/test/domain/emi_engine_test.dart: weighted rate and schedule rounding have no principal drift
 00:04 +144: /home/runner/work/Byaj/Byaj/test/domain/emi_engine_test.dart: rate scenarios omit negatives and retain current rate
-00:05 +145: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
-00:05 +146: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting a linked payment recalculates the loan
-00:05 +147: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: actual event dates are sorted and stay in sync after edits
-00:05 +148: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: v4 payments migrate with person id and nullable loan link
-00:05 +149: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: v3 migration backfills actual dates and preserves rows
-00:05 +150: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: legacy payment can be matched safely by creation time
-00:05 +151: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: ambiguous legacy matching fails without modifying data
-00:05 +152: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: editing payment preserves its exact id on the edit history entry
-00:05 +153: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting a loan marks its payments deleted
-00:05 +154: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: loan-created deletion removes its payments and history
-00:05 +155: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting settlement reopens the loan
-00:05 +156: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting all history empties the table and leaves the ledger intact
-00:05 +157: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: a loan stays usable after its history is gone
-00:05 +158: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip encode then decode reproduces every record exactly
+00:04 +145: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: the ledger starts with audit rows for the loan and the payment
+00:04 +146: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting a linked payment recalculates the loan
+00:04 +147: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: actual event dates are sorted and stay in sync after edits
+00:04 +148: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: v4 payments migrate with person id and nullable loan link
+00:04 +149: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: v3 migration backfills actual dates and preserves rows
+00:04 +150: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: legacy payment can be matched safely by creation time
+00:04 +151: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: ambiguous legacy matching fails without modifying data
+00:04 +152: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: editing payment preserves its exact id on the edit history entry
+00:04 +153: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting a loan marks its payments deleted
+00:04 +154: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: loan-created deletion removes its payments and history
+00:04 +155: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting settlement reopens the loan
+00:04 +156: /home/runner/work/Byaj/Byaj/test/data/history_delete_test.dart: deleting all history empties the table and leaves the ledger intact
+00:04 +157: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip encode then decode reproduces every record exactly
+00:04 +158: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip encode then decode reproduces every record exactly
 00:05 +159: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip money stays integer paise through the round-trip
 00:05 +160: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip Devanagari names survive the round-trip
 00:05 +161: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: round-trip null optionals are preserved as null, not dropped
@@ -490,7 +485,7 @@ $ flutter test --reporter expanded
 00:05 +180: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input a wrong field type names the offending field
 00:05 +181: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input an empty person name is rejected
 00:05 +182: /home/runner/work/Byaj/Byaj/test/data/backup_codec_test.dart: validation rejects bad input all accepted enum codes decode cleanly
-00:06 +183: /home/runner/work/Byaj/Byaj/test/data/backup_roundtrip_test.dart: a full export round-trips every table
+00:05 +183: /home/runner/work/Byaj/Byaj/test/data/backup_roundtrip_test.dart: a full export round-trips every table
 WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
 Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
 Here is the stacktrace from when the database was opened a second time:
@@ -523,7 +518,7 @@ Here is the stacktrace from when the database was opened a second time:
 #26     Invoker._onRun.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/invoker.dart:457:21)
 <asynchronous suspension>
 This warning will only appear on debug builds.
-00:06 +184: /home/runner/work/Byaj/Byaj/test/data/backup_roundtrip_test.dart: the backup document carries version, timestamp and app version
+00:05 +184: /home/runner/work/Byaj/Byaj/test/data/backup_roundtrip_test.dart: the backup document carries version, timestamp and app version
 WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
 Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
 Here is the stacktrace from when the database was opened a second time:
@@ -556,7 +551,7 @@ Here is the stacktrace from when the database was opened a second time:
 #26     Invoker._onRun.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/invoker.dart:457:21)
 <asynchronous suspension>
 This warning will only appear on debug builds.
-00:06 +185: /home/runner/work/Byaj/Byaj/test/data/backup_roundtrip_test.dart: no amount in the file is grouped with display commas
+00:05 +185: /home/runner/work/Byaj/Byaj/test/data/backup_roundtrip_test.dart: no amount in the file is grouped with display commas
 WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
 Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
 Here is the stacktrace from when the database was opened a second time:
@@ -589,7 +584,7 @@ Here is the stacktrace from when the database was opened a second time:
 #26     Invoker._onRun.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/invoker.dart:457:21)
 <asynchronous suspension>
 This warning will only appear on debug builds.
-00:06 +186: /home/runner/work/Byaj/Byaj/test/data/backup_roundtrip_test.dart: security the biometric flag never reaches the file
+00:05 +186: /home/runner/work/Byaj/Byaj/test/data/backup_roundtrip_test.dart: security the biometric flag never reaches the file
 WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
 Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
 Here is the stacktrace from when the database was opened a second time:
@@ -623,7 +618,7 @@ Here is the stacktrace from when the database was opened a second time:
 #27     Invoker._onRun.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/invoker.dart:457:21)
 <asynchronous suspension>
 This warning will only appear on debug builds.
-00:06 +187: /home/runner/work/Byaj/Byaj/test/data/backup_roundtrip_test.dart: security a restored file cannot switch biometric unlock on
+00:05 +187: /home/runner/work/Byaj/Byaj/test/data/backup_roundtrip_test.dart: security a restored file cannot switch biometric unlock on
 WARNING (drift): It looks like you've created the database class AppDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
 Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
 Here is the stacktrace from when the database was opened a second time:
@@ -860,17 +855,17 @@ Here is the stacktrace from when the database was opened a second time:
 #26     Invoker._onRun.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/invoker.dart:457:21)
 <asynchronous suspension>
 This warning will only appear on debug builds.
-00:09 +194: /home/runner/work/Byaj/Byaj/test/data/pdf_statement_test.dart: bundled regular and bold font chains cover Latin, rupee and Hindi
-00:09 +195: /home/runner/work/Byaj/Byaj/test/data/pdf_statement_test.dart: generates a PDF for a Devanagari person with a loan and payment
-00:09 +196: /home/runner/work/Byaj/Byaj/test/data/person_ledger_integration_test.dart: settled and active loans share payments without double counting
-00:10 +197: /home/runner/work/Byaj/Byaj/test/data/person_ledger_integration_test.dart: deleting a payment restores the original accrual date without changing the loan
-00:10 +198: /home/runner/work/Byaj/Byaj/test/data/person_ledger_integration_test.dart: editing a legacy loan-linked payment uses earliest person date and unlinks it
-00:10 +199: /home/runner/work/Byaj/Byaj/test/data/person_ledger_integration_test.dart: combined ledger, history reversal and backup round trip
-00:10 +200: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording a calculation is stored exactly as it was computed
-00:10 +201: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording a double-tapped CALCULATE does not write a second row
-00:10 +202: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording a different calculation is kept alongside the first
-00:10 +203: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording the list the screen shows is newest first
-00:10 +204: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording two calculations saved in the same millisecond still order by id
+00:08 +194: /home/runner/work/Byaj/Byaj/test/data/pdf_statement_test.dart: bundled regular and bold font chains cover Latin, rupee and Hindi
+00:08 +195: /home/runner/work/Byaj/Byaj/test/data/person_ledger_integration_test.dart: settled and active loans share payments without double counting
+00:09 +196: /home/runner/work/Byaj/Byaj/test/data/pdf_statement_test.dart: generates a PDF for a Devanagari person with a loan and payment
+00:09 +197: /home/runner/work/Byaj/Byaj/test/data/pdf_statement_test.dart: generates a PDF for a Devanagari person with a loan and payment
+00:09 +198: /home/runner/work/Byaj/Byaj/test/data/person_ledger_integration_test.dart: editing a legacy loan-linked payment uses earliest person date and unlinks it
+00:09 +199: /home/runner/work/Byaj/Byaj/test/data/person_ledger_integration_test.dart: combined ledger, history reversal and backup round trip
+00:09 +200: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording a calculation is stored exactly as it was computed
+00:09 +201: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording a double-tapped CALCULATE does not write a second row
+00:09 +202: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording a different calculation is kept alongside the first
+00:09 +203: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording the list the screen shows is newest first
+00:09 +204: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording two calculations saved in the same millisecond still order by id
 00:10 +205: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: recording recording writes no audit row
 00:10 +206: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: deleting deleting one calculation leaves the ledger untouched
 00:10 +207: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: deleting deleting all calculations leaves the ledger untouched
@@ -879,146 +874,127 @@ This warning will only appear on debug builds.
 00:10 +210: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: migration upgrading v2 adds payment links without losing ledger rows
 00:10 +211: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: migration upgrading from v1 creates the calculator history table
 00:10 +212: /home/runner/work/Byaj/Byaj/test/data/calculator_history_test.dart: migration upgrading from v1 keeps every existing ledger row
-lib/features/emi/emi_page.dart:475:151: Error: Member not found: 'ltr'.
-      final painter = TextPainter(text: TextSpan(text: '${year.year}', style: TextStyle(color: lineColor, fontSize: 9)), textDirection: TextDirection.ltr)..layout();
-                                                                                          ^^^
-00:14 +213 -1: loading /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart [E]
-  Failed to load "/home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart":
-  Compilation failed for testPath=/home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: lib/features/emi/emi_page.dart:475:151: Error: Member not found: 'ltr'.
-        final painter = TextPainter(text: TextSpan(text: '${year.year}', style: TextStyle(color: lineColor, fontSize: 9)), textDirection: TextDirection.ltr)..layout();
-                                                                                                                                                        ^^^
-  .
-00:17 +213 -1: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
-00:18 +214 -1: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
-00:18 +215 -1: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
-00:18 +216 -1: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
-00:18 +217 -1: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
-00:18 +218 -1: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
-00:18 +219 -1: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
-00:18 +220 -1: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
-00:18 +221 -1: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
-00:18 +222 -1: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
-00:18 +223 -1: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
-00:18 +224 -1: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
-00:18 +225 -1: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
-00:18 +226 -1: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
-lib/features/emi/emi_page.dart:475:151: Error: Member not found: 'ltr'.
-      final painter = TextPainter(text: TextSpan(text: '${year.year}', style: TextStyle(color: lineColor, fontSize: 9)), textDirection: TextDirection.ltr)..layout();
-                                                                                          ^^^
-00:21 +227 -2: loading /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart [E]
-  Failed to load "/home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart":
-  Compilation failed for testPath=/home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: lib/features/emi/emi_page.dart:475:151: Error: Member not found: 'ltr'.
-        final painter = TextPainter(text: TextSpan(text: '${year.year}', style: TextStyle(color: lineColor, fontSize: 9)), textDirection: TextDirection.ltr)..layout();
-                                                                                                                                                        ^^^
-  .
-00:23 +227 -2: /home/runner/work/Byaj/Byaj/test/ui/format_test.dart: Indian 3-2-2 display grouping the ladder of magnitudes
-00:23 +228 -2: /home/runner/work/Byaj/Byaj/test/ui/format_test.dart: Indian 3-2-2 display grouping the user’s own figures read the way they wrote them
-00:23 +229 -2: /home/runner/work/Byaj/Byaj/test/ui/format_test.dart: Indian 3-2-2 display grouping zero, negatives and paise
-00:23 +230 -2: /home/runner/work/Byaj/Byaj/test/ui/format_test.dart: Indian 3-2-2 display grouping grouping does not follow the UI language
-00:24 +231 -2: /home/runner/work/Byaj/Byaj/test/ui/format_test.dart: Indian 3-2-2 display grouping twelve integer digits still group
-00:24 +232 -2: /home/runner/work/Byaj/Byaj/test/ui/format_test.dart: the symbol-free forms formatMoneyBare keeps grouping and paise for PDF columns
-00:24 +233 -2: /home/runner/work/Byaj/Byaj/test/ui/format_test.dart: the symbol-free forms formatRupeesOnly drops the paise but keeps the commas
-00:24 +234 -2: /home/runner/work/Byaj/Byaj/test/ui/format_test.dart: display and input agree the grouped field text and the label show the same digits
-00:24 +235 -2: /home/runner/work/Byaj/Byaj/test/ui/format_test.dart: amount search grouping is irrelevant to a search
-00:24 +236 -2: /home/runner/work/Byaj/Byaj/test/ui/format_test.dart: amount search both spellings of an amount find the same row
-00:24 +237 -2: /home/runner/work/Byaj/Byaj/test/ui/format_test.dart: what must NOT be grouped rates stay plain
-00:24 +238 -2: /home/runner/work/Byaj/Byaj/test/ui/format_test.dart: what must NOT be grouped grouping is a no-op below a thousand
-00:24 +239 -2: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits en Brightness.light whatsapp=false
-00:24 +240 -2: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits en Brightness.light whatsapp=false
-00:24 +241 -2: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits en Brightness.light whatsapp=false
-00:25 +242 -2: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits en Brightness.light whatsapp=true
-00:25 +243 -2: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits en Brightness.dark whatsapp=false
-00:26 +244 -2: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits en Brightness.dark whatsapp=true
-00:26 +245 -2: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits hi Brightness.light whatsapp=false
-00:26 +246 -2: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits hi Brightness.light whatsapp=true
-00:26 +247 -2: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits hi Brightness.dark whatsapp=false
-00:26 +248 -2: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits hi Brightness.dark whatsapp=true
-lib/features/emi/emi_page.dart:475:151: Error: Member not found: 'ltr'.
-      final painter = TextPainter(text: TextSpan(text: '${year.year}', style: TextStyle(color: lineColor, fontSize: 9)), textDirection: TextDirection.ltr)..layout();
-                                                                                          ^^^
-00:26 +249 -2: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: selecting ExportChoice.whatsapp returns its action
-00:26 +250 -2: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: selecting ExportChoice.save returns its action
-00:26 +251 -2: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: selecting ExportChoice.share returns its action
-00:26 +252 -2: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: cancelling returns null
-00:28 +253 -3: loading /home/runner/work/Byaj/Byaj/test/ui/interest_due_date_test.dart [E]
-  Failed to load "/home/runner/work/Byaj/Byaj/test/ui/interest_due_date_test.dart":
-  Compilation failed for testPath=/home/runner/work/Byaj/Byaj/test/ui/interest_due_date_test.dart: lib/features/emi/emi_page.dart:475:151: Error: Member not found: 'ltr'.
-        final painter = TextPainter(text: TextSpan(text: '${year.year}', style: TextStyle(color: lineColor, fontSize: 9)), textDirection: TextDirection.ltr)..layout();
-                                                                                                                                                        ^^^
-  .
-lib/features/emi/emi_page.dart:475:151: Error: Member not found: 'ltr'.
-      final painter = TextPainter(text: TextSpan(text: '${year.year}', style: TextStyle(color: lineColor, fontSize: 9)), textDirection: TextDirection.ltr)..layout();
-                                                                                          ^^^
-00:32 +253 -4: loading /home/runner/work/Byaj/Byaj/test/ui/tab_navigation_test.dart [E]
-  Failed to load "/home/runner/work/Byaj/Byaj/test/ui/tab_navigation_test.dart":
-  Compilation failed for testPath=/home/runner/work/Byaj/Byaj/test/ui/tab_navigation_test.dart: lib/features/emi/emi_page.dart:475:151: Error: Member not found: 'ltr'.
-        final painter = TextPainter(text: TextSpan(text: '${year.year}', style: TextStyle(color: lineColor, fontSize: 9)), textDirection: TextDirection.ltr)..layout();
-                                                                                                                                                        ^^^
-  .
-lib/features/emi/emi_page.dart:475:151: Error: Member not found: 'ltr'.
-      final painter = TextPainter(text: TextSpan(text: '${year.year}', style: TextStyle(color: lineColor, fontSize: 9)), textDirection: TextDirection.ltr)..layout();
-                                                                                          ^^^
-00:37 +253 -5: loading /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart [E]
-  Failed to load "/home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart":
-  Compilation failed for testPath=/home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: lib/features/emi/emi_page.dart:475:151: Error: Member not found: 'ltr'.
-        final painter = TextPainter(text: TextSpan(text: '${year.year}', style: TextStyle(color: lineColor, fontSize: 9)), textDirection: TextDirection.ltr)..layout();
-                                                                                                                                                        ^^^
-  .
-00:41 +253 -5: /home/runner/work/Byaj/Byaj/test/ui/history_compact_test.dart: history balance labels contain one rupee symbol per amount
-00:41 +254 -5: /home/runner/work/Byaj/Byaj/test/ui/history_compact_test.dart: three history controls fit at 360dp in en Brightness.light
-00:42 +255 -5: /home/runner/work/Byaj/Byaj/test/ui/history_compact_test.dart: three history controls fit at 360dp in en Brightness.dark
-00:42 +256 -5: /home/runner/work/Byaj/Byaj/test/ui/history_compact_test.dart: three history controls fit at 360dp in hi Brightness.light
-00:42 +257 -5: /home/runner/work/Byaj/Byaj/test/ui/history_compact_test.dart: three history controls fit at 360dp in hi Brightness.dark
-00:42 +258 -5: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: PinField reports the PIN on the fourth digit and not before
-lib/features/emi/emi_page.dart:475:151: Error: Member not found: 'ltr'.
-      final painter = TextPainter(text: TextSpan(text: '${year.year}', style: TextStyle(color: lineColor, fontSize: 9)), textDirection: TextDirection.ltr)..layout();
-                                                                                          ^^^
-00:43 +258 -6: loading /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart [E]
-  Failed to load "/home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart":
-  Compilation failed for testPath=/home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: lib/features/emi/emi_page.dart:475:151: Error: Member not found: 'ltr'.
-        final painter = TextPainter(text: TextSpan(text: '${year.year}', style: TextStyle(color: lineColor, fontSize: 9)), textDirection: TextDirection.ltr)..layout();
-                                                                                                                                                        ^^^
-  .
-00:43 +259 -6: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: PinField is wired as a four-digit obscured numeric field
-00:43 +260 -6: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen unlocks on the fourth correct digit, with no submit button
-00:44 +261 -6: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: lock screen a wrong PIN errors and clears the field for an instant retry
-00:44 +262 -6: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates remove without a PIN shows a message, not a prompt
-00:44 +263 -6: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates removal verifies the PIN and disables biometrics
-00:44 +264 -6: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates turning Biometric Unlock off needs the current PIN
-00:45 +265 -6: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates cancelling the PIN prompt leaves Biometric Unlock on
-00:45 +266 -6: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates changing the PIN asks for the old one first
-00:45 +267 -6: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates with no PIN yet, setting one skips the old-PIN step
-00:46 +268 -6: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates mismatched confirmation is refused
-00:46 +269 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits keeps a clean ten-digit number as it is
-00:46 +270 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits strips spaces, dashes, brackets and a leading plus
-00:46 +271 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits drops a country code only when ten digits are left
-00:46 +272 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits a number that genuinely starts with 91 is not truncated
-00:46 +273 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: normalizePhoneDigits empty and null both mean "no number"
-00:46 +274 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation blank is valid - the number is optional
-00:46 +275 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation exactly ten digits is valid
-00:46 +276 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation one to nine digits are rejected with the supplied message
-00:46 +277 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation eleven or more digits are rejected
-00:46 +278 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation non-digits are rejected
-00:46 +279 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: the field itself typing stops at ten digits
-00:46 +280 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: the field itself letters, spaces and a plus never reach the field
-00:46 +281 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: the field itself the list is digitsOnly followed by a ten-character cap
-00:46 +282 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: in a real form a ten-digit number validates
-00:47 +283 -6: /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart: filter chips use contrasting colors in Brightness.light
-00:47 +284 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: in a real form a blank field validates
-00:47 +285 -6: /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart: filter chips use contrasting colors in Brightness.dark
-00:47 +286 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: in a real form nine digits are refused and the field still holds them
-00:47 +287 -6: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: in a real form pasting a long number is capped, not rejected
-00:48 +288 -6: /home/runner/work/Byaj/Byaj/test/services/save_document_test.dart: passes exact UTF-8 filename and bytes, propagates success and cancel
-00:48 +289 -6: /home/runner/work/Byaj/Byaj/test/services/save_document_test.dart: write errors propagate to the UI
-00:49 +290 -6: /home/runner/work/Byaj/Byaj/test/services/statement_filename_test.dart: preserves Latin and Devanagari names in dated file names
-00:49 +291 -6: Some tests failed.
+00:14 +213: /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: ledger shows lending only in Brightness.light
+00:15 +214: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
+00:16 +215: /home/runner/work/Byaj/Byaj/test/ui/person_payment_form_test.dart: person payment has no loan picker and previews the combined split
+00:16 +216: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing five digits reach 10,000 instead of stopping at four
+00:16 +217: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing 7, 10 and 12 digits all group the Indian way
+00:16 +218: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing every keystroke from 1 to 12 digits is accepted
+00:16 +219: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing the 13th digit is refused, not wrapped or truncated silently
+00:16 +220: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: Indian grouping while typing leading zeroes collapse, so 007 reads as 7
+00:16 +221: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: caret handling pasting a long number lands the caret at the end
+00:16 +222: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: caret handling inserting in the middle keeps the caret after the new digit
+00:16 +223: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: caret handling backspacing the last digit re-groups without locking up
+00:16 +224: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: caret handling clearing the field is allowed
+00:16 +225: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: paise two decimals survive grouping
+00:16 +226: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: paise a third decimal is dropped
+00:16 +227: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: paise the parser strips commas before touching the money path
+00:16 +228: /home/runner/work/Byaj/Byaj/test/ui/money_input_test.dart: paise grouping is idempotent, so re-formatting is a no-op
+00:17 +229: /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: history button fits and opens history at 360dp en Brightness.light
+00:17 +230: /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: history button fits and opens history at 360dp en Brightness.light
+00:17 +231: /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: history button fits and opens history at 360dp en Brightness.light
+00:17 +232: /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: history button fits and opens history at 360dp en Brightness.light
+00:17 +233: /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: history button fits and opens history at 360dp en Brightness.light
+00:17 +234: /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: history button fits and opens history at 360dp en Brightness.light
+00:17 +235: /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: history button fits and opens history at 360dp en Brightness.light
+00:17 +236: /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: history button fits and opens history at 360dp en Brightness.light
+00:17 +237: /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: history button fits and opens history at 360dp en Brightness.light
+00:17 +238: /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: history button fits and opens history at 360dp en Brightness.light
+00:17 +239: /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: history button fits and opens history at 360dp en Brightness.light
+00:17 +240: /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: history button fits and opens history at 360dp en Brightness.light
+00:17 +241: /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: history button fits and opens history at 360dp en Brightness.light
+00:18 +242: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits en Brightness.light whatsapp=false
+00:19 +243: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits en Brightness.light whatsapp=false
+00:19 +244: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits en Brightness.light whatsapp=false
+00:19 +245: /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: history button fits and opens history at 360dp hi Brightness.dark
+00:19 +246: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits en Brightness.light whatsapp=true
+00:19 +247: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits en Brightness.dark whatsapp=false
+00:19 +248: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits en Brightness.dark whatsapp=true
+00:19 +249: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits hi Brightness.light whatsapp=false
+00:19 +250: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits hi Brightness.light whatsapp=true
+00:20 +251: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits hi Brightness.dark whatsapp=false
+00:20 +252: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits hi Brightness.dark whatsapp=true
+00:20 +253: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits hi Brightness.dark whatsapp=true
+00:20 +254: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: export chooser fits hi Brightness.dark whatsapp=true
+00:20 +255: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: selecting ExportChoice.whatsapp returns its action
+00:20 +256: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: selecting ExportChoice.save returns its action
+00:20 +257: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: selecting ExportChoice.share returns its action
+00:20 +258: /home/runner/work/Byaj/Byaj/test/ui/export_choice_test.dart: cancelling returns null
+00:21 +259: /home/runner/work/Byaj/Byaj/test/ui/interest_due_date_test.dart: person card and loan detail display the replayed due date
+00:22 +260: /home/runner/work/Byaj/Byaj/test/ui/tab_navigation_test.dart: bottom navigation has three tabs in the correct order
+00:23 +261: /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: calculator mode switches without losing simple calculator
+00:25 +262: /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: calculator mode switches without losing simple calculator
+00:26 +263: /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: calculator mode switches without losing simple calculator
+00:26 +264: /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: calculator mode switches without losing simple calculator
+00:26 +265: /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: calculator mode switches without losing simple calculator
+00:26 +266: /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: calculator mode switches without losing simple calculator
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Your monthly EMI": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart:34:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart line 34
+The test description was:
+  calculator mode switches without losing simple calculator
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:27 +266 -1: /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: calculator mode switches without losing simple calculator [E]
+  Test failed. See exception logs above.
+  The test description was: calculator mode switches without losing simple calculator
+  
+00:27 +266 -1: /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: out of range loan input keeps slider safe at 360dp
+00:27 +267 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: PinField reports the PIN on the fourth digit and not before
+00:28 +268 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: PinField reports the PIN on the fourth digit and not before
+00:28 +269 -1: /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: person plan pre-fills and reset never changes ledger
+00:28 +270 -1: /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: person plan pre-fills and reset never changes ledger
+00:28 +271 -1: /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: person plan pre-fills and reset never changes ledger
+00:29 +272 -1: /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: person plan pre-fills and reset never changes ledger
+00:29 +273 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates remove without a PIN shows a message, not a prompt
+00:29 +274 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates removal verifies the PIN and disables biometrics
+00:29 +275 -1: /home/runner/work/Byaj/Byaj/test/ui/pin_lock_test.dart: settings security gates turning Biometric Unlock off needs the current PIN
+00:30 +276 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options
+00:30 +277 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options
+00:30 +278 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options
+00:30 +279 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options
+00:31 +280 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: person menu and action chooser have the requested options
+00:31 +281 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: active loan card offers edit and confirmed delete
+00:32 +282 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: active loan card offers edit and confirmed delete
+00:32 +283 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: active loan card offers edit and confirmed delete
+00:32 +284 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: active loan card offers edit and confirmed delete
+00:32 +285 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: active loan card offers edit and confirmed delete
+00:32 +286 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: active loan card offers edit and confirmed delete
+00:32 +287 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: active loan card offers edit and confirmed delete
+00:32 +288 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: active loan card offers edit and confirmed delete
+00:32 +289 -1: /home/runner/work/Byaj/Byaj/test/ui/person_actions_test.dart: active loan card offers edit and confirmed delete
+00:32 +290 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation eleven or more digits are rejected
+00:32 +291 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: validation non-digits are rejected
+00:32 +292 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: the field itself typing stops at ten digits
+00:32 +293 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: the field itself letters, spaces and a plus never reach the field
+00:32 +294 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: the field itself the list is digitsOnly followed by a ten-character cap
+00:32 +295 -1: /home/runner/work/Byaj/Byaj/test/ui/phone_input_test.dart: in a real form a ten-digit number validates
+00:32 +296 -1: /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart: filter chips use contrasting colors in Brightness.light
+00:33 +297 -1: /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart: filter chips use contrasting colors in Brightness.light
+00:33 +298 -1: /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart: filter chips use contrasting colors in Brightness.light
+00:33 +299 -1: /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart: filter chips use contrasting colors in Brightness.light
+00:33 +300 -1: /home/runner/work/Byaj/Byaj/test/ui/chip_theme_test.dart: filter chips use contrasting colors in Brightness.dark
+00:34 +301 -1: /home/runner/work/Byaj/Byaj/test/services/save_document_test.dart: passes exact UTF-8 filename and bytes, propagates success and cancel
+00:34 +302 -1: /home/runner/work/Byaj/Byaj/test/services/save_document_test.dart: write errors propagate to the UI
+00:34 +303 -1: /home/runner/work/Byaj/Byaj/test/services/statement_filename_test.dart: preserves Latin and Devanagari names in dated file names
+00:34 +304 -1: Some tests failed.
 
 Failing tests:
-  /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: loading /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart
-  /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart: loading /home/runner/work/Byaj/Byaj/test/ui/history_navigation_test.dart
-  /home/runner/work/Byaj/Byaj/test/ui/interest_due_date_test.dart: loading /home/runner/work/Byaj/Byaj/test/ui/interest_due_date_test.dart
-  /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart: loading /home/runner/work/Byaj/Byaj/test/ui/lending_only_test.dart
-  ... and 2 more
+  /home/runner/work/Byaj/Byaj/test/ui/emi_page_test.dart: calculator mode switches without losing simple calculator
 --> exit=1
 FAILED: Test (exit 1)
 
@@ -1120,72 +1096,51 @@ Loading local repository...
 [=====================                  ] 55% Unzipping... android-ndk-r28c/CHAN
 [=======================================] 100% Unzipping... android-ndk-r28c/CHA
 
-lib/features/emi/emi_page.dart:475:151: Error: Member not found: 'ltr'.
-      final painter = TextPainter(text: TextSpan(text: '${year.year}', style: TextStyle(color: lineColor, fontSize: 9)), textDirection: TextDirection.ltr)..layout();
-                                                                                          ^^^
-Target kernel_snapshot_program failed: Exception
-
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:compileFlutterBuildRelease' (registered by plugin 'com.android.internal.application').
-> Process 'command '/opt/hostedtoolcache/flutter/stable-3.50.3-x64/flutter/bin/flutter'' finished with non-zero exit value 1
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 3m 22s
-Running Gradle task 'assembleRelease'...                          202.7s
-Gradle task assembleRelease failed with exit code 1
---> exit=1
-FAILED: Build release APK (exit 1)
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 9748 bytes (99.4% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Caught exception: Already watching path: /opt/hostedtoolcache/flutter/stable-3.50.3-x64/flutter/packages/flutter_tools/gradle
+Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
+License for package CMake 3.22.1 accepted.
+Preparing "Install CMake 3.22.1 v.3.22.1".
+"Install CMake 3.22.1 v.3.22.1" ready.
+Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+"Install CMake 3.22.1 v.3.22.1" complete.
+"Install CMake 3.22.1 v.3.22.1" finished.
+Running Gradle task 'assembleRelease'...                          361.7s
+✓ Built build/app/outputs/flutter-apk/app-release.apk (70.6MB)
+--> exit=0
 
 ===================================================================
 ### APK artifacts
 ===================================================================
+-rw-r--r-- 1 runner runner 70634653 Dec 15 20:05 build/app/outputs/apk/release/app-release.apk
+-rw-r--r-- 1 runner runner 70634653 Dec 15 20:05 build/app/outputs/flutter-apk/app-release.apk
 
 ===================================================================
 ### Verify the APK is a valid Android package
 ===================================================================
-APK not produced at build/app/outputs/flutter-apk/app-release.apk
+APK OK: 453 entries, ABIs ['arm64-v8a', 'armeabi-v7a', 'x86_64'], 12 flutter assets
+bundled Devanagari fonts: ['assets/flutter_assets/assets/fonts/NotoSansDevanagari-Bold.ttf', 'assets/flutter_assets/assets/fonts/NotoSansDevanagari-Regular.ttf']
+size_bytes=70634653
 
 ===================================================================
 ### Build split-per-ABI release APKs
 ===================================================================
 $ flutter build apk --release --split-per-abi
 Running Gradle task 'assembleRelease'...                        
-lib/features/emi/emi_page.dart:475:151: Error: Member not found: 'ltr'.
-      final painter = TextPainter(text: TextSpan(text: '${year.year}', style: TextStyle(color: lineColor, fontSize: 9)), textDirection: TextDirection.ltr)..layout();
-                                                                                          ^^^
-Target kernel_snapshot_program failed: Exception
-
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:compileFlutterBuildRelease' (registered by plugin 'com.android.internal.application').
-> Process 'command '/opt/hostedtoolcache/flutter/stable-3.50.3-x64/flutter/bin/flutter'' finished with non-zero exit value 1
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 17s
-Running Gradle task 'assembleRelease'...                           17.7s
-Gradle task assembleRelease failed with exit code 1
---> exit=1
-FAILED: Build split-per-ABI release APKs (exit 1)
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 9748 bytes (99.4% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Caught exception: Already watching path: /opt/hostedtoolcache/flutter/stable-3.50.3-x64/flutter/packages/flutter_tools/gradle
+Running Gradle task 'assembleRelease'...                           36.6s
+✓ Built build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk (23.4MB)
+✓ Built build/app/outputs/flutter-apk/app-arm64-v8a-release.apk (25.0MB)
+✓ Built build/app/outputs/flutter-apk/app-x86_64-release.apk (26.3MB)
+--> exit=0
 
 ===================================================================
 ### Verify the arm64-v8a split APK
 ===================================================================
-split APK not produced at build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+APK OK: 445 entries, ABIs ['arm64-v8a'], 12 flutter assets
+bundled Devanagari fonts: ['assets/flutter_assets/assets/fonts/NotoSansDevanagari-Bold.ttf', 'assets/flutter_assets/assets/fonts/NotoSansDevanagari-Regular.ttf']
+size_bytes=24984001
 
 ===================================================================
 ### Assert the merged release manifest has no INTERNET permission
