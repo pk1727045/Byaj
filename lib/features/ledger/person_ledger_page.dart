@@ -4,6 +4,7 @@ import 'package:byaj_book/domain/date_utils.dart';
 import 'package:byaj_book/domain/enums.dart';
 import 'package:byaj_book/domain/models.dart';
 import 'package:byaj_book/domain/paise.dart';
+import 'package:byaj_book/features/emi/emi_page.dart';
 import 'package:byaj_book/l10n/app_localizations.dart';
 import 'package:byaj_book/services/contact_handoff.dart';
 import 'package:byaj_book/services/file_share.dart';
@@ -304,9 +305,18 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
                   interestLabel: l10n.totalInterest,
                   finalLabel: l10n.totalPayable,
                 ),
-                SizedBox(width: double.infinity, child: FilledButton.icon(
-                  onPressed: active.isEmpty ? null : _addPayment,
-                  icon: const Icon(Icons.payments_outlined), label: Text(l10n.addPayment))),
+                Row(children: [
+                  Expanded(child: FilledButton.icon(
+                    onPressed: active.isEmpty ? null : _addPayment,
+                    icon: const Icon(Icons.payments_outlined, size: 18),
+                    label: Text(l10n.addPayment, maxLines: 1, overflow: TextOverflow.ellipsis))),
+                  const SizedBox(width: 8),
+                  Expanded(child: OutlinedButton.icon(
+                    onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
+                      builder: (_) => EmiPage(personId: widget.personId))),
+                    icon: const Icon(Icons.calculate_outlined, size: 18),
+                    label: Text(l10n.emiPlan, maxLines: 1, overflow: TextOverflow.ellipsis))),
+                ]),
               ],
             ),
           ),

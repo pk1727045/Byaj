@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../features/calculator/calculator_page.dart';
+import '../features/calculator/calculator_modes_page.dart';
 import '../features/ledger/ledger_page.dart';
 import '../features/settings/settings_page.dart';
 import '../l10n/app_localizations.dart';
@@ -33,7 +33,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   late int _index = widget.initialTab;
 
   static const List<Widget> _pages = [
-    CalculatorPage(), // AppTab.calculator
+    CalculatorModesPage(), // AppTab.calculator
     LedgerPage(), //    AppTab.ledger
     SettingsPage(), //  AppTab.settings
   ];
