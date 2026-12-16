@@ -98,7 +98,7 @@ else
 fi
 
 run "Analyze" flutter analyze --no-fatal-infos
-run "Test" flutter test --reporter expanded
+run "Test" timeout 240 flutter test --reporter expanded
 run "Build release APK" flutter build apk --release
 
 say "APK artifacts"
