@@ -61,7 +61,7 @@ jobs:
       # APK sanity check and the offline manifest gate. It never stops at the
       # first failure, so one run yields every diagnostic.
       - name: Build and verify
-        run: bash tools/ci_build.sh
+        run: timeout 420 bash tools/ci_build.sh
 
       # The runner's log files live on Azure blob storage that the development
       # sandbox cannot reach, so the report is committed back to the branch and
