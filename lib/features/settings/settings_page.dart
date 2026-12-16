@@ -25,6 +25,7 @@ import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 
 final _exportBusyProvider = StateProvider<bool>((ref) => false);
+final _importBusyProvider = StateProvider<bool>((ref) => false);
 
 /// Settings: language, loan defaults, app lock, backup/restore, export.
 class SettingsPage extends ConsumerWidget {
@@ -154,11 +155,16 @@ class SettingsPage extends ConsumerWidget {
   }
 
   Future<void> _importData(BuildContext context, WidgetRef ref) async {
-    final data = await _pickBackup(context, ref);
-    if (data == null || !context.mounted) {
-      return;
+    final busy = ref.read(_importBusyProvider.notifier);
+    if (busy.state) return;
+    busy.state = true;
+    try {
+      final data = await _pickBackup(context, ref);
+      if (data == null || !context.mounted) return;
+      await _confirmAndRestore(context, ref, data);
+    } finally {
+      busy.state = false;
     }
-    await _confirmAndRestore(context, ref, data);
   }
 
   /// Destructive confirmation, then an atomic restore.
@@ -179,7 +185,7 @@ class SettingsPage extends ConsumerWidget {
     final settingsController = ref.read(settingsControllerProvider.notifier);
     final exportedAtMs = data.exportedAtMs;
 
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showByajDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.restoreWarningTitle),
@@ -419,6 +425,15 @@ class SettingsPage extends ConsumerWidget {
             // restart, and nothing deprecated in the widget API.
             child: _EnumRow<AppThemeMode>(
               label: l10n.theme,
+              leading: AnimatedSwitcher(duration: ByajMotion.duration(context, ByajMotion.standard),
+                transitionBuilder: (child, animation) => RotationTransition(
+                  turns: Tween<double>(begin: -.15, end: 0).animate(animation),
+                  child: ScaleTransition(scale: animation, child: child)),
+                child: Icon(switch (settings.themeMode) {
+                  AppThemeMode.system => Icons.brightness_auto_outlined,
+                  AppThemeMode.light => Icons.light_mode_outlined,
+                  AppThemeMode.dark => Icons.dark_mode_outlined,
+                }, key: ValueKey(settings.themeMode), size: 20)),
               value: settings.themeMode,
               items: [
                 (AppThemeMode.system, l10n.themeSystem),
@@ -520,13 +535,13 @@ class SettingsPage extends ConsumerWidget {
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.download_outlined),
+                  leading: ref.watch(_importBusyProvider) ? const ByajCanvasLoader(size: 24) : const Icon(Icons.download_outlined),
                   title: Text(l10n.importData),
                   subtitle: Text(
                     l10n.importDataSubtitle,
                     style: ByajTypography.caption,
                   ),
-                  onTap: () => _importData(context, ref),
+                  onTap: ref.watch(_importBusyProvider) ? null : () => _importData(context, ref),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -562,9 +577,11 @@ class _EnumRow<T> extends StatelessWidget {
     required this.value,
     required this.items,
     required this.onChanged,
+    this.leading,
   });
 
   final String label;
+  final Widget? leading;
   final T value;
   final List<(T, String)> items;
   final ValueChanged<T?> onChanged;
@@ -575,6 +592,7 @@ class _EnumRow<T> extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
+          if (leading != null) ...[leading!, const SizedBox(width: 8)],
           Expanded(child: Text(label, style: ByajTypography.label)),
           DropdownButton<T>(
             value: value,

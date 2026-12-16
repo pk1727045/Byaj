@@ -1,3 +1,4 @@
+import 'package:byaj_book/ui/motion.dart';
 import 'package:byaj_book/data/db/app_database.dart';
 import 'package:byaj_book/data/export/csv_export.dart';
 import 'package:byaj_book/domain/enums.dart';
@@ -34,7 +35,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final repository = ref.read(repositoryProvider);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showByajDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.deleteAllHistoryTitle),
@@ -236,7 +237,7 @@ Future<void> confirmDeleteHistoryEntry(
     LogType.loanSettled => l10n.historyDeleteSettlement,
     _ => l10n.historyDeleteAudit,
   };
-  final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+  final confirmed = await showByajDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
     title: Text(l10n.deleteEntryTitle), content: Text(message), actions: [
       TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.cancel)),
       FilledButton(style: FilledButton.styleFrom(backgroundColor: ByajPalette.of(dialogContext).borrow),

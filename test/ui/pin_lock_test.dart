@@ -138,6 +138,21 @@ void main() {
       expect(find.byType(LockScreen), findsNothing);
     });
 
+    testWidgets('wrong entry starts a finite horizontal shake', (tester) async {
+      await tester.pumpWidget(_app(const _LockHarness(), [
+        secureStorageProvider.overrideWithValue(_storeWithPin('1234')),
+      ]));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '0000');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      final transforms = tester.widgetList<Transform>(find.descendant(
+        of: find.byType(PinField), matching: find.byType(Transform)));
+      expect(transforms.any((t) => t.transform.storage[12].abs() > .01), isTrue);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+    });
+
     testWidgets('a wrong PIN errors and clears the field for an instant retry',
         (tester) async {
       await tester.pumpWidget(

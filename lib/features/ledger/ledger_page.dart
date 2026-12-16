@@ -20,7 +20,7 @@ class LedgerPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final hasLoans =
         (ref.read(loansStreamProvider).valueOrNull ?? const []).isNotEmpty;
-    showModalBottomSheet<void>(
+    showByajSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Column(
@@ -153,11 +153,11 @@ class LedgerPage extends ConsumerWidget {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: MotionPressable(child: FloatingActionButton.extended(
         onPressed: () => _addSomething(context, ref),
         icon: const Icon(Icons.add),
         label: Text(l10n.addLoan),
-      ),
+      )),
       body: Column(
         children: [
           Padding(

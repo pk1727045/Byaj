@@ -163,3 +163,107 @@ class ByajPageRoute<T> extends PageRouteBuilder<T> {
         builder: (_, child) => Transform.translate(offset: vertical ? Offset(0, 24 * (1 - curved.value)) : Offset(24 * (1 - curved.value), 0), child: child)));
     });
 }
+
+/// Dialogs use a finite transition and preserve normal barrier/back semantics.
+Future<T?> showByajDialog<T>({required BuildContext context, required WidgetBuilder builder,
+    bool barrierDismissible = true}) {
+  final animate = ByajMotion.enabled(context);
+  return showGeneralDialog<T>(context: context, barrierDismissible: barrierDismissible,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    barrierColor: Colors.black54,
+    transitionDuration: animate ? ByajMotion.standard : Duration.zero,
+    pageBuilder: (context, animation, secondaryAnimation) => builder(context),
+    transitionBuilder: (context, animation, secondaryAnimation, child) {
+      if (!animate) return child;
+      final curved = CurvedAnimation(parent: animation, curve: ByajMotion.ease);
+      return FadeTransition(opacity: curved, child: ScaleTransition(
+        scale: Tween<double>(begin: .94, end: 1).animate(curved), child: child));
+    });
+}
+
+Future<T?> showByajSheet<T>({required BuildContext context, required WidgetBuilder builder}) =>
+  showModalBottomSheet<T>(context: context, builder: builder,
+    sheetAnimationStyle: AnimationStyle(
+      duration: ByajMotion.duration(context, ByajMotion.standard),
+      reverseDuration: ByajMotion.duration(context, const Duration(milliseconds: 200)),
+      curve: ByajMotion.ease, reverseCurve: Curves.easeInCubic));
+
+/// On lock, remove the old unlocked content immediately; only unlock crossfades.
+class ByajLockHandoff extends StatelessWidget {
+  const ByajLockHandoff({super.key, required this.locked, required this.lockScreen, required this.app});
+  final bool locked;
+  final Widget lockScreen, app;
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: ByajMotion.duration(context, const Duration(milliseconds: 220)),
+    transitionBuilder: (child, animation) => FadeTransition(opacity: animation,
+      child: ScaleTransition(scale: Tween<double>(begin: .97, end: 1).animate(animation), child: child)),
+    layoutBuilder: (currentChild, previousChildren) => Stack(alignment: Alignment.center, children: [
+      if (!locked) for (final child in previousChildren) IgnorePointer(child: child),
+      if (currentChild != null) currentChild,
+    ]),
+    child: KeyedSubtree(key: ValueKey(locked), child: locked ? lockScreen : app));
+}
+
+/// A finite, replayable confirmation that does not delay the action.
+class ByajActionFeedback extends StatefulWidget {
+  const ByajActionFeedback({super.key, required this.trigger, required this.child});
+  final Object trigger;
+  final Widget child;
+  @override
+  State<ByajActionFeedback> createState() => _ByajActionFeedbackState();
+}
+class _ByajActionFeedbackState extends State<ByajActionFeedback> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))
+    ..addStatusListener((status) { if (status == AnimationStatus.completed && mounted) setState(() {}); });
+  @override
+  void didUpdateWidget(covariant ByajActionFeedback oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.trigger != widget.trigger && ByajMotion.enabled(context)) _controller.forward(from: 0);
+  }
+  @override
+  void dispose() { _controller.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(animation: _controller, builder: (context, child) {
+    if (!_controller.isAnimating) return widget.child;
+    final progress = (_controller.value * 2).clamp(0.0, 1.0);
+    return SizedBox.square(dimension: 24, child: CustomPaint(painter: _TickPainter(progress, IconTheme.of(context).color ?? Theme.of(context).colorScheme.primary)));
+  });
+}
+class _TickPainter extends CustomPainter {
+  _TickPainter(this.progress, this.color);
+  final double progress;
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()..moveTo(size.width * .18, size.height * .51)..lineTo(size.width * .40, size.height * .72)..lineTo(size.width * .82, size.height * .28);
+    final metric = path.computeMetrics().first;
+    canvas.drawPath(metric.extractPath(0, metric.length * progress), Paint()..color = color..style = PaintingStyle.stroke..strokeWidth = 2.5..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round);
+  }
+  @override
+  bool shouldRepaint(covariant _TickPainter old) => old.progress != progress || old.color != color;
+}
+
+/// Small expanding section with a consistent disclosure rotation and size curve.
+class ByajExpansion extends StatefulWidget {
+  const ByajExpansion({super.key, required this.title, this.subtitle, required this.children, this.padding = EdgeInsets.zero});
+  final Widget title;
+  final Widget? subtitle;
+  final List<Widget> children;
+  final EdgeInsets padding;
+  @override
+  State<ByajExpansion> createState() => _ByajExpansionState();
+}
+class _ByajExpansionState extends State<ByajExpansion> {
+  bool _expanded = false;
+  @override
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
+    ListTile(title: widget.title, subtitle: widget.subtitle,
+      trailing: MicroAnimatedIcon(turns: _expanded ? .25 : 0, icon: const Icon(Icons.chevron_right)),
+      onTap: () => setState(() => _expanded = !_expanded)),
+    ClipRect(child: AnimatedSize(alignment: Alignment.topCenter, duration: ByajMotion.duration(context, ByajMotion.standard),
+      curve: ByajMotion.ease, child: _expanded
+        ? Padding(padding: widget.padding, child: Column(children: widget.children))
+        : const SizedBox(width: double.infinity))),
+  ]);
+}

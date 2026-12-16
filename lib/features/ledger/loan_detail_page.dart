@@ -89,7 +89,7 @@ class LoanDetailPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    final ok = await showDialog<bool>(
+    final ok = await showByajDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(title),
@@ -520,7 +520,7 @@ class _PaymentTile extends ConsumerWidget {
               tooltip: l10n.deletePayment,
               icon: const Icon(Icons.delete_outline, size: 20),
               onPressed: () async {
-                final ok = await showDialog<bool>(
+                final ok = await showByajDialog<bool>(
                   context: context,
                   builder: (dialogContext) => AlertDialog(
                     title: Text(l10n.deletePayment),

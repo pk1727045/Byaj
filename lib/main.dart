@@ -8,6 +8,7 @@ import 'state/lock_controller.dart';
 import 'state/settings_controller.dart';
 import 'ui/app_shell.dart';
 import 'ui/lock_screen.dart';
+import 'ui/motion.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
@@ -83,7 +84,8 @@ class _ByajBookAppState extends ConsumerState<ByajBookApp>
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: locked ? const LockScreen() : const AppShell(),
+      home: Builder(builder: (context) => ByajLockHandoff(locked: locked,
+        lockScreen: const LockScreen(), app: const AppShell())),
     );
   }
 }

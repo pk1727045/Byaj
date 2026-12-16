@@ -1,3 +1,4 @@
+import 'package:byaj_book/ui/motion.dart';
 import 'package:byaj_book/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -10,7 +11,7 @@ Future<ExportChoice?> showExportChoice(BuildContext context, {
   bool whatsapp = false,
 }) {
   final l10n = AppLocalizations.of(context);
-  return showDialog<ExportChoice>(context: context, builder: (dialogContext) => AlertDialog(
+  return showByajDialog<ExportChoice>(context: context, builder: (dialogContext) => AlertDialog(
     title: Text(title),
     content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (detail != null) ...[Text(detail), const SizedBox(height: 12)],

@@ -44,7 +44,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
     final navigator = Navigator.of(context);
     final repository = ref.read(repositoryProvider);
     final today = ref.read(todayProvider);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showByajDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.deletePersonTitle(person.name)),
@@ -91,7 +91,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
     final notes = TextEditingController(text: person.notes ?? '');
     final formKey = GlobalKey<FormState>();
     try {
-      final saved = await showDialog<bool>(
+      final saved = await showByajDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: Text(l10n.editProfile),
@@ -128,7 +128,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
 
   void _chooseAction(List<LoanRow> active) {
     final l10n = AppLocalizations.of(context);
-    showModalBottomSheet<void>(context: context, builder: (sheetContext) => SafeArea(
+    showByajSheet<void>(context: context, builder: (sheetContext) => SafeArea(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         ListTile(leading: const Icon(Icons.account_balance_wallet_outlined), title: Text(l10n.addLoan),
           onTap: () {
@@ -275,11 +275,11 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: MotionPressable(child: FloatingActionButton(
         heroTag: 'person-${widget.personId}',
         onPressed: () => _chooseAction(active),
         child: const Icon(Icons.add),
-      ),
+      )),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 88),
         children: [
@@ -290,16 +290,16 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Row(children: [
-                    Expanded(child: OutlinedButton.icon(
+                    Expanded(child: MotionPressable(child: OutlinedButton.icon(
                       onPressed: canCall ? () => ContactHandoff.call(phone) : null,
-                      icon: const Icon(Icons.call, size: 18), label: Text(l10n.call))),
+                      icon: const Icon(Icons.call, size: 18), label: Text(l10n.call)))),
                     const SizedBox(width: 8),
-                    Expanded(child: OutlinedButton.icon(
+                    Expanded(child: MotionPressable(child: OutlinedButton.icon(
                       onPressed: _sharingStatement ? null : () => _shareStatement(
                         person: person, loans: loans, snapshots: computation.snapshots,
                         logs: logs.where((log) => log.personId == widget.personId).toList(),
                         locale: locale, appTitle: l10n.appTitle),
-                      icon: _sharingStatement ? const ByajCanvasLoader(size: 18) : const Icon(Icons.chat_outlined, size: 18), label: Text(l10n.whatsapp))),
+                      icon: _sharingStatement ? const ByajCanvasLoader(size: 18) : const Icon(Icons.chat_outlined, size: 18), label: Text(l10n.whatsapp)))),
                   ]),
                 ),
                 _DirectionBlock(
@@ -313,16 +313,16 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
                   finalLabel: l10n.totalPayable,
                 ),
                 Row(children: [
-                  Expanded(child: FilledButton.icon(
+                  Expanded(child: MotionPressable(child: FilledButton.icon(
                     onPressed: active.isEmpty ? null : _addPayment,
                     icon: const Icon(Icons.payments_outlined, size: 18),
-                    label: Text(l10n.addPayment, maxLines: 1, overflow: TextOverflow.ellipsis))),
+                    label: Text(l10n.addPayment, maxLines: 1, overflow: TextOverflow.ellipsis)))),
                   const SizedBox(width: 8),
-                  Expanded(child: OutlinedButton.icon(
+                  Expanded(child: MotionPressable(child: OutlinedButton.icon(
                     onPressed: () => Navigator.push(context, ByajPageRoute<void>(
                       builder: (_) => EmiPage(personId: widget.personId))),
                     icon: const Icon(Icons.calculate_outlined, size: 18),
-                    label: Text(l10n.emiPlan, maxLines: 1, overflow: TextOverflow.ellipsis))),
+                    label: Text(l10n.emiPlan, maxLines: 1, overflow: TextOverflow.ellipsis)))),
                 ]),
               ],
             ),
@@ -334,17 +334,18 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
               child: Text(l10n.noResults, style: ByajTypography.caption),
             )
           else
-            for (final row in active)
-              MotionPressable(child: LoanTile(row: row, snapshot: computation.snapshots[row.id])),
+            for (var i = 0; i < active.length; i++)
+              StaggeredFadeSlide(index: i, child: MotionPressable(child: LoanTile(row: active[i], snapshot: computation.snapshots[active[i].id]))),
           if (settled.isNotEmpty) ...[
             ExpandableHeader(
               label: '${l10n.settledLoans} (${settled.length})',
               expanded: _showSettled,
               onTap: () => setState(() => _showSettled = !_showSettled),
             ),
-            if (_showSettled)
-              for (final row in settled)
-                LoanTile(row: row, snapshot: computation.snapshots[row.id]),
+            AnimatedSize(duration: ByajMotion.duration(context, ByajMotion.standard), alignment: Alignment.topCenter,
+              curve: ByajMotion.ease, child: _showSettled
+                ? Column(children: [for (final row in settled) MotionPressable(child: LoanTile(row: row, snapshot: computation.snapshots[row.id]))])
+                : const SizedBox(width: double.infinity)),
           ],
           ExpandableHeader(
             label: l10n.tabHistory,
@@ -524,7 +525,7 @@ class LoanTile extends ConsumerWidget {
                     final repository = ref.read(repositoryProvider);
                     final today = ref.read(todayProvider);
                     final messenger = ScaffoldMessenger.of(context);
-                    final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+                    final confirmed = await showByajDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
                       title: Text(l10n.deleteLoan),
                       content: Text(l10n.deleteLoanConfirm(
                         formatMoney(row.originalPrincipalPaise, locale: locale),

@@ -8,6 +8,7 @@ import 'package:byaj_book/l10n/app_localizations.dart';
 import 'package:byaj_book/state/providers.dart';
 import 'package:byaj_book/state/settings_controller.dart';
 import 'package:byaj_book/ui/app_shell.dart';
+import 'package:byaj_book/ui/motion.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -78,6 +79,31 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('yearly schedule and formula expand safely at 360dp', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(overrides: [secureStorageProvider.overrideWithValue(MemorySecureStore())],
+      child: MaterialApp(localizationsDelegates: _delegates, supportedLocales: AppLocalizations.supportedLocales,
+        home: const EmiPage())));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Amortization schedule'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    final firstYear = find.byType(ByajExpansion).first;
+    await tester.ensureVisible(firstYear);
+    await tester.tap(find.descendant(of: firstYear, matching: find.byType(ListTile)).first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Loan paid:'), findsOneWidget);
+    await tester.tap(find.descendant(of: firstYear, matching: find.byType(ListTile)).first);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('How EMI is calculated'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('How EMI is calculated'));
+    await tester.pumpAndSettle();
+    expect(find.text('Combined EMI = loan EMI + extra amount ÷ months'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('person plan pre-fills and reset never changes ledger', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
@@ -104,6 +130,12 @@ void main() {
     ], child: MaterialApp(localizationsDelegates: _delegates, supportedLocales: AppLocalizations.supportedLocales,
       home: PersonLedgerPage(personId: values!.$1.id))));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('History'), 250, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('EMI Plan'), -250, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('EMI Plan'));
     await tester.pumpAndSettle();
     expect(find.byType(EmiPage), findsOneWidget);

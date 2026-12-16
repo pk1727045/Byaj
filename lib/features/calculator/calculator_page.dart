@@ -304,7 +304,8 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
         actions: [
           IconButton(
             tooltip: l10n.reset,
-            icon: MicroAnimatedIcon(turns: _resetTurns.toDouble(), icon: const Icon(Icons.refresh)),
+            icon: ByajActionFeedback(trigger: _resetTurns, child:
+              MicroAnimatedIcon(turns: _resetTurns.toDouble(), icon: const Icon(Icons.refresh))),
             onPressed: _reset,
           ),
           IconButton(

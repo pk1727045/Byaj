@@ -355,7 +355,7 @@ class _EmiPageState extends ConsumerState<EmiPage> {
           _yearChart(result, locale, palette),
           _rateComparison(input, result, locale),
           _schedule(result, locale, person?.name),
-          Card(child: ExpansionTile(title: Text(l.emiHow), childrenPadding: const EdgeInsets.all(12), children: [
+          Card(child: ByajExpansion(title: Text(l.emiHow), padding: const EdgeInsets.all(12), children: [
             Text(l.emiFormula), Text('${_amount(result.loanEmiPaise, locale)} + ${formatMoney(input.extraAmountPaise, locale: locale)} ÷ ${input.tenureMonths} = ${_amount(result.combinedEmiPaise, locale)}'),
           ])),
         ],
@@ -391,7 +391,7 @@ class _EmiPageState extends ConsumerState<EmiPage> {
     final palette = ByajPalette.of(context);
     final scenarios = const EmiCalculator().compareRates(input);
     return _card(l.emiRateComparison, Column(children: [for (final scenario in scenarios)
-      ListTile(contentPadding: EdgeInsets.zero, dense: true,
+      MotionPressable(child: ListTile(contentPadding: EdgeInsets.zero, dense: true,
         title: Text('${_percent(scenario.monthlyRatePct)}% / ${l.emiPerMonth}'),
         subtitle: Text('${_percent(scenario.annualNominalPct, 2)}% / ${l.emiPerYear}'),
         trailing: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -399,7 +399,7 @@ class _EmiPageState extends ConsumerState<EmiPage> {
           Text(scenario.deltaPaise == BigInt.zero ? l.emiCurrent :
             '${scenario.deltaPaise.isNegative ? '−' : '+'}${_amount(scenario.deltaPaise.abs(), locale)} / ${l.emiPerMonth}',
             style: TextStyle(color: scenario.deltaPaise.isNegative ? palette.lend : palette.borrow)),
-        ]), onTap: () => _setRate(scenario.monthlyRatePct)),
+        ]), onTap: () => _setRate(scenario.monthlyRatePct))),
     ]));
   }
 
@@ -417,7 +417,7 @@ class _EmiPageState extends ConsumerState<EmiPage> {
       _segment(!_monthlyView, l.emiYearly, l.emiMonthly, (yearly) => setState(() => _monthlyView = !yearly)),
       const SizedBox(height: 6),
       if (!_monthlyView) for (final year in result.yearlyRows)
-        ExpansionTile(title: Text('${year.year} · ${year.monthCount} ${l.emiMonths}'),
+        ByajExpansion(key: ValueKey('year-${year.year}'), title: Text('${year.year} · ${year.monthCount} ${l.emiMonths}'),
           subtitle: Text('${l.emiLoanPart}: ${_amount(year.emiPaise, locale)}\n${l.emiPrincipal}: ${_amount(year.principalPaise, locale)} · ${l.emiInterest}: ${_amount(year.interestPaise, locale)}\n${l.emiClosing}: ${_amount(year.closingPaise, locale)}'),
           children: [Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Column(children: [
             TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: (year.paidPercent.toDouble() / 100).clamp(0.0, 1.0)),
