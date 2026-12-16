@@ -48,7 +48,7 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.text('Confirm'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     update(() => locked = true);
     await tester.pump();
