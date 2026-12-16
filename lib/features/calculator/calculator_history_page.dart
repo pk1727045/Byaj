@@ -4,6 +4,7 @@ import 'package:byaj_book/domain/enums.dart';
 import 'package:byaj_book/domain/paise.dart';
 import 'package:byaj_book/l10n/app_localizations.dart';
 import 'package:byaj_book/state/providers.dart';
+import 'package:byaj_book/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -107,7 +108,7 @@ class CalculatorHistoryPage extends ConsumerWidget {
     required String body,
   }) {
     final l10n = AppLocalizations.of(context);
-    return showDialog<bool>(
+    return showByajDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(title),
