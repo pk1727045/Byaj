@@ -125,7 +125,7 @@ class ByajCanvasLoader extends StatefulWidget {
 class _ByajCanvasLoaderState extends State<ByajCanvasLoader> with SingleTickerProviderStateMixin {
   late final AnimationController controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
   @override
-  void didChangeDependencies() { super.didChangeDependencies(); if (ByajMotion.enabled(context)) { if (!controller.isAnimating) controller.repeat(); } else { controller.stop(); } }
+  void didChangeDependencies() { super.didChangeDependencies(); if (ByajMotion.enabled(context)) { if (!controller.isAnimating && controller.value == 0) controller.forward(); } else { controller.stop(); } }
   @override
   void dispose() { controller.dispose(); super.dispose(); }
   @override
