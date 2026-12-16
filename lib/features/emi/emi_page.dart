@@ -379,7 +379,7 @@ class _EmiPageState extends ConsumerState<EmiPage> {
           onHorizontalDragUpdate: (details) { final i = (details.localPosition.dx / (width / years.length)).floor().clamp(0, years.length - 1); setState(() => _selectedYear = years[i].year); },
           child: SizedBox(width: width, height: 155, child: TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: 1),
             duration: ByajMotion.duration(context, ByajMotion.emphasis), curve: ByajMotion.ease,
-            builder: (_, progress, _) => CustomPaint(painter: _YearChart(years, palette.lend, palette.warning, Theme.of(context).colorScheme.primary, _selectedYear, progress))))));
+            builder: (_, progress, child) => CustomPaint(painter: _YearChart(years, palette.lend, palette.warning, Theme.of(context).colorScheme.primary, _selectedYear, progress))))));
       })),
       if (selected != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(
         '${selected.year} · ${selected.monthCount} ${l.emiMonths}\n${l.emiPrincipal}: ${_amount(selected.principalPaise, locale)} · ${l.emiInterest}: ${_amount(selected.interestPaise, locale)}\n${l.emiClosing}: ${_amount(selected.closingPaise, locale)}')),
@@ -421,7 +421,7 @@ class _EmiPageState extends ConsumerState<EmiPage> {
           subtitle: Text('${l.emiLoanPart}: ${_amount(year.emiPaise, locale)}\n${l.emiPrincipal}: ${_amount(year.principalPaise, locale)} · ${l.emiInterest}: ${_amount(year.interestPaise, locale)}\n${l.emiClosing}: ${_amount(year.closingPaise, locale)}'),
           children: [Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Column(children: [
             TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: (year.paidPercent.toDouble() / 100).clamp(0.0, 1.0)),
-              duration: ByajMotion.duration(context, ByajMotion.emphasis), builder: (_, value, _) => LinearProgressIndicator(value: value)),
+              duration: ByajMotion.duration(context, ByajMotion.emphasis), builder: (_, value, child) => LinearProgressIndicator(value: value)),
             Text('${l.emiPaid}: ${_percent(year.paidPercent, 1)}%'),
           ])), for (final month in year.monthlyRows) ListTile(dense: true,
             title: Text(DateFormat('MMM yyyy', locale).format(DateTime(month.year, month.month))),
