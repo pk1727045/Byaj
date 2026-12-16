@@ -1,3 +1,4 @@
+import 'package:byaj_book/ui/motion.dart';
 import 'package:byaj_book/l10n/app_localizations.dart';
 import 'package:byaj_book/state/providers.dart';
 import 'package:flutter/material.dart';
@@ -32,7 +33,7 @@ class LedgerPage extends ConsumerWidget {
                 Navigator.pop(sheetContext);
                 Navigator.push(
                   context,
-                  MaterialPageRoute<void>(
+                  ByajPageRoute<void>(
                     builder: (_) => const LoanFormPage(),
                   ),
                 );
@@ -46,7 +47,7 @@ class LedgerPage extends ConsumerWidget {
                   Navigator.pop(sheetContext);
                   Navigator.push(
                     context,
-                    MaterialPageRoute<void>(
+                    ByajPageRoute<void>(
                       builder: (_) => const PaymentFormPage(),
                     ),
                   );
@@ -140,7 +141,7 @@ class LedgerPage extends ConsumerWidget {
                       ]),
                     ))),
                     TextButton.icon(
-                      onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const HistoryPage())),
+                      onPressed: () => Navigator.push(context, ByajPageRoute<void>(builder: (_) => const HistoryPage())),
                       icon: const Icon(Icons.history, size: 18),
                       label: Text(l10n.tabHistory),
                       style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6), minimumSize: Size.zero),
@@ -205,7 +206,7 @@ class LedgerPage extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 88),
                       itemCount: visible.length,
                       itemBuilder: (context, index) =>
-                          _PersonTile(summary: visible[index]),
+                          StaggeredFadeSlide(index: index, child: _PersonTile(summary: visible[index])),
                     ),
             ),
           ),
@@ -232,10 +233,10 @@ class _PersonTile extends ConsumerWidget {
     final palette = ByajPalette.of(context);
     final accent = palette.lend;
 
-    return LedgerCard(
+    return MotionPressable(child: LedgerCard(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute<void>(
+        ByajPageRoute<void>(
           builder: (_) => PersonLedgerPage(personId: summary.person.id),
         ),
       ),
@@ -244,7 +245,7 @@ class _PersonTile extends ConsumerWidget {
         children: [
           Row(
             children: [
-              CircleAvatar(
+              Hero(tag: 'person-avatar-${summary.person.id}', child: CircleAvatar(
                 radius: 16,
                 backgroundColor: accent.withValues(alpha: 0.12),
                 child: Text(
@@ -255,7 +256,7 @@ class _PersonTile extends ConsumerWidget {
                     color: accent,
                   ),
                 ),
-              ),
+              )),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -287,6 +288,6 @@ class _PersonTile extends ConsumerWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 }

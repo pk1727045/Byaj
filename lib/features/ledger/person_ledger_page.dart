@@ -1,3 +1,4 @@
+import 'package:byaj_book/ui/motion.dart';
 import 'package:byaj_book/data/db/app_database.dart';
 import 'package:byaj_book/data/export/pdf_export.dart';
 import 'package:byaj_book/domain/date_utils.dart';
@@ -74,7 +75,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
     final messenger = ScaffoldMessenger.of(context);
     final saved = await Navigator.push<bool>(
       context,
-      MaterialPageRoute<bool>(builder: (_) => PaymentFormPage(personId: widget.personId)),
+      ByajPageRoute<bool>(builder: (_) => PaymentFormPage(personId: widget.personId)),
     );
     if (saved == true) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.paymentSaved)));
@@ -132,7 +133,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
         ListTile(leading: const Icon(Icons.account_balance_wallet_outlined), title: Text(l10n.addLoan),
           onTap: () {
             Navigator.pop(sheetContext);
-            Navigator.push(context, MaterialPageRoute<void>(
+            Navigator.push(context, ByajPageRoute<void>(
               builder: (_) => LoanFormPage(personId: widget.personId)));
           }),
         ListTile(leading: const Icon(Icons.payments_outlined), title: Text(l10n.addPayment),
@@ -251,7 +252,13 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(person.name),
+        title: Row(children: [
+          Hero(tag: 'person-avatar-${person.id}', child: CircleAvatar(radius: 16,
+            backgroundColor: palette.lend.withValues(alpha: 0.12),
+            child: Text(person.name.trim().isEmpty ? '?' : person.name.trim().substring(0, 1).toUpperCase(),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: palette.lend)))),
+          const SizedBox(width: 10), Expanded(child: Text(person.name, overflow: TextOverflow.ellipsis)),
+        ]),
         actions: [
           PopupMenuButton<String>(
             onSelected: (value) {
@@ -292,7 +299,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
                         person: person, loans: loans, snapshots: computation.snapshots,
                         logs: logs.where((log) => log.personId == widget.personId).toList(),
                         locale: locale, appTitle: l10n.appTitle),
-                      icon: const Icon(Icons.chat_outlined, size: 18), label: Text(l10n.whatsapp))),
+                      icon: _sharingStatement ? const ByajCanvasLoader(size: 18) : const Icon(Icons.chat_outlined, size: 18), label: Text(l10n.whatsapp))),
                   ]),
                 ),
                 _DirectionBlock(
@@ -312,7 +319,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
                     label: Text(l10n.addPayment, maxLines: 1, overflow: TextOverflow.ellipsis))),
                   const SizedBox(width: 8),
                   Expanded(child: OutlinedButton.icon(
-                    onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
+                    onPressed: () => Navigator.push(context, ByajPageRoute<void>(
                       builder: (_) => EmiPage(personId: widget.personId))),
                     icon: const Icon(Icons.calculate_outlined, size: 18),
                     label: Text(l10n.emiPlan, maxLines: 1, overflow: TextOverflow.ellipsis))),
@@ -328,7 +335,7 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
             )
           else
             for (final row in active)
-              LoanTile(row: row, snapshot: computation.snapshots[row.id]),
+              MotionPressable(child: LoanTile(row: row, snapshot: computation.snapshots[row.id])),
           if (settled.isNotEmpty) ...[
             ExpandableHeader(
               label: '${l10n.settledLoans} (${settled.length})',
@@ -344,8 +351,10 @@ class _PersonLedgerPageState extends ConsumerState<PersonLedgerPage> {
             expanded: _showHistory,
             onTap: () => setState(() => _showHistory = !_showHistory),
           ),
-          if (_showHistory)
-            for (final log in personLogs) LogTile(log: log, onDelete: () => confirmDeleteHistoryEntry(context, ref, log)),
+          AnimatedSize(duration: ByajMotion.duration(context, ByajMotion.standard), curve: ByajMotion.ease,
+            alignment: Alignment.topCenter, child: _showHistory
+              ? Column(children: [for (final log in personLogs) LogTile(log: log, onDelete: () => confirmDeleteHistoryEntry(context, ref, log))])
+              : const SizedBox(width: double.infinity)),
         ],
       ),
     );
@@ -458,7 +467,7 @@ class ExpandableHeader extends StatelessWidget {
         onTap: onTap,
         child: Row(
           children: [
-            Icon(expanded ? Icons.expand_more : Icons.chevron_right),
+            MicroAnimatedIcon(turns: expanded ? .25 : 0, icon: const Icon(Icons.chevron_right)),
             const SizedBox(width: 4),
             Text(label, style: ByajTypography.title),
           ],
@@ -488,7 +497,7 @@ class LoanTile extends ConsumerWidget {
     return LedgerCard(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute<void>(builder: (_) => LoanDetailPage(loanId: row.id)),
+        ByajPageRoute<void>(builder: (_) => LoanDetailPage(loanId: row.id)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -505,7 +514,7 @@ class LoanTile extends ConsumerWidget {
                 IconButton(
                   tooltip: l10n.editLoan,
                   icon: const Icon(Icons.edit_outlined, size: 20),
-                  onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
+                  onPressed: () => Navigator.push(context, ByajPageRoute<void>(
                       builder: (_) => LoanFormPage(loanId: row.id))),
                 ),
                 IconButton(

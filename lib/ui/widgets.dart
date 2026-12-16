@@ -1,7 +1,7 @@
 import 'package:byaj_book/domain/enums.dart';
 import 'package:flutter/material.dart';
 
-import 'format.dart';
+import 'motion.dart';
 import 'theme.dart';
 
 /// Small building blocks shared by every screen.
@@ -27,10 +27,8 @@ class MoneyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      formatMoney(paise, locale: locale, decimals: decimals),
-      style: (style ?? ByajTypography.amount).copyWith(color: color),
-    );
+    return AnimatedRupeeText(paise, locale: locale, decimals: decimals,
+      style: (style ?? ByajTypography.amount).copyWith(color: color));
   }
 }
 

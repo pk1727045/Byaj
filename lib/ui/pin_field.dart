@@ -11,6 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'theme.dart';
+import 'motion.dart';
+import 'dart:math' as math;
 
 class PinField extends StatefulWidget {
   const PinField({
@@ -61,6 +63,12 @@ class PinField extends StatefulWidget {
 
 class _PinFieldState extends State<PinField> {
   TextEditingController? _ownedController;
+  int _errorSequence = 0;
+  @override
+  void didUpdateWidget(covariant PinField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.errorText != null && widget.errorText != oldWidget.errorText) _errorSequence++;
+  }
 
   TextEditingController get _controller =>
       widget.controller ?? (_ownedController ??= TextEditingController());
@@ -80,7 +88,19 @@ class _PinFieldState extends State<PinField> {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return TweenAnimationBuilder<double>(key: ValueKey(_errorSequence), tween: Tween(begin: 0, end: 1),
+      duration: ByajMotion.duration(context, _errorSequence == 0 ? Duration.zero : ByajMotion.emphasis),
+      builder: (context, t, child) => Transform.translate(
+        offset: Offset(12 * math.sin(t * math.pi * 6) * (1 - t), 0), child: child),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        AnimatedBuilder(animation: _controller, builder: (context, _) => Row(mainAxisAlignment: MainAxisAlignment.center,
+          children: [for (var i = 0; i < PinField.length; i++) Padding(padding: const EdgeInsets.all(5),
+            child: AnimatedScale(scale: _controller.text.length > i ? 1 : .6,
+              duration: ByajMotion.duration(context, ByajMotion.standard), curve: ByajMotion.pop,
+              child: AnimatedContainer(duration: ByajMotion.duration(context, ByajMotion.micro),
+                width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle,
+                  color: _controller.text.length > i ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outline))))])),
+        TextField(
       controller: _controller,
       focusNode: widget.focusNode,
       enabled: widget.enabled,
@@ -98,7 +118,7 @@ class _PinFieldState extends State<PinField> {
       ),
       style: ByajTypography.amount,
       onChanged: _onChanged,
-    );
+    )]));
   }
 }
 

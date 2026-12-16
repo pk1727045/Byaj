@@ -1,3 +1,4 @@
+import 'package:byaj_book/ui/motion.dart';
 import 'dart:convert' show utf8;
 import 'dart:typed_data';
 
@@ -509,7 +510,7 @@ class SettingsPage extends ConsumerWidget {
               children: [
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.upload_file_outlined),
+                  leading: ref.watch(_exportBusyProvider) ? const ByajCanvasLoader(size: 24) : const Icon(Icons.upload_file_outlined),
                   title: Text(l10n.exportData),
                   subtitle: Text(
                     l10n.exportDataSubtitle,

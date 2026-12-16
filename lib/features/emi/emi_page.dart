@@ -1,3 +1,4 @@
+import 'package:byaj_book/ui/motion.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -54,6 +55,7 @@ class _EmiPageState extends ConsumerState<EmiPage> {
   bool _annual = false, _years = false, _monthlyView = false, _allMonths = false, _busy = false;
   int? _selectedYear;
   EmiResult? _cached;
+  int _resetTurns = 0;
   bool _dirty = false;
   Future<void> _writeQueue = Future.value();
 
@@ -282,7 +284,7 @@ class _EmiPageState extends ConsumerState<EmiPage> {
     final tenureValue = _years ? (_months / 12).clamp(1, 30).toDouble() : _months.clamp(1, 360).toDouble();
     return Scaffold(
       appBar: AppBar(title: Text(person == null ? l.emiMode : '${l.emiPlan} — ${person.name}', overflow: TextOverflow.ellipsis), actions: [
-        IconButton(tooltip: l.reset, icon: const Icon(Icons.refresh), onPressed: () { _dirty = true; setState(_defaults); _persist(); }),
+        IconButton(tooltip: l.reset, icon: MicroAnimatedIcon(turns: _resetTurns.toDouble(), icon: const Icon(Icons.refresh)), onPressed: () { HapticFeedback.selectionClick(); _dirty = true; setState(() { _resetTurns--; _defaults(); }); _persist(); }),
         IconButton(tooltip: l.emiShare, icon: const Icon(Icons.share_outlined),
           onPressed: input == null || result == null || _busy ? null : () => _share(input, result!, locale, person?.name)),
       ]),
@@ -306,7 +308,7 @@ class _EmiPageState extends ConsumerState<EmiPage> {
           Slider(value: rateValue.clamp(0.0, rateMax), min: 0, max: rateMax, divisions: _annual ? 600 : 100,
             onChanged: (value) { final scaled = (value * 100).round(); _setRate(Rational(BigInt.from(scaled), BigInt.from(_annual ? 1200 : 100))); }),
           if (!_annual) Wrap(spacing: 6, runSpacing: 2, children: [for (final value in [75,100,125,150,200,250,300])
-            ActionChip(label: Text('${_percent(_rat(value, 100))}%'), onPressed: () => _setRate(_rat(value, 100)))]),
+            MotionPressable(child: ActionChip(label: Text('${_percent(_rat(value, 100))}%'), onPressed: () => _setRate(_rat(value, 100))))]),
           if (result != null) Wrap(spacing: 14, runSpacing: 4, children: [
             Text('${l.emiMonthlyRate}: ${_percent(_monthlyRate)}%'),
             Text('${l.emiAnnualNominal}: ${_percent(result.annualNominalPct, 2)}%'),
@@ -325,20 +327,23 @@ class _EmiPageState extends ConsumerState<EmiPage> {
             label: Text('${l.emiFirstMonth}: ${DateFormat('MMM yyyy', locale).format(_first)}')),
         ])),
         if (input == null || result == null) _card(l.emiMode, Text(l.emiNoData)) else ...[
-          Card(color: palette.resultPanel, child: Padding(padding: const EdgeInsets.all(18), child: Column(
+          BorderSweepCard(triggerKey: '${input.monthlyRatePct.numerator}/${input.monthlyRatePct.denominator}', child: Card(color: palette.resultPanel, child: Padding(padding: const EdgeInsets.all(18), child: Column(
             crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l.emiYourMonthly, style: TextStyle(color: palette.resultOnPanel)),
-              Text(_amount(result.combinedEmiPaise, locale), style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: palette.resultOnPanel, fontWeight: FontWeight.bold)),
+              _animatedAmount(result.combinedEmiPaise, locale, Theme.of(context).textTheme.headlineMedium?.copyWith(color: palette.resultOnPanel, fontWeight: FontWeight.bold)),
               Text('${input.tenureMonths} ${l.emiMonths} · ${_percent(input.monthlyRatePct)}% ${l.emiPerMonth} ${l.emiLoanOnly}', style: TextStyle(color: palette.resultOnPanel)),
               Text('${l.emiLoanPart} ${_amount(result.loanEmiPaise, locale)} + ${l.emiExtraPart} ${_amount(result.extraInstalmentPaise, locale)}', style: TextStyle(color: palette.resultOnPanel)),
               const SizedBox(height: 8),
               Wrap(spacing: 18, runSpacing: 4, children: [for (final pair in [
                 (l.emiTotalPrincipal, result.totalPrincipalPaise), (l.emiTotalInterest, result.totalInterestPaise), (l.emiTotalPayable, result.totalPayablePaise)])
-                Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [Text(pair.$1, style: TextStyle(color: palette.resultOnPanel)), Text(_amount(pair.$2, locale), style: TextStyle(color: palette.resultOnPanel, fontWeight: FontWeight.bold))])]),
+                Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [Text(pair.$1, style: TextStyle(color: palette.resultOnPanel)), _animatedAmount(pair.$2, locale, TextStyle(color: palette.resultOnPanel, fontWeight: FontWeight.bold))])]),
               const SizedBox(height: 8), Text('${DateFormat('MMM yyyy', locale).format(_first)} → ${DateFormat('MMM yyyy', locale).format(DateTime(result.monthlyRows.last.year, result.monthlyRows.last.month))} · ${l.emiLoanFree}: ${DateFormat('MMM yyyy', locale).format(DateTime(result.monthlyRows.last.year, result.monthlyRows.last.month))}', style: TextStyle(color: palette.resultOnPanel)),
-            ]))),
+            ])))),
           _card(l.emiBreakup, Column(children: [
-            SizedBox(width: 160, height: 160, child: CustomPaint(painter: _Donut(result.totalPrincipalPaise, result.totalInterestPaise, palette.lend, palette.warning),
+            SizedBox(width: 160, height: 160, child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: result.totalPayablePaise == BigInt.zero ? 1 : result.totalPrincipalPaise.toDouble() / result.totalPayablePaise.toDouble()),
+              duration: ByajMotion.duration(context, const Duration(milliseconds: 350)), curve: ByajMotion.ease,
+              builder: (_, ratio, child) => CustomPaint(painter: _Donut(ratio, palette.lend, palette.warning), child: child),
               child: Center(child: Text('${result.totalPayablePaise == BigInt.zero ? '0' : (result.totalInterestPaise.toDouble() * 100 / result.totalPayablePaise.toDouble()).toStringAsFixed(1)}%\n${l.emiInterest}', textAlign: TextAlign.center)))),
             const SizedBox(height: 8), Wrap(alignment: WrapAlignment.center, spacing: 14, runSpacing: 4, children: [
               Text('${l.emiPrincipal}: ${_amount(result.totalPrincipalPaise, locale)}', style: TextStyle(color: palette.lend)),
@@ -358,6 +363,10 @@ class _EmiPageState extends ConsumerState<EmiPage> {
     );
   }
 
+  Widget _animatedAmount(BigInt value, String locale, TextStyle? style) => value.bitLength < 62
+    ? AnimatedRupeeText(value.toInt(), locale: locale, style: style)
+    : Text(_amount(value, locale), style: style);
+
   Widget _yearChart(EmiResult result, String locale, ByajPalette palette) {
     final l = AppLocalizations.of(context);
     final years = result.yearlyRows;
@@ -368,7 +377,9 @@ class _EmiPageState extends ConsumerState<EmiPage> {
         return SingleChildScrollView(scrollDirection: Axis.horizontal, child: GestureDetector(
           onTapDown: (details) { final i = (details.localPosition.dx / (width / years.length)).floor().clamp(0, years.length - 1); setState(() => _selectedYear = years[i].year); },
           onHorizontalDragUpdate: (details) { final i = (details.localPosition.dx / (width / years.length)).floor().clamp(0, years.length - 1); setState(() => _selectedYear = years[i].year); },
-          child: SizedBox(width: width, height: 155, child: CustomPaint(painter: _YearChart(years, palette.lend, palette.warning, Theme.of(context).colorScheme.primary, _selectedYear)))));
+          child: SizedBox(width: width, height: 155, child: TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: 1),
+            duration: ByajMotion.duration(context, ByajMotion.emphasis), curve: ByajMotion.ease,
+            builder: (_, progress, _) => CustomPaint(painter: _YearChart(years, palette.lend, palette.warning, Theme.of(context).colorScheme.primary, _selectedYear, progress))))));
       })),
       if (selected != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(
         '${selected.year} · ${selected.monthCount} ${l.emiMonths}\n${l.emiPrincipal}: ${_amount(selected.principalPaise, locale)} · ${l.emiInterest}: ${_amount(selected.interestPaise, locale)}\n${l.emiClosing}: ${_amount(selected.closingPaise, locale)}')),
@@ -409,7 +420,8 @@ class _EmiPageState extends ConsumerState<EmiPage> {
         ExpansionTile(title: Text('${year.year} · ${year.monthCount} ${l.emiMonths}'),
           subtitle: Text('${l.emiLoanPart}: ${_amount(year.emiPaise, locale)}\n${l.emiPrincipal}: ${_amount(year.principalPaise, locale)} · ${l.emiInterest}: ${_amount(year.interestPaise, locale)}\n${l.emiClosing}: ${_amount(year.closingPaise, locale)}'),
           children: [Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Column(children: [
-            LinearProgressIndicator(value: (year.paidPercent.toDouble() / 100).clamp(0.0, 1.0)),
+            TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: (year.paidPercent.toDouble() / 100).clamp(0.0, 1.0)),
+              duration: ByajMotion.duration(context, ByajMotion.emphasis), builder: (_, value, _) => LinearProgressIndicator(value: value)),
             Text('${l.emiPaid}: ${_percent(year.paidPercent, 1)}%'),
           ])), for (final month in year.monthlyRows) ListTile(dense: true,
             title: Text(DateFormat('MMM yyyy', locale).format(DateTime(month.year, month.month))),
@@ -432,25 +444,24 @@ class _EmiPageState extends ConsumerState<EmiPage> {
 }
 
 class _Donut extends CustomPainter {
-  _Donut(this.principal, this.interest, this.principalColor, this.interestColor);
-  final BigInt principal, interest;
+  _Donut(this.ratio, this.principalColor, this.interestColor);
+  final double ratio;
   final Color principalColor, interestColor;
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Rect.fromLTWH(10, 10, size.width - 20, size.height - 20);
-    final total = principal + interest;
-    final ratio = total == BigInt.zero ? 1.0 : principal.toDouble() / total.toDouble();
     final paint = Paint()..style = PaintingStyle.stroke..strokeWidth = 16..color = principalColor;
     canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * ratio, false, paint);
     paint.color = interestColor;
     canvas.drawArc(rect, -math.pi / 2 + math.pi * 2 * ratio, math.pi * 2 * (1 - ratio), false, paint);
   }
   @override
-  bool shouldRepaint(covariant _Donut old) => old.principal != principal || old.interest != interest || old.principalColor != principalColor || old.interestColor != interestColor;
+  bool shouldRepaint(covariant _Donut old) => old.ratio != ratio || old.principalColor != principalColor || old.interestColor != interestColor;
 }
 
 class _YearChart extends CustomPainter {
-  _YearChart(this.years, this.principalColor, this.interestColor, this.lineColor, this.selected);
+  _YearChart(this.years, this.principalColor, this.interestColor, this.lineColor, this.selected, this.progress);
+  final double progress;
   final List<EmiYear> years;
   final Color principalColor, interestColor, lineColor;
   final int? selected;
@@ -458,7 +469,7 @@ class _YearChart extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (years.isEmpty) return;
     final maximum = years.fold<double>(0, (m, y) => math.max(m, math.max(y.emiPaise.toDouble(), y.closingPaise.toDouble())));
-    final scale = maximum == 0 ? 0.0 : (size.height - 25) / maximum;
+    final scale = maximum == 0 ? 0.0 : (size.height - 25) / maximum * progress;
     final step = size.width / years.length;
     final line = Path();
     for (var i = 0; i < years.length; i++) {
@@ -477,5 +488,5 @@ class _YearChart extends CustomPainter {
     canvas.drawPath(line, Paint()..color = lineColor..style = PaintingStyle.stroke..strokeWidth = 2);
   }
   @override
-  bool shouldRepaint(covariant _YearChart old) => old.years != years || old.selected != selected || old.principalColor != principalColor || old.interestColor != interestColor || old.lineColor != lineColor;
+  bool shouldRepaint(covariant _YearChart old) => old.progress != progress || old.years != years || old.selected != selected || old.principalColor != principalColor || old.interestColor != interestColor || old.lineColor != lineColor;
 }

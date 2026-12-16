@@ -1,3 +1,4 @@
+import 'package:byaj_book/ui/motion.dart';
 import 'package:byaj_book/data/db/app_database.dart';
 import 'package:byaj_book/data/export/pdf_export.dart';
 import 'package:byaj_book/domain/date_utils.dart';
@@ -70,7 +71,7 @@ class LoanDetailPage extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final saved = await Navigator.push<bool>(
       context,
-      MaterialPageRoute<bool>(
+      ByajPageRoute<bool>(
         builder: (_) => PaymentFormPage(loanId: loanId),
       ),
     );
@@ -198,7 +199,7 @@ class LoanDetailPage extends ConsumerWidget {
                 case 'edit':
                   Navigator.push(
                     context,
-                    MaterialPageRoute<void>(
+                    ByajPageRoute<void>(
                       builder: (_) => LoanFormPage(loanId: loanId),
                     ),
                   );
@@ -480,7 +481,7 @@ class _PaymentTile extends ConsumerWidget {
                 final messenger = ScaffoldMessenger.of(context);
                 final saved = await Navigator.push<bool>(
                   context,
-                  MaterialPageRoute<bool>(
+                  ByajPageRoute<bool>(
                     builder: (_) => PaymentFormPage(paymentId: payment.id),
                   ),
                 );

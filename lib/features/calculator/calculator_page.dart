@@ -1,3 +1,4 @@
+import 'package:byaj_book/ui/motion.dart';
 import 'package:byaj_book/data/db/app_database.dart';
 import 'package:byaj_book/domain/date_utils.dart';
 import 'package:byaj_book/domain/enums.dart';
@@ -41,6 +42,7 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
 
   /// The last successfully calculated result, or `null` before CALCULATE.
   _Result? _result;
+  int _resetTurns = 0;
   String? _dateError;
 
   @override
@@ -92,7 +94,9 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
   }
 
   void _reset() {
+    HapticFeedback.selectionClick();
     setState(() {
+      _resetTurns--;
       _principalController.clear();
       _rateController.clear();
       _givenDate = dateOnlyFrom(DateTime.now());
@@ -208,7 +212,7 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
   Future<void> _openHistory() async {
     final navigator = Navigator.of(context);
     final picked = await navigator.push<CalculatorHistoryRow>(
-      MaterialPageRoute<CalculatorHistoryRow>(
+      ByajPageRoute<CalculatorHistoryRow>(
         builder: (_) => const CalculatorHistoryPage(),
       ),
     );
@@ -273,7 +277,7 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
     final messenger = ScaffoldMessenger.of(context);
     final saved = await Navigator.push<bool>(
       context,
-      MaterialPageRoute<bool>(
+      ByajPageRoute<bool>(
         builder: (_) => LoanFormPage(
           presetPrincipalPaise: result.principalPaise,
           presetRateScaled: result.rateScaled,
@@ -300,7 +304,7 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
         actions: [
           IconButton(
             tooltip: l10n.reset,
-            icon: const Icon(Icons.refresh),
+            icon: MicroAnimatedIcon(turns: _resetTurns.toDouble(), icon: const Icon(Icons.refresh)),
             onPressed: _reset,
           ),
           IconButton(
@@ -384,12 +388,12 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
           ),
           if (result != null) ...[
             const SizedBox(height: 18),
-            _ResultPanel(
+            BorderSweepCard(triggerKey: result, child: StaggeredFadeSlide(index: 0, child: _ResultPanel(
               result: result,
               locale: locale,
               onShare: () => _share(result),
               onSave: () => _saveToBook(result),
-            ),
+            ))),
           ],
         ],
       ),

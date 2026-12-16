@@ -103,7 +103,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     });
     _controller.clear();
     try {
-      await HapticFeedback.mediumImpact();
+      await HapticFeedback.heavyImpact();
     } catch (_) {
       // A haptic that cannot play (unsupported device, no platform handler) is
       // cosmetic; the retry is already ready.
