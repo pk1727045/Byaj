@@ -416,15 +416,15 @@ class _DirectionBlock extends StatelessWidget {
           const SizedBox(height: 4),
           LabeledValue(
             label: principalLabel,
-            value: formatMoney(total.principalPaise, locale: locale),
+            value: formatMoney(total.principalPaise, locale: locale), amountPaise: total.principalPaise, locale: locale,
           ),
           LabeledValue(
             label: interestLabel,
-            value: formatMoney(total.interestPaise, locale: locale),
+            value: formatMoney(total.interestPaise, locale: locale), amountPaise: total.interestPaise, locale: locale,
           ),
           LabeledValue(
             label: finalLabel,
-            value: formatMoney(total.finalPaise, locale: locale),
+            value: formatMoney(total.finalPaise, locale: locale), amountPaise: total.finalPaise, locale: locale,
             emphasize: true,
             valueColor: color,
           ),

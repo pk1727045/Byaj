@@ -516,13 +516,13 @@ class _ResultPanel extends StatelessWidget {
                 ),
                 _Row(
                   label: l10n.totalInterest,
-                  value: formatMoney(result.interestPaise, locale: locale),
+                  value: formatMoney(result.interestPaise, locale: locale), amountPaise: result.interestPaise, locale: locale,
                   color: palette.resultOnPanel,
                   emphasize: true,
                 ),
                 _Row(
                   label: l10n.totalAmount,
-                  value: formatMoney(result.totalPaise, locale: locale),
+                  value: formatMoney(result.totalPaise, locale: locale), amountPaise: result.totalPaise, locale: locale,
                   color: palette.resultOnPanel,
                   emphasize: true,
                 ),
@@ -557,10 +557,14 @@ class _Row extends StatelessWidget {
     required this.value,
     required this.color,
     this.emphasize = false,
+    this.amountPaise,
+    this.locale = 'en',
   });
 
   final String label;
   final String value;
+  final int? amountPaise;
+  final String locale;
   final Color color;
   final bool emphasize;
 
@@ -568,11 +572,10 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Text(
-        '$label : $value',
-        style: (emphasize ? ByajTypography.amount : ByajTypography.label)
-            .copyWith(color: color),
-      ),
+      child: amountPaise == null ? Text('$label : $value',
+        style: (emphasize ? ByajTypography.amount : ByajTypography.label).copyWith(color: color))
+        : AnimatedRupeeText(amountPaise!, locale: locale, prefix: '$label : ',
+          style: (emphasize ? ByajTypography.amount : ByajTypography.label).copyWith(color: color)),
     );
   }
 }

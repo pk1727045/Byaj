@@ -86,10 +86,14 @@ class LabeledValue extends StatelessWidget {
     required this.value,
     this.valueColor,
     this.emphasize = false,
+    this.amountPaise,
+    this.locale = 'en',
   });
 
   final String label;
   final String value;
+  final int? amountPaise;
+  final String locale;
   final Color? valueColor;
   final bool emphasize;
 
@@ -102,12 +106,10 @@ class LabeledValue extends StatelessWidget {
         children: [
           Expanded(child: Text(label, style: ByajTypography.label)),
           const SizedBox(width: 12),
-          Text(
-            value,
-            textAlign: TextAlign.right,
-            style: (emphasize ? ByajTypography.amount : ByajTypography.amountSmall)
-                .copyWith(color: valueColor),
-          ),
+          if (amountPaise != null) AnimatedRupeeText(amountPaise!, locale: locale, textAlign: TextAlign.right,
+            style: (emphasize ? ByajTypography.amount : ByajTypography.amountSmall).copyWith(color: valueColor))
+          else Text(value, textAlign: TextAlign.right,
+            style: (emphasize ? ByajTypography.amount : ByajTypography.amountSmall).copyWith(color: valueColor)),
         ],
       ),
     );
@@ -288,14 +290,14 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return MotionPressable(child: SizedBox(
       width: double.infinity,
       child: FilledButton.icon(
         onPressed: onPressed,
         icon: icon == null ? const SizedBox.shrink() : Icon(icon, size: 18),
         label: Text(label),
       ),
-    );
+    ));
   }
 }
 

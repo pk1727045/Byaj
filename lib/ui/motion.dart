@@ -38,19 +38,20 @@ class _MotionPressableState extends State<MotionPressable> {
 
 /// Intermediate frames are cosmetic; the final amount is always exact paise.
 class AnimatedRupeeText extends StatelessWidget {
-  const AnimatedRupeeText(this.paise, {super.key, this.style, this.locale = 'en', this.textAlign, this.decimals = true});
+  const AnimatedRupeeText(this.paise, {super.key, this.style, this.locale = 'en', this.textAlign, this.decimals = true, this.prefix = ''});
   final int paise;
   final TextStyle? style;
   final String locale;
   final TextAlign? textAlign;
   final bool decimals;
+  final String prefix;
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(end: paise.toDouble()), duration: ByajMotion.duration(context, const Duration(milliseconds: 280)),
     curve: ByajMotion.ease,
     builder: (context, value, _) {
       final displayed = value == paise.toDouble() ? paise : value.round();
-      return Text(formatMoney(displayed, locale: locale, decimals: decimals), textAlign: textAlign,
+      return Text('$prefix${formatMoney(displayed, locale: locale, decimals: decimals)}', textAlign: textAlign,
         style: (style ?? DefaultTextStyle.of(context).style).copyWith(fontFeatures: const [FontFeature.tabularFigures()]));
     });
 }
